@@ -1,0 +1,100 @@
+{
+  "cancellable_assertions": [
+    {
+      "cancelled": true,
+      "hook": "session_before_switch",
+      "mode": "cancellable"
+    },
+    {
+      "cancelled": true,
+      "hook": "session_before_fork",
+      "mode": "cancellable"
+    },
+    {
+      "cancelled": true,
+      "hook": "session_before_compact",
+      "mode": "cancellable"
+    },
+    {
+      "cancelled": true,
+      "hook": "session_before_tree",
+      "mode": "cancellable"
+    }
+  ],
+  "coverage": [
+    {
+      "hook": "startup",
+      "mode": "fire_and_forget",
+      "observed": true
+    },
+    {
+      "hook": "agent_start",
+      "mode": "fire_and_forget",
+      "observed": true
+    },
+    {
+      "hook": "input",
+      "mode": "transform",
+      "observed": true
+    },
+    {
+      "hook": "before_agent_start",
+      "mode": "pre_agent",
+      "observed": true
+    },
+    {
+      "hook": "user_bash",
+      "mode": "first_result",
+      "observed": true
+    },
+    {
+      "hook": "tool_call",
+      "mode": "pre_tool",
+      "observed": true
+    },
+    {
+      "hook": "tool_result",
+      "mode": "post_tool",
+      "observed": true
+    },
+    {
+      "hook": "agent_end",
+      "mode": "fire_and_forget",
+      "observed": true
+    },
+    {
+      "hook": "session_before_switch",
+      "mode": "cancellable",
+      "observed": true
+    },
+    {
+      "hook": "session_before_fork",
+      "mode": "cancellable",
+      "observed": true
+    },
+    {
+      "hook": "session_before_compact",
+      "mode": "cancellable",
+      "observed": true
+    },
+    {
+      "hook": "session_before_tree",
+      "mode": "cancellable",
+      "observed": true
+    }
+  ],
+  "generated_at": "2026-08-04T23:05:31.332Z",
+  "ordering_trace": [
+    "startup",
+    "agent_start",
+    "input:hello:interactive",
+    "before_agent_start:summarize",
+    "user_bash:git status --short",
+    "tool_call:read",
+    "tool_result:read",
+    "agent_end"
+  ],
+  "reproduce_command": "cargo test --test extensions_event_wiring -- lifecycle_hook_parity_matrix_writes_evidence_artifact --nocapture --exact",
+  "schema": "pi.ext.lifecycle_hook_parity_matrix.v1",
+  "status": "pass"
+}

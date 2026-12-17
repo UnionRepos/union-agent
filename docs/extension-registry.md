@@ -1,0 +1,147 @@
+# Extension Registry and Local Index
+
+This document defines UnionAgent's *offline-first* extension discovery registry and the local on-disk index
+used by user-facing discovery commands (`ua search`, `ua info`) and refresh command (`ua update-index`).
+
+Key goals:
+- No central server: data comes from public backends (npm + GitHub) plus curated seed data shipped
+  with the UnionAgent binary.
+- Offline-first: discovery must work on first run with zero network access.
+- Fail-open: network failures never break search or install; UnionAgent always falls back to seed/cached data.
+
+## Concepts
+
+### Index
+
+The **index** is a single JSON file containing a list of extension descriptors + metadata, suitable
+for local (client-side) search.
+
+Default location:
+- `~/.union-agent/agent/extension-index.json`
+- Override via `UA_EXTENSION_INDEX_PATH`
+
+### Seed Index (Bundled)
+
+UnionAgent ships a **seed index** embedded in the binary at compile time. It provides:
+- Immediate results on first run (no "please wait")
+- A useful offline experience
+- A stable fallback if a refresh fails or cache becomes corrupt
+
+The seed index is updated with each UnionAgent release.
+
+### Cache (User Machine)
+
+UnionAgent writes a cached index to disk after refreshing from remote sources. UnionAgent prefers the cache when it
+is valid, but will transparently fall back to seed on errors.
+
+## Data Sources
+
+UnionAgent merges multiple sources into a single index:
+
+1. **npm registry search**
+   - Find packages with keywords like `pi-extension` / `pi-agent-extension`.
+   - Populate: package name, version, description, repository URL, last publish date.
+
+2. **GitHub search**
+   - Search repositories by topic (e.g. `topic:pi-extension`) and/or query terms.
+   - Populate: repo name, description, stars, last updated, repo URL.
+
+3. **Curated manifest (Pi-maintained)**
+   - A static list of known-good extensions (high-signal, tested, pinned).
+   - This is the primary content for the seed index shipped in the binary.
+
+## Schema: `pi.ext.index.v1`
+
+`extension-index.json` uses a versioned schema so future changes are explicit and migratable.
+
+Example:
+
+```json
+{
+  "schema": "pi.ext.index.v1",
+  "version": 1,
+  "generatedAt": "2026-02-06T08:00:00Z",
+  "lastRefreshedAt": "2026-02-06T08:00:00Z",
+  "entries": [
+    {
+      "id": "npm/checkpoint-pi",
+      "name": "checkpoint-pi",
+      "description": "Checkpoint and restore your Pi sessions",
+      "tags": ["npm", "extension"],
+      "license": "MIT",
+      "source": {
+        "type": "npm",
+        "package": "checkpoint-pi",
+        "version": "1.2.3",
+        "url": "https://www.npmjs.com/package/checkpoint-pi"
+      },
+      "installSource": "npm:checkpoint-pi@1.2.3"
+    }
+  ]
+}
+```
+
+Field notes:
+- `id`: globally unique identifier within the index (stable key).
+- `name`: primary display identifier (often npm package name or repo name).
+- `installSource`: optional string compatible with UnionAgent package manager (e.g. `npm:pkg@ver`,
+  `git:https://github.com/org/repo@ref`). If absent, the entry is discoverable but not directly
+  install-resolvable by id.
+
+## Refresh Strategy
+
+### When To Refresh
+
+- Auto-refresh when the cache is missing or older than 24 hours (available in store API; command-level
+  wiring can choose eager or lazy refresh behavior).
+- Manual refresh via `ua update-index`.
+
+### Failure Semantics (Critical)
+
+Refreshing is *best-effort*:
+- Network errors MUST NOT fail discovery commands.
+- If refresh fails, UnionAgent continues using the cached index (if present) or the seed index.
+
+### Corruption Handling
+
+If the cached file cannot be parsed:
+- Warn (non-fatal).
+- Fall back to seed index.
+- Overwrite cache on next successful refresh.
+
+## Search Algorithm (Client-Side)
+
+Search is computed locally over cached data:
+- Tokenize the user query on whitespace.
+- Weighted scoring:
+  - Name matches: highest weight
+  - Tag matches: medium
+  - Description matches: lower
+- Tie-breakers:
+  - Prefer entries with `installSource`
+  - Prefer higher-quality signals (future: conformance tier, stars, downloads, recency)
+
+The goal is "good enough" relevance without pulling in a heavy fuzzy-matching dependency.
+
+## Install Resolution by ID
+
+For ergonomics, UnionAgent should support:
+- `ua install <id-or-name>` for entries where `installSource` is present and the match is unique.
+
+Resolution rules:
+1. Exact match (case-insensitive) on `name`
+2. Exact match (case-insensitive) on `id`
+3. Provider-specific aliases (e.g. `npm/<name>`)
+
+If multiple entries match, UnionAgent should refuse to guess and instruct the user to pass an explicit
+`npm:` or `git:` source string.
+
+## Current Runtime Wiring
+
+- `src/extension_index.rs` implements the local schema, bundled seed loading, cache staleness checks,
+  search scoring, id/name install source resolution, and remote refresh adapters for npm + GitHub.
+- `src/config.rs` provides `Config::extension_index_path()` with `UA_EXTENSION_INDEX_PATH` override.
+- `ua install`, `ua remove`, and `ua update <source>` now resolve shorthand id/name aliases through
+  the local index before delegating to package manager operations.
+- `ua update-index` performs a best-effort remote refresh and writes the merged cache to the local
+  extension-index path.

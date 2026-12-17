@@ -1,0 +1,1400 @@
+{
+  "schema": "pi.ext.health_delta.v1",
+  "generated_at": "2026-11-25T07:27:38.391Z",
+  "baseline_path": "/data/projects/union_agent/tests/ext_conformance/reports/conformance_baseline.json",
+  "baseline_date": "2026-08-04T03:26:54Z",
+  "current_summary": {
+    "excluded": 1,
+    "failed": 1,
+    "manifest_count": 227,
+    "pass_rate_pct": 99.5575221238938,
+    "passed": 225,
+    "skipped": 1,
+    "tested": 226
+  },
+  "baseline_summary": {
+    "failed": 0,
+    "pass_rate_pct": 100.0,
+    "passed": 223,
+    "tested": 223
+  },
+  "aggregate_delta": {
+    "fail_delta": 1,
+    "net_change": 0,
+    "pass_delta": 2,
+    "rate_delta_pct": -0.4424778761061958
+  },
+  "regressions": [],
+  "fixes": [],
+  "new_extensions": [
+    {
+      "id": "agents-mikeastock/extensions",
+      "tier": 5,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "antigravity-image-gen",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "auto-commit-on-exit",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "bash-spawn-hook",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "bookmark",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "claude-rules",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/ferologics-notify",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-clipboard",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-cost-tracker",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-flicker-corp",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-funny-working-message",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-handoff",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-loop",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-memory-mode",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-oracle",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-plan-mode",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-resistance",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-speedreading",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-status-widget",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-ultrathink",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/hjanuschka-usage-bar",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/jyaunches-canvas",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-answer",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-control",
+      "tier": 5,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-cwd-history",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-files",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-loop",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-notify",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-review",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-todos",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-uv",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/mitsuhiko-whimsical",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/nicobailon-interactive-shell",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/nicobailon-interview-tool",
+      "tier": 4,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/nicobailon-mcp-adapter",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/nicobailon-powerline-footer",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/nicobailon-rewind-hook",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/nicobailon-subagents",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/ogulcancelik-ghostty-theme-sync",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/prateekmedia-checkpoint",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/prateekmedia-lsp",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/prateekmedia-permission",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/prateekmedia-ralph-loop",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/prateekmedia-repeat",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/prateekmedia-token-rate",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-background-notify",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-compact-config",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-pi-agent-scip",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-safe-git",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-safe-rm",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-session-color",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/qualisero-session-emoji",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-agent-guidance",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-arcade-mario-not",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-arcade-picman",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-arcade-ping",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-arcade-spice-invaders",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-arcade-tetris",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-code-actions",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-files-widget",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-ralph-wiggum",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-raw-paste",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-tab-status",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "community/tmustier-usage-extension",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "confirm-destructive",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "custom-compaction",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "custom-footer",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "custom-header",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "custom-provider-anthropic",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "custom-provider-gitlab-duo",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "custom-provider-qwen-cli",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "diff",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "dirty-repo-guard",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "doom-overlay",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "dynamic-resources",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "event-bus",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "file-trigger",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "files",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "git-checkpoint",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "handoff",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "hello",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "inline-bash",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "input-transform",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "interactive-shell",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "mac-system-theme",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "message-renderer",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "modal-editor",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "model-status",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "negative-denied-caps",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "notify",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/agentsbox",
+      "tier": 3,
+      "delta_type": "new_failure",
+      "current_status": "fail",
+      "failure_reason": "Load error: Extension error: ENOENT: ENOENT: no such file or directory, open '/data/projects/union_agent/tests/ext_conformance/artifacts/npm/agentsbox/dist/package.json' (host: Error loading module '/data/projects/union_agent/tests/ext_conformance/artifacts/npm/agentsbox/dist/package.json': host read open: No such file or directory (os error 2))\n    at readFileSync (node:fs:1210:80)\n    at <anonymous> (/data/projects/union_agent/tests/ext_conformance/artifacts/npm/agentsbox/dist/pi.js:138409:35)\n"
+    },
+    {
+      "id": "npm/aliou-pi-extension-dev",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/aliou-pi-guardrails",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/aliou-pi-linkup",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/aliou-pi-processes",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/aliou-pi-synthetic",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/aliou-pi-toolchain",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/benvargas-pi-ancestor-discovery",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/benvargas-pi-antigravity-image-gen",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/benvargas-pi-synthetic-provider",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/checkpoint-pi",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/imsus-pi-extension-minimax-coding-plan-mcp",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/juanibiapina-pi-extension-settings",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/juanibiapina-pi-files",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/juanibiapina-pi-gob",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/lsp-pi",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/marckrenn-pi-sub-bar",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/marckrenn-pi-sub-core",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/mitsupi",
+      "tier": 5,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/ogulcancelik-pi-sketch",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/oh-my-pi-basics",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/permission-pi",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-agentic-compaction",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-amplike",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-annotate",
+      "tier": 5,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-bash-confirm",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-brave-search",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-command-center",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-ephemeral",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-extensions",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-ghostty-theme-sync",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-interactive-shell",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-interview",
+      "tier": 4,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-mcp-adapter",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-md-export",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-mermaid",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-messenger",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-model-switch",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-moonshot",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-multicodex",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-notify",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-package-test",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-poly-notify",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-powerline-footer",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-prompt-template-model",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-repoprompt-mcp",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-review-loop",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-screenshots-picker",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-search-agent",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-session-ask",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-shadow-git",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-shell-completions",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-skill-palette",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-subdir-context",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-super-curl",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-telemetry-otel",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-threads",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-voice-of-god",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-wakatime",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-watch",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/pi-web-access",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/qualisero-pi-agent-scip",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/ralph-loop-pi",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/repeat-pi",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/shitty-extensions",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/tmustier-pi-arcade",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/token-rate-pi",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/vaayne-agent-kit",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/vaayne-pi-mcp",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/vaayne-pi-subagent",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/vaayne-pi-web-tools",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/verioussmith-pi-openrouter",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/vpellegrino-pi-skills",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/walterra-pi-charts",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/walterra-pi-graphviz",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "npm/zenobius-pi-dcp",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "overlay-qa-tests",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "overlay-test",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "permission-gate",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "pi_ai_fail_closed",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "pi_ai_provider_bridge",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "pirate",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "plan-mode",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "preset",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "prompt-url-widget",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "protected-paths",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "qna",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "question",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "questionnaire",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "rainbow-editor",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "redraws",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "rpc-demo",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "sandbox",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "send-user-message",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "session-name",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "shutdown-command",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "snake",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "space-invaders",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "ssh",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "status-line",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "subagent",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "summarize",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "system-prompt-header",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/aliou-pi-extensions",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/ben-vargas-pi-packages",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/charles-cooper-pi-extensions",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/cv-pi-ssh-remote",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/graffioh-pi-screenshots-picker",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/graffioh-pi-super-curl",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/jyaunches-pi-canvas",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/kcosr-pi-extensions",
+      "tier": 5,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/limouren-agent-things",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/lll9p-pi-better-compaction",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/lsj5031-pi-notification-extension",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/marckrenn-pi-sub",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/michalvavra-agents",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/ogulcancelik-pi-sketch",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/openclaw-openclaw",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/pasky-pi-amplike",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/qualisero-pi-agent-scip",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/raunovillberg-pi-stuffed",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/rytswd-direnv",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/rytswd-questionnaire",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/rytswd-slow-mode",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/vtemian-pi-config",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/w-winter-dot314",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "third-party/zenobi-us-pi-dcp",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "timed-confirm",
+      "tier": 1,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "titlebar-spinner",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "todo",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "tool-override",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "tools",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "trigger-compact",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "truncated-tool",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "widget-placement",
+      "tier": 2,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    },
+    {
+      "id": "with-deps",
+      "tier": 3,
+      "delta_type": "new_pass",
+      "current_status": "pass"
+    }
+  ],
+  "removed_extensions": [],
+  "unchanged_failures": [],
+  "excluded_extensions": [
+    {
+      "id": "base_fixtures",
+      "tier": 3,
+      "reason": "test-only fixture cluster with intentional negative entries; covered by shape tests, excluded from release-facing extension pass-rate claims"
+    }
+  ],
+  "total_regressions": 0,
+  "total_fixes": 0,
+  "net_change": 0
+}

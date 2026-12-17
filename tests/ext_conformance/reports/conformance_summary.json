@@ -1,0 +1,59 @@
+{
+  "correlation_id": "conformance-summary-local-20260918T184124350Z",
+  "counts": {
+    "fail": 0,
+    "na": 167,
+    "pass": 60,
+    "tested": 60,
+    "total": 227
+  },
+  "coverage_rate_pct": 26.431718061674008,
+  "evidence": {
+    "golden_fixtures": 62,
+    "load_time_benchmarks": 60,
+    "parity_logs": 16,
+    "smoke_logs": 16
+  },
+  "generated_at": "2026-09-18T18:41:24Z",
+  "git_commit": "5cf01d971297c122daf3b0307da3168f50e1c48f",
+  "negative": {
+    "fail": 0,
+    "pass": 30
+  },
+  "pass_rate_pct": 100.0,
+  "per_tier": {
+    "agents-mikeastock": {
+      "fail": 0,
+      "na": 1,
+      "pass": 0,
+      "total": 1
+    },
+    "community": {
+      "fail": 0,
+      "na": 58,
+      "pass": 0,
+      "total": 58
+    },
+    "npm-registry": {
+      "fail": 0,
+      "na": 76,
+      "pass": 0,
+      "total": 76
+    },
+    "official-pi-mono": {
+      "fail": 0,
+      "na": 8,
+      "pass": 60,
+      "total": 68
+    },
+    "third-party-github": {
+      "fail": 0,
+      "na": 24,
+      "pass": 0,
+      "total": 24
+    }
+  },
+  "run_id": "local-20260918T184124350Z",
+  "schema": "pi.ext.conformance_summary.v2",
+  "source_tree_sha256": "c1ad831715a18eb1acfe0648aa22f4cbb00d247da1d7522d903c5a5ceb08412e"
+}

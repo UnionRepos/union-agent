@@ -76,8 +76,8 @@ BUCKETS: tuple[dict[str, Any], ...] = (
         "patterns": (
             "src/providers/**",
             "src/provider.rs",
-            "src/provider_metadata.rs",
-            "src/sse.rs",
+            "src/foundation/provider_metadata.rs",
+            "src/foundation/sse.rs",
         ),
         "proof_groups": (
             "focused_tests",

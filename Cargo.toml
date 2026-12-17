@@ -515,7 +515,7 @@ mio = { version = "1.2.4", features = ["os-ext"] }
 # `GetFileInformationByHandle` without `unsafe`: std's own accessors for the
 # volume serial number and file index are behind the unstable
 # `windows_by_handle` feature, which this crate cannot use because it also has
-# to build on stable. See `src/file_identity.rs`.
+# to build on stable. See `src/foundation/file_identity.rs`.
 winapi-util = "0.1.11"
 
 [features]

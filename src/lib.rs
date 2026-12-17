@@ -116,6 +116,17 @@ static GLOBAL_ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemall
 // All internal root modules remain `pub mod` for integration/bench test crates
 // under `tests/*.rs` and `benches/*.rs`, while `#[doc(hidden)]` seals the
 // supported SemVer surface to `union_agent::sdk` (`docs/sdk.md`).
+//
+// `foundation` is the leaf layer (errors, SSE, platform, provider catalog).
+// Its modules are re-exported here so `crate::<name>` paths do not change.
+#[doc(hidden)]
+pub mod foundation;
+#[doc(hidden)]
+pub use foundation::{
+    dialects, error, file_identity, file_lock, markdown_rich, platform, provider_metadata, sse,
+    token_count,
+};
+
 #[doc(hidden)]
 pub mod acp;
 #[doc(hidden)]
@@ -191,14 +202,10 @@ pub mod debug;
 #[doc(hidden)]
 pub mod delight;
 #[doc(hidden)]
-pub mod dialects;
-#[doc(hidden)]
 pub mod doctor;
 pub(crate) mod document_read;
 #[doc(hidden)]
 pub(crate) mod embedded_assets;
-#[doc(hidden)]
-pub mod error;
 #[doc(hidden)]
 pub mod error_hints;
 #[doc(hidden)]
@@ -233,10 +240,6 @@ pub mod extensions;
 pub mod extensions_js;
 #[doc(hidden)]
 pub mod failover;
-#[doc(hidden)]
-pub mod file_identity;
-#[doc(hidden)]
-pub mod file_lock;
 #[doc(hidden)]
 pub mod flake_classifier;
 #[doc(hidden)]
@@ -289,8 +292,6 @@ pub mod lsp;
 #[doc(hidden)]
 pub mod magic_keywords;
 #[doc(hidden)]
-pub mod markdown_rich;
-#[doc(hidden)]
 pub mod mcp;
 #[doc(hidden)]
 pub mod media_tools;
@@ -321,8 +322,6 @@ pub mod pi_wasm;
 #[doc(hidden)]
 pub mod plan;
 #[doc(hidden)]
-pub mod platform;
-#[doc(hidden)]
 pub mod pmu_telemetry;
 #[doc(hidden)]
 pub mod prewalk;
@@ -330,8 +329,6 @@ pub mod prewalk;
 pub mod profiler;
 #[doc(hidden)]
 pub mod provider;
-#[doc(hidden)]
-pub mod provider_metadata;
 #[doc(hidden)]
 pub mod providers;
 #[doc(hidden)]
@@ -380,8 +377,6 @@ pub mod session_workdir;
 #[doc(hidden)]
 pub mod skills_managed;
 #[doc(hidden)]
-pub mod sse;
-#[doc(hidden)]
 pub mod stats;
 #[doc(hidden)]
 pub mod status_line;
@@ -404,8 +399,6 @@ pub(crate) mod text_completion;
 pub mod theme;
 #[doc(hidden)]
 pub mod todo;
-#[doc(hidden)]
-pub mod token_count;
 #[doc(hidden)]
 pub mod tools;
 #[doc(hidden)]
@@ -439,7 +432,7 @@ pub mod worktree_iso;
 #[doc(hidden)]
 pub mod xdev;
 
-pub use error::{Error, Result as PiResult};
+pub use foundation::error::{Error, Result as PiResult};
 #[cfg(any(test, feature = "experimental-controllers"))]
 #[doc(hidden)]
 pub use extension_dispatcher::ExtensionDispatcher;

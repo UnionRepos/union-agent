@@ -287,7 +287,7 @@ Session persistence + index (JSONL, default-enabled SQLite backend support)
 |------|---------|
 | `src/main.rs` | CLI entry point and subcommands |
 | `src/agent.rs` | Agent loop with tool iteration |
-| `src/provider.rs` | Provider trait definition |
+| `src/provider.rs` | Provider trait definition. `InputType` is defined in `src/foundation/input.rs` and re-exported here |
 | `src/providers/anthropic.rs` | Anthropic API implementation |
 | `src/providers/openai.rs` | OpenAI API implementation |
 | `src/providers/openai_responses.rs` | OpenAI Responses API implementation |
@@ -312,10 +312,10 @@ Session persistence + index (JSONL, default-enabled SQLite backend support)
 | `src/model.rs` | Message/content types |
 | `src/session.rs` | JSONL session persistence |
 | `src/session_index.rs` | Session indexing and metadata cache |
-| `src/sse.rs` | SSE parser for streaming |
+| `src/foundation/sse.rs` | SSE parser for streaming |
 | `src/tui.rs` | Terminal UI rendering helpers |
 | `src/config.rs` | Configuration loading |
-| `src/error.rs` | Error types |
+| `src/foundation/error.rs` | Error types |
 
 ### Core Components
 

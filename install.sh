@@ -2946,7 +2946,7 @@ bash tests/installer_regression.sh
 
 | Symptom | First 3 Commands |
 |---|---|
-| Provider stream/tool-call regression | `cargo test --test provider_streaming -- --nocapture` ; `rg -n "stream|tool|delta|event|SSE" src/providers src/sse.rs` ; `cargo test conformance` |
+| Provider stream/tool-call regression | `cargo test --test provider_streaming -- --nocapture` ; `rg -n "stream|tool|delta|event|SSE" src/providers src/foundation/sse.rs` ; `cargo test conformance` |
 | Session replay/index drift | `cargo test session -- --nocapture` ; `rg -n "Session|save|open|index|jsonl|sqlite" src/session.rs src/session_index.rs` ; `cargo test conformance` |
 | Extension policy/runtime failure | `cargo test extension -- --nocapture` ; `rg -n "policy|hostcall|capability|quickjs|deny|allow" src/extensions.rs src/extensions_js.rs` ; `cargo test conformance` |
 | Installer/uninstaller/skill issue | `bash tests/installer_regression.sh` ; `rg -n "AGENT_SKILL_STATUS|CHECKSUM_STATUS|SIGSTORE_STATUS|COMPLETIONS_STATUS" install.sh` ; `rg -n "managed skill|expected skill directory|UA_AGENT_SKILL" uninstall.sh` |
@@ -2977,7 +2977,7 @@ For deeper diagnosis, use `references/DEBUGGING-PLAYBOOKS.md`.
 | Changed Files (examples) | Minimum Required Tests |
 |---|---|
 | `install.sh`, `uninstall.sh`, `.claude/skills/union-agent/**` | `bash -n install.sh uninstall.sh tests/installer_regression.sh` ; `shellcheck -x install.sh uninstall.sh tests/installer_regression.sh` ; `bash tests/installer_regression.sh` ; `bash scripts/skill-smoke.sh` |
-| `src/providers/**`, `src/provider.rs`, `src/sse.rs` | `cargo test --test provider_streaming` ; `cargo test --test e2e_provider_streaming` ; `cargo test conformance` |
+| `src/providers/**`, `src/provider.rs`, `src/foundation/sse.rs` | `cargo test --test provider_streaming` ; `cargo test --test e2e_provider_streaming` ; `cargo test conformance` |
 | `src/session.rs`, `src/session_index.rs`, `src/session_test.rs` | `cargo test session` ; `cargo test conformance` |
 | `src/extensions.rs`, `src/extensions_js.rs` | `cargo test extension` ; `cargo test conformance` |
 | `src/tools.rs` | `cargo test tools` ; `cargo test conformance` |
@@ -3230,7 +3230,7 @@ Each playbook is symptom-first and ends with a concrete fix verification checkli
 
 ```bash
 cargo test --test provider_streaming -- --nocapture
-rg -n "stream|tool|delta|event|SSE|responses|completions" src/providers src/provider.rs src/sse.rs
+rg -n "stream|tool|delta|event|SSE|responses|completions" src/providers src/provider.rs src/foundation/sse.rs
 cargo test conformance
 ```
 
@@ -3250,7 +3250,7 @@ cargo test --test provider_streaming <failing_case> -- --nocapture
 
 ```bash
 rg -n "impl Provider|stream|tool" src/providers/*.rs src/providers/mod.rs src/provider.rs
-rg -n "parse|event|data:" src/sse.rs
+rg -n "parse|event|data:" src/foundation/sse.rs
 ```
 
 ### Fix Verification Checklist

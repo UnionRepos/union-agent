@@ -4,7 +4,7 @@
 //! aliases, auth env keys, and default routing hints so models/auth/provider
 //! selection paths don't drift independently.
 
-use crate::provider::InputType;
+use super::input::InputType;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProviderOnboardingMode {
@@ -3509,7 +3509,7 @@ mod tests {
                             meta.canonical_id
                         );
                         assert!(
-                            crate::provider_metadata::provider_is_keyless_local(meta.canonical_id),
+                            super::provider_is_keyless_local(meta.canonical_id),
                             "preset '{}' must satisfy the keyless-local predicate",
                             meta.canonical_id
                         );

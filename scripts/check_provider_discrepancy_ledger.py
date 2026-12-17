@@ -22,7 +22,7 @@ from typing import Any
 
 SCHEMA = "pi.qa.provider_discrepancy_ledger_audit.v1"
 DEFAULT_LEDGER = Path("docs/provider-discrepancy-ledger.json")
-METADATA_PATH = Path("src/provider_metadata.rs")
+METADATA_PATH = Path("src/foundation/provider_metadata.rs")
 PROVIDERS_DOC = Path("docs/providers.md")
 AUTH_DOC = Path("docs/provider-auth-troubleshooting.md")
 ISSUES_PATH = Path(".beads/issues.jsonl")
@@ -952,7 +952,9 @@ def write_fixture(repo_root: Path, ledger: dict[str, Any]) -> None:
         ),
         encoding="utf-8",
     )
-    (repo_root / "src/provider_metadata.rs").write_text(
+    metadata_fixture = repo_root / METADATA_PATH
+    metadata_fixture.parent.mkdir(parents=True, exist_ok=True)
+    metadata_fixture.write_text(
         """
 pub const PROVIDER_METADATA: &[ProviderMetadata] = &[
     ProviderMetadata {

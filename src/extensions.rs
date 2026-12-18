@@ -12081,6 +12081,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerTool: tool name collision",
             )?;
+            mount_extension(crate::plugins::Slot::Tool, name);
         }
         Ok(())
     }
@@ -12118,8 +12119,9 @@ impl JsRuntimeShardIndexes {
             };
             // The shared-realm bridge historically overwrote shortcut
             // registrations, so preserve deterministic last-loaded-wins.
-            self.shortcut_owner
-                .insert(key_id.to_ascii_lowercase(), shard_index);
+            let key_id = key_id.to_ascii_lowercase();
+            self.shortcut_owner.insert(key_id.clone(), shard_index);
+            mount_extension(crate::plugins::Slot::Shortcut, &key_id);
         }
     }
 
@@ -12130,9 +12132,12 @@ impl JsRuntimeShardIndexes {
                 continue;
             }
             // Upstream resolves the first renderer in extension load order.
-            self.message_renderer_owner
-                .entry(custom_type.to_string())
-                .or_insert(shard_index);
+            if let std::collections::hash_map::Entry::Vacant(entry) =
+                self.message_renderer_owner.entry(custom_type.to_string())
+            {
+                mount_extension(crate::plugins::Slot::Renderer, entry.key());
+                entry.insert(shard_index);
+            }
         }
     }
 
@@ -12152,6 +12157,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerProvider: provider id collision",
             )?;
+            mount_extension(crate::plugins::Slot::Provider, provider_id);
         }
         Ok(())
     }
@@ -12172,6 +12178,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerMcpServer: server name collision",
             )?;
+            mount_extension(crate::plugins::Slot::McpServer, name);
         }
         Ok(())
     }
@@ -12183,6 +12190,7 @@ impl JsRuntimeShardIndexes {
             if event_name.is_empty() || !seen_hooks.insert(event_name) {
                 continue;
             }
+            mount_extension(crate::plugins::Slot::EventHook, event_name);
             self.event_owners
                 .entry(event_name.to_string())
                 .or_default()
@@ -12199,6 +12207,7 @@ impl JsRuntimeShardIndexes {
         self.index_providers(shard_index, shard)?;
         self.index_mcp_servers(shard_index, shard)?;
         self.index_events(shard_index, shard);
+        mount_extension_flags(&shard.snapshot.flags);
         Ok(())
     }
 }
@@ -26696,13 +26705,40 @@ fn build_compat_registration_hints(
     out
 }
 
-fn mount_extension_command(name: &str) {
-    let plugin = crate::plugins::MountedPlugin::extension(crate::plugins::Slot::Command, name);
+fn mount_extension(slot: crate::plugins::Slot, name: &str) {
+    let plugin = crate::plugins::MountedPlugin::extension(slot, name);
+    if slot == crate::plugins::Slot::Command {
+        tracing::debug!(
+            event = "ua.command.plugin",
+            id = %plugin.id,
+            origin = ?plugin.origin,
+        );
+        return;
+    }
     tracing::debug!(
-        event = "ua.command.plugin",
-        id = %plugin.id,
+        event = "ua.plugin.mount",
+        slot = ?plugin.slot,
         origin = ?plugin.origin,
+        id = %plugin.id,
     );
+}
+
+fn mount_extension_command(name: &str) {
+    mount_extension(crate::plugins::Slot::Command, name);
+}
+
+fn mount_extension_flags(flags: &[Value]) {
+    for flag in flags {
+        let Some(name) = flag
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        mount_extension(crate::plugins::Slot::Flag, name);
+    }
 }
 
 fn extract_slash_command_name(value: &Value) -> Option<String> {

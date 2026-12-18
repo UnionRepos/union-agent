@@ -1,9 +1,10 @@
 //! Plugin host.
 //!
 //! Every capability the agent exposes occupies one [`Slot`]: a tool, a
-//! provider, or a command. Built-ins, extensions, and MCP servers are plugins
-//! with different [`Origin`]s. Their implementations stay in the historical
-//! modules and mount through this contract.
+//! provider, a command, or another extension registration. Built-ins,
+//! extensions, and MCP servers are plugins with different [`Origin`]s. Their
+//! implementations stay in the historical modules and mount through this
+//! contract.
 //!
 //! [`BUILTIN_TOOL_NAMES`] is the `--tools` catalog. The registry mounts those
 //! names from [`crate::tools`]'s builtin plugin table. Provider route ids live
@@ -17,8 +18,20 @@ pub enum Slot {
     Tool,
     /// A model transport.
     Provider,
-    /// A host CLI subcommand.
+    /// A host CLI subcommand or an extension slash command.
     Command,
+    /// An extension keyboard shortcut.
+    Shortcut,
+    /// An extension event subscription.
+    EventHook,
+    /// An MCP server definition supplied by an extension.
+    ///
+    /// Tools that server later mounts use [`Origin::Mcp`] and [`Slot::Tool`].
+    McpServer,
+    /// An extension CLI flag.
+    Flag,
+    /// An extension message renderer.
+    Renderer,
 }
 
 /// Who supplied the plugin.
@@ -253,5 +266,9 @@ mod tests {
         assert_eq!(command.slot, Slot::Command);
         assert_eq!(command.origin, Origin::Extension);
         assert_eq!(command.id, "plan");
+
+        let server = MountedPlugin::extension(Slot::McpServer, "docs");
+        assert_eq!(server.slot, Slot::McpServer);
+        assert_eq!(server.origin, Origin::Extension);
     }
 }

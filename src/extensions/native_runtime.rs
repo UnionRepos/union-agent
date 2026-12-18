@@ -120,6 +120,7 @@ impl NativeRustRuntimeState {
                 if let std::collections::hash_map::Entry::Vacant(entry) =
                     self.tool_extension_index.entry(definition.name.clone())
                 {
+                    super::mount_extension(crate::plugins::Slot::Tool, entry.key());
                     entry.insert((extension_index, self.registered_tools.len()));
                     self.registered_tools.push(definition);
                 }
@@ -136,24 +137,50 @@ impl NativeRustRuntimeState {
             }
 
             for shortcut in &extension.snapshot.shortcuts {
-                if let Some(key_id) = shortcut.get("key_id").and_then(Value::as_str) {
-                    self.shortcut_extension_index
-                        .entry(key_id.to_string())
-                        .or_insert(extension_index);
+                if let Some(key_id) = shortcut.get("key_id").and_then(Value::as_str)
+                    && let std::collections::hash_map::Entry::Vacant(entry) =
+                        self.shortcut_extension_index.entry(key_id.to_string())
+                {
+                    super::mount_extension(crate::plugins::Slot::Shortcut, entry.key());
+                    entry.insert(extension_index);
                 }
             }
 
             for provider_id in extension.provider_streams.keys() {
-                self.provider_stream_extension_index
-                    .entry(provider_id.clone())
-                    .or_insert(extension_index);
+                if let std::collections::hash_map::Entry::Vacant(entry) =
+                    self.provider_stream_extension_index.entry(provider_id.clone())
+                {
+                    super::mount_extension(crate::plugins::Slot::Provider, entry.key());
+                    entry.insert(extension_index);
+                }
             }
 
             for hook in &extension.snapshot.event_hooks {
+                if !hook.trim().is_empty() {
+                    super::mount_extension(crate::plugins::Slot::EventHook, hook);
+                }
                 self.event_hook_extension_indexes
                     .entry(hook.clone())
                     .or_default()
                     .push(extension_index);
+            }
+
+            for server in &extension.snapshot.mcp_servers {
+                if let Some(name) = server
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|name| !name.is_empty())
+                {
+                    super::mount_extension(crate::plugins::Slot::McpServer, name);
+                }
+            }
+            super::mount_extension_flags(&extension.snapshot.flags);
+            for custom_type in &extension.snapshot.message_renderers {
+                let custom_type = custom_type.trim();
+                if !custom_type.is_empty() {
+                    super::mount_extension(crate::plugins::Slot::Renderer, custom_type);
+                }
             }
         }
     }

@@ -1,0 +1,123 @@
+name: Linux release
+
+on:
+  push:
+    tags:
+      - v0.1.0
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: union-agent-linux-amd64.tar.xz
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: union-agent-linux-arm64.tar.xz
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - name: Free disk space
+        run: |
+          set -euxo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go \
+            /opt/hostedtoolcache/Python /opt/hostedtoolcache/Ruby \
+            /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk \
+            /usr/local/share/powershell /usr/share/swift \
+            /usr/local/graalvm /usr/local/.ghcup /usr/local/julia*
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Install system dependencies
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential \
+            libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@2c7215f132e9ebf062739d9130488b56d53c060c
+        with:
+          toolchain: nightly-2026-08-31
+          targets: ${{ matrix.target }}
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: linux-release-${{ github.sha }}-${{ matrix.target }}
+
+      - name: Build ua
+        run: cargo build --release --locked --bin ua --target "${{ matrix.target }}"
+
+      - name: Package
+        env:
+          RELEASE_TARGET: ${{ matrix.target }}
+          RELEASE_ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          bin="target/${RELEASE_TARGET}/release/ua"
+          asset="union-agent-${tag}-${RELEASE_TARGET}"
+          "$bin" --version
+          install -m 0755 "$bin" "$asset"
+          tar -cJf "$RELEASE_ARCHIVE" -C "target/${RELEASE_TARGET}/release" ua
+          sha256sum "$asset" "$RELEASE_ARCHIVE" > "${RELEASE_TARGET}.sha256"
+          mkdir -p dist
+          mv "$asset" "$RELEASE_ARCHIVE" "${RELEASE_TARGET}.sha256" dist/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.target }}
+          path: dist/*
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: linux-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          cat ./*.sha256 > SHA256SUMS
+          rm -f ./*.sha256
+          tag="${GITHUB_REF_NAME}"
+          gh release create "$tag" \
+            --target "$GITHUB_SHA" \
+            --title "$tag" \
+            --notes "$(printf '%s\n' \
+              "Linux binaries for ${tag}." \
+              "" \
+              "- x86_64-unknown-linux-gnu" \
+              "- aarch64-unknown-linux-gnu" \
+              "" \
+              "Checksums are in SHA256SUMS. These artifacts are not Minisign-signed.")" \
+            ./*

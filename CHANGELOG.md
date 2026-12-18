@@ -94,6 +94,11 @@ Repository: https://github.com/UnionRepos/union-agent
 - **SQLite history preservation, discovery validation, compaction bounds, and pipe-race fixes.**
   Preserved original SQLite history during checkpoints and legacy media migration, recovered SQLite session listings without loading attachments, validated session identity and workspace when resuming from discovery, dispatched registered extension commands consistently across classic TUI and RPC, bounded directory fingerprinting for `ls`/`find`/`grep`, rejected incomplete compaction summaries and bounded compaction stream drainage, fenced session reuse after interrupted plan checkpoints, preserved encoded bytes across writable pipelines, and closed the persistent-process `SIGKILL`-vs-`EPIPE` pipe-teardown race.
 
+## [v0.1.0] — 2026-12-18 — Release
+
+First GitHub Release of this repository. Linux binaries only:
+`x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.
+
 ## [v0.9.0] — 2026-11-21 — Release
 
 A major feature and hardening wave on top of `v0.8.0` (~887 commits). Adds native `/goal` workflows across both terminal stacks and RPC/SDK, the `ua web` browser companion (`--terminal` mirror + TLS 1.3 + scannable QR), project memory learning (`/memory sync`), `--wait-async` background print loops, shared session-tree cost caps (`--warn-cost`/`--max-cost`), ACP session forks/live steering/editor-buffered file tools/native audio-video prompts, native MCP OAuth/SSE/form & URL elicitation, live model discovery v2 (`models.fetched.json`, `/fast ultrafast`), live `/rules` stream rules, `grep` exclusions and URL search, `SnapCompact`, real `better-sqlite3`/`axios`/`zod`/`node:readline` extension shims, `wasmtime 48.0.10` (0 RUSTSEC advisories), Minisign signature verification in `install.sh`/`ua update`, and fixes the live `openai-codex` default model (`gpt-5.6-sol`) and DSR `VERGEN_GIT_SHA` provenance.

@@ -10,11 +10,11 @@ patterns such as `Result` types and structured concurrency.
 
 ```toml
 [dependencies]
-ua = { package = "union_agent", version = "0.9.0" }
+ua = { package = "union_agent", version = "0.1.0" }
 futures = "0.3"
 ```
 
-When developing against a local checkout, replace `version = "0.9.0"` with
+When developing against a local checkout, replace `version = "0.1.0"` with
 `path = "/path/to/union_agent"` while retaining `package = "union_agent"`.
 
 ### `recursion_limit` notes (post-type-erasure)

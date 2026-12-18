@@ -321,6 +321,9 @@ pub mod permissions;
 pub mod pi_wasm;
 #[doc(hidden)]
 pub mod plan;
+/// Tools, providers, and commands mount through one plugin contract.
+#[doc(hidden)]
+pub mod plugins;
 #[doc(hidden)]
 pub mod pmu_telemetry;
 #[doc(hidden)]
@@ -432,10 +435,10 @@ pub mod worktree_iso;
 #[doc(hidden)]
 pub mod xdev;
 
-pub use foundation::error::{Error, Result as PiResult};
 #[cfg(any(test, feature = "experimental-controllers"))]
 #[doc(hidden)]
 pub use extension_dispatcher::ExtensionDispatcher;
+pub use foundation::error::{Error, Result as PiResult};
 
 // Conditional re-exports for fuzz harnesses.
 // These expose internal parsing functions that are normally private,

@@ -1364,14 +1364,16 @@ fn create_transport_provider(
         && let Some(provider_id) =
             extension_stream_simple_provider_id(manager, &entry.model.provider)?
     {
+        let plugin =
+            crate::plugins::MountedPlugin::extension(crate::plugins::Slot::Provider, provider_id);
         let runtime = manager.runtime().ok_or_else(|| {
             Error::provider(
-                &provider_id,
+                &plugin.id,
                 "Extension runtime not configured for streamSimple provider",
             )
         })?;
         let mut model = entry.model.clone();
-        model.provider = provider_id;
+        model.provider = plugin.id;
         return Ok(Arc::new(ExtensionStreamSimpleProvider::new(model, runtime)));
     }
 
@@ -1381,25 +1383,30 @@ fn create_transport_provider(
     if let Some(manager) = extensions
         && let Some((provider_id, origin)) = extension_http_provider_binding(manager, entry)?
     {
+        let plugin =
+            crate::plugins::MountedPlugin::extension(crate::plugins::Slot::Provider, provider_id);
         let runtime = manager.js_runtime().ok_or_else(|| {
             Error::provider(
-                &provider_id,
+                &plugin.id,
                 "JS runtime unavailable for virtual HTTP provider",
             )
         })?;
         client = client.with_transport(Arc::new(ExtensionHttpTransport {
             runtime,
-            provider_id,
+            provider_id: plugin.id,
             origin,
         }));
     }
+    let plugin = crate::plugins::MountedPlugin::from_builtin(crate::plugins::builtin_provider(
+        route.as_str(),
+    ));
     tracing::debug!(
         event = "pi.provider.factory.select",
         provider = %entry.model.provider,
         canonical_provider = %canonical_provider,
         api = %effective_api,
         base_url = %entry.model.base_url,
-        route = %route.as_str(),
+        route = %plugin.id,
         "Selecting provider implementation"
     );
 
@@ -1778,6 +1785,42 @@ mod tests {
     use std::sync::Arc;
     use std::time::Duration;
     use tempfile::tempdir;
+
+    #[test]
+    fn every_provider_route_is_a_builtin_plugin() {
+        let check = |route: ProviderRouteKind| {
+            let plugin = crate::plugins::MountedPlugin::from_builtin(
+                crate::plugins::builtin_provider(route.as_str()),
+            );
+            assert_eq!(plugin.slot, crate::plugins::Slot::Provider);
+            assert_eq!(plugin.origin, crate::plugins::Origin::Builtin);
+            assert_eq!(plugin.id, route.as_str());
+        };
+        for route in [
+            ProviderRouteKind::NativeAnthropic,
+            ProviderRouteKind::NativeOpenAICompletions,
+            ProviderRouteKind::NativeOpenAIResponses,
+            ProviderRouteKind::NativeOpenAICodexResponses,
+            ProviderRouteKind::NativeCohere,
+            ProviderRouteKind::NativeCursor,
+            ProviderRouteKind::NativeGoogle,
+            ProviderRouteKind::NativeGoogleGeminiCli,
+            ProviderRouteKind::NativeGoogleVertex,
+            ProviderRouteKind::NativeBedrock,
+            ProviderRouteKind::NativeAzure,
+            ProviderRouteKind::NativeCopilot,
+            ProviderRouteKind::NativeGitlab,
+            ProviderRouteKind::ApiAnthropicMessages,
+            ProviderRouteKind::ApiOpenAICompletions,
+            ProviderRouteKind::ApiOpenAIResponses,
+            ProviderRouteKind::ApiOpenAICodexResponses,
+            ProviderRouteKind::ApiCohereChat,
+            ProviderRouteKind::ApiGoogleGenerativeAi,
+            ProviderRouteKind::ApiGoogleGeminiCli,
+        ] {
+            check(route);
+        }
+    }
 
     /// bd-dzddo: the shared rewrite validator must keep well-formed rewrites
     /// (with forced stream keys re-imposed and extension-added fields

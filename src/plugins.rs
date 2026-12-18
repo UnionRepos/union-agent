@@ -1,0 +1,170 @@
+//! Plugin host.
+//!
+//! Every capability the agent exposes occupies one [`Slot`]: a tool, a
+//! provider, or a command. Built-ins, extensions, and MCP servers are plugins
+//! with different [`Origin`]s. Their implementations stay in the historical
+//! modules and mount through this contract.
+//!
+//! [`BUILTIN_TOOL_NAMES`] is the `--tools` catalog. The registry mounts those
+//! names from [`crate::tools`]'s builtin plugin table. Provider route ids live
+//! in [`BUILTIN_PROVIDER_IDS`] and are checked when the factory selects one.
+
+/// What a plugin contributes to the host.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Slot {
+    /// A model-callable tool.
+    Tool,
+    /// A model transport.
+    Provider,
+    /// A host command. The command table mounts through this slot next.
+    Command,
+}
+
+/// Who supplied the plugin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Origin {
+    /// Shipped with the host.
+    Builtin,
+    /// Loaded from an extension (JS, native, or WASM).
+    Extension,
+    /// Mounted from an MCP server. Wrappers still report
+    /// [`crate::tools::ToolOrigin::BuiltIn`] until that provenance is split.
+    Mcp,
+}
+
+/// A plugin whose id is a static catalog entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Manifest {
+    /// Slot this plugin fills.
+    pub slot: Slot,
+    /// Who supplied it.
+    pub origin: Origin,
+    /// Catalog id. Tool ids are `--tools` names. Provider ids are route ids.
+    pub id: &'static str,
+}
+
+impl Manifest {
+    #[must_use]
+    pub const fn builtin(slot: Slot, id: &'static str) -> Self {
+        Self {
+            slot,
+            origin: Origin::Builtin,
+            id,
+        }
+    }
+}
+
+/// A plugin mounted at runtime, including extension ids that are not `'static`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MountedPlugin {
+    /// Slot this plugin fills.
+    pub slot: Slot,
+    /// Who supplied it.
+    pub origin: Origin,
+    /// Runtime id.
+    pub id: String,
+}
+
+impl MountedPlugin {
+    #[must_use]
+    pub fn extension(slot: Slot, id: impl Into<String>) -> Self {
+        Self {
+            slot,
+            origin: Origin::Extension,
+            id: id.into(),
+        }
+    }
+
+    #[must_use]
+    pub fn from_builtin(manifest: Manifest) -> Self {
+        Self {
+            slot: manifest.slot,
+            origin: manifest.origin,
+            id: manifest.id.to_string(),
+        }
+    }
+}
+
+/// Names `--tools` will honour.
+///
+/// Host-coupled names (`ask`, `todo`, `submit_plan`) are listed here and
+/// joined by the session host after the registry is built. Keep this aligned
+/// with the mount table: a name here that mounts nothing is a silent drop,
+/// and `tool_registry_builds_every_listed_name` fails on it.
+pub const BUILTIN_TOOL_NAMES: &[&str] = &[
+    "ast_edit",
+    "ast_grep",
+    "bash",
+    "browser",
+    "computer",
+    "current_time",
+    "debug",
+    "edit",
+    "eval",
+    "find",
+    "generate_image",
+    "github",
+    "grep",
+    "hashline_edit",
+    "hub",
+    "inspect_image",
+    "jobs",
+    "ls",
+    "lsp",
+    "read",
+    "read_media",
+    "security_scan",
+    "subagent",
+    "tts",
+    "web_search",
+    "write",
+    "ask",
+    "todo",
+    "submit_plan",
+];
+
+/// `ProviderRouteKind::as_str` values. A new built-in route has to land here
+/// or the factory's debug assertion fails when that route is selected.
+pub const BUILTIN_PROVIDER_IDS: &[&str] = &[
+    "native:anthropic",
+    "native:openai-completions",
+    "native:openai-responses",
+    "native:openai-codex-responses",
+    "native:cohere",
+    "native:cursor",
+    "native:google",
+    "native:google-gemini-cli",
+    "native:google-vertex",
+    "native:amazon-bedrock",
+    "native:azure-openai",
+    "native:github-copilot",
+    "native:gitlab",
+    "api:anthropic-messages",
+    "api:openai-completions",
+    "api:openai-responses",
+    "api:openai-codex-responses",
+    "api:cohere-chat",
+    "api:google-generative-ai",
+    "api:google-gemini-cli",
+];
+
+/// Manifest for a `--tools` name, when the catalog lists it.
+#[must_use]
+pub fn builtin_tool_manifest(name: &str) -> Option<Manifest> {
+    let id = BUILTIN_TOOL_NAMES.iter().copied().find(|id| *id == name)?;
+    Some(Manifest::builtin(Slot::Tool, id))
+}
+
+/// Manifest for a built-in provider route id.
+///
+/// # Panics
+///
+/// Debug builds panic when `id` is not in [`BUILTIN_PROVIDER_IDS`].
+#[must_use]
+pub fn builtin_provider(id: &'static str) -> Manifest {
+    debug_assert!(
+        BUILTIN_PROVIDER_IDS.contains(&id),
+        "provider plugin `{id}` is not in the builtin catalog"
+    );
+    Manifest::builtin(Slot::Provider, id)
+}

@@ -300,7 +300,8 @@ Session persistence + index (JSONL, default-enabled SQLite backend support)
 | `src/providers/gitlab.rs` | GitLab Duo backend implementation |
 | `src/providers/cursor.rs` | Cursor backend implementation |
 | `src/providers/mod.rs` | Provider factory and extension stream-simple bridge |
-| `src/tools.rs` | Tool trait, registry, and the core file/shell/search tools; other built-ins live in their own modules (36 total, tiered in `src/xdev.rs`; `subagent` is opt-in) |
+| `src/plugins.rs` | Plugin contract. Tools, providers, and commands share one slot and origin. Built-in tool names and provider route ids live here |
+| `src/tools.rs` | Tool trait, registry, and the core file/shell/search tools. Built-ins mount from `src/tools/builtin_plugins.rs` (36 total, tiered in `src/xdev.rs`; `subagent` is opt-in) |
 | `src/interactive_ftui.rs` | Default FrankenTUI interactive stack (feature `ftui`, on by default) |
 | `src/interactive.rs` | Classic charmed_rust TUI application state and event loop (`--classic`) |
 | `src/rpc.rs` | RPC/stdin server mode |

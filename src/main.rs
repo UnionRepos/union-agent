@@ -830,6 +830,10 @@ fn main_impl() -> Result<()> {
     let Some((mut cli, extension_flags, raw_args)) = parse_cli_from_env()? else {
         return Ok(());
     };
+    if let Some(command) = cli.command.as_ref() {
+        let command_plugin = command.plugin();
+        tracing::debug!(event = "ua.command.plugin", id = %command_plugin.id);
+    }
     union_agent::interactive::configure_terminal_resume_for_cli(&raw_args);
 
     validate_fetch_models_is_standalone(&cli, &extension_flags, &raw_args)?;

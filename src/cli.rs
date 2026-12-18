@@ -30,40 +30,7 @@ struct LongOptionSpec {
     optional_value: bool,
 }
 
-const ROOT_SUBCOMMANDS: &[&str] = &[
-    "install",
-    "remove",
-    "update",
-    "update-index",
-    "context-preview",
-    "swarm-progress",
-    "swarm-replay-preview",
-    "validation-broker",
-    "search",
-    "info",
-    "list",
-    "config",
-    "doctor",
-    "migrate",
-    "usage",
-    "gc",
-    "review",
-    "rules",
-    "handoff",
-    "commit",
-    "worktree",
-    "completions",
-    "__complete",
-    "token",
-    "stats",
-    "profile",
-    "import",
-    "recover",
-    "grievances",
-    "self-update",
-    "web",
-    "gallery",
-];
+const ROOT_SUBCOMMANDS: &[&str] = crate::plugins::BUILTIN_COMMAND_IDS;
 
 struct CliPreprocessCatalog {
     long_options: HashMap<Box<str>, LongOptionSpec>,
@@ -2470,6 +2437,17 @@ mod tests {
         assert_eq!(expected, actual);
     }
 
+    #[test]
+    fn parsed_subcommand_is_a_builtin_command_plugin() {
+        let cli = Cli::parse_from(["ua", "list"]);
+        let command = cli.command.expect("list");
+        let plugin = command.plugin();
+        assert_eq!(command.plugin_id(), "list");
+        assert_eq!(plugin.id, "list");
+        assert_eq!(plugin.slot, crate::plugins::Slot::Command);
+        assert_eq!(plugin.origin, crate::plugins::Origin::Builtin);
+    }
+
     // ── 8. Multiple append flags ─────────────────────────────────────
 
     #[test]
@@ -3559,6 +3537,55 @@ pub enum Commands {
         #[arg(long)]
         dry_run: bool,
     },
+}
+
+impl Commands {
+    /// Clap name of this subcommand. This is the builtin command plugin id.
+    #[must_use]
+    pub const fn plugin_id(&self) -> &'static str {
+        match self {
+            Self::Install { .. } => "install",
+            Self::Remove { .. } => "remove",
+            Self::Update { .. } => "update",
+            Self::UpdateIndex => "update-index",
+            Self::Worktree { .. } => "worktree",
+            Self::Completions { .. } => "completions",
+            Self::Complete { .. } => "__complete",
+            Self::Token { .. } => "token",
+            Self::Profile { .. } => "profile",
+            Self::Stats { .. } => "stats",
+            Self::Import { .. } => "import",
+            Self::Recover { .. } => "recover",
+            Self::Handoff { .. } => "handoff",
+            Self::Rules { .. } => "rules",
+            Self::Grievances { .. } => "grievances",
+            Self::Commit { .. } => "commit",
+            Self::SelfUpdate { .. } => "self-update",
+            Self::Review { .. } => "review",
+            Self::Gc { .. } => "gc",
+            Self::ContextPreview { .. } => "context-preview",
+            Self::SwarmProgress { .. } => "swarm-progress",
+            Self::SwarmReplayPreview { .. } => "swarm-replay-preview",
+            Self::ValidationBroker { .. } => "validation-broker",
+            Self::Info { .. } => "info",
+            Self::Search { .. } => "search",
+            Self::List => "list",
+            Self::Config { .. } => "config",
+            Self::Doctor { .. } => "doctor",
+            Self::Usage { .. } => "usage",
+            Self::Web { .. } => "web",
+            Self::Gallery { .. } => "gallery",
+            Self::Migrate { .. } => "migrate",
+        }
+    }
+
+    /// Builtin command plugin selected by this subcommand.
+    #[must_use]
+    pub fn plugin(&self) -> crate::plugins::MountedPlugin {
+        crate::plugins::MountedPlugin::from_builtin(crate::plugins::builtin_command(
+            self.plugin_id(),
+        ))
+    }
 }
 
 #[derive(Subcommand, Debug)]

@@ -7,7 +7,8 @@
 //!
 //! [`BUILTIN_TOOL_NAMES`] is the `--tools` catalog. The registry mounts those
 //! names from [`crate::tools`]'s builtin plugin table. Provider route ids live
-//! in [`BUILTIN_PROVIDER_IDS`] and are checked when the factory selects one.
+//! in [`BUILTIN_PROVIDER_IDS`]. CLI subcommand names live in
+//! [`BUILTIN_COMMAND_IDS`]; `cli` keeps that slice as its preprocess catalog.
 
 /// What a plugin contributes to the host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,7 +17,7 @@ pub enum Slot {
     Tool,
     /// A model transport.
     Provider,
-    /// A host command. The command table mounts through this slot next.
+    /// A host CLI subcommand.
     Command,
 }
 
@@ -167,4 +168,58 @@ pub fn builtin_provider(id: &'static str) -> Manifest {
         "provider plugin `{id}` is not in the builtin catalog"
     );
     Manifest::builtin(Slot::Provider, id)
+}
+
+/// Clap names of the root CLI subcommands.
+///
+/// `cli::ROOT_SUBCOMMANDS` is this slice. A new subcommand has to land here or
+/// the preprocess catalog and `root_subcommands_constant_matches_clap_parser`
+/// disagree.
+pub const BUILTIN_COMMAND_IDS: &[&str] = &[
+    "install",
+    "remove",
+    "update",
+    "update-index",
+    "context-preview",
+    "swarm-progress",
+    "swarm-replay-preview",
+    "validation-broker",
+    "search",
+    "info",
+    "list",
+    "config",
+    "doctor",
+    "migrate",
+    "usage",
+    "gc",
+    "review",
+    "rules",
+    "handoff",
+    "commit",
+    "worktree",
+    "completions",
+    "__complete",
+    "token",
+    "stats",
+    "profile",
+    "import",
+    "recover",
+    "grievances",
+    "self-update",
+    "web",
+    "gallery",
+];
+
+/// Manifest for a built-in CLI subcommand name.
+///
+/// # Panics
+///
+/// Debug builds panic when `id` is not in [`BUILTIN_COMMAND_IDS`].
+#[must_use]
+pub fn builtin_command(id: &'static str) -> Manifest {
+    debug_assert!(
+        BUILTIN_COMMAND_IDS.contains(&id),
+        "command plugin `{id}` is not in the builtin catalog"
+    );
+    Manifest::builtin(Slot::Command, id)
 }

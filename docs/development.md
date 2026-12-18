@@ -101,7 +101,7 @@ fix.
 
 ### Conformance Tests
 
-Conformance suites validate built-in tool fixtures, extension policy enforcement, and historical compatibility diagnostics. Per `AGENTS.md`, legacy TypeScript UnionAgent parity is historical context rather than a release gate, and **DSR (`dsr quality --tool union_agent`) is the exclusive quality authority**; use `rch exec --` only for targeted remote diagnostic runs, never bare local `cargo` builds on shared hosts.
+Conformance suites validate built-in tool fixtures, extension policy enforcement, and historical compatibility diagnostics. Legacy TypeScript parity is historical context, not a release gate. Public CI on `main` is the quality run. See [CONTRIBUTING.md](../CONTRIBUTING.md). A full local `cargo test` is optional and heavy.
 
 #### Quick: Policy + Tool Conformance (targeted remote diagnostic runs via RCH)
 
@@ -175,14 +175,9 @@ This produces three output files in `tests/ext_conformance/reports/`:
 - `conformance_summary.json` - machine-readable summary with per-tier breakdowns
 - `conformance_events.jsonl` - one line per extension with full metrics
 
-#### Quality & Conformance Automation (DSR Authority)
+#### CI
 
-GitHub Actions workflows (`ci.yml`, `conformance.yml`) are retained in the tree
-only as historical reference and are **permanently disabled and non-authoritative**
-(`AGENTS.md`). Do not enable, dispatch, rerun, or cite GitHub Actions runs as
-verification evidence. All authoritative quality checks run through
-`dsr quality --tool union_agent`, and extended conformance sweeps run through
-the documented `--features ext-conformance` commands above routed via `rch`.
+Push CI is GitHub Actions, listed in [CONTRIBUTING.md](../CONTRIBUTING.md). `ci.yml` runs format, Clippy, and tests. The conformance commands above are extra sweeps. `.dsr/` and [releasing.md](releasing.md) describe an older release toolchain.
 
 ### Performance Report Smoke Tests
 
@@ -195,18 +190,14 @@ an explicit `PERF_EVIDENCE_DIR=tests/perf/reports` output root (`docs/perf-budge
 
 Provider tests use recorded "cassettes" to avoid network calls and ensure determinism.
 
-- **Playback (Default)**: Replays recorded responses. Fails if cassette missing (`VCR_MODE=playback` is enforced during `dsr quality --tool union_agent`).
+- **Playback (Default)**: Replays recorded responses. Fails if the cassette is missing. CI sets `VCR_MODE=playback`.
 - **Record**: Operator-only cassette refresh against real API keys (`VCR_MODE=record`).
 
 ## Quality Gates
 
-Before committing or closing any Bead, run the single authoritative DSR quality gate (`AGENTS.md`):
+The check that matters is the GitHub Actions run for the push. Workflows are listed in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-```bash
-dsr quality --tool union_agent
-```
-
-All formatting (`cargo fmt --check`), compiler checks, Clippy (`-D warnings` on default and `wasm-host`), full test targets, installer regression, module reachability, README evidence freshness, and DSR contract sync checks run inside that fail-closed recipe. GitHub Actions workflows (`ci.yml`, `conformance.yml`) are permanently disabled and non-authoritative.
+`ci.yml` runs `cargo fmt --check`, Clippy (`-D warnings`, including a Linux `wasm-host` pass), and the test targets. Provider cassettes play back (`VCR_MODE=playback`). `.dsr/` is not that gate.
 
 ## Project Structure
 

@@ -4,11 +4,7 @@ This guide is for teams embedding UnionAgent as a Rust library. The Rust SDK pro
 idiomatic Rust APIs for UnionAgent's core embedding workflows, using Rust-native
 patterns such as `Result` types and structured concurrency.
 
-**Note**: This SDK is an idiomatic, OMP-inspired Rust library for embedding UnionAgent —
-not a legacy TypeScript UnionAgent drop-in equivalent. Supported behavior is governed by
-the documented `pi::sdk` SemVer surface and the authoritative DSR quality gate
-(`AGENTS.md`); historical drop-in certification artifacts under `docs/contracts/`
-and `docs/evidence/` are retired records, not active release gates.
+**Note**: This SDK is an idiomatic Rust library for embedding UnionAgent. It is not a TypeScript Pi drop-in. Supported behavior is the documented `pi::sdk` SemVer surface. Pages under `docs/contracts/` and `docs/evidence/` are archives.
 
 ## Install
 
@@ -40,9 +36,7 @@ The supported library surface is the crate root aliases `pi::Error`,
 in-repository tests; they are excluded from the supported API documentation and
 may change without SemVer guarantees.
 
-GitHub Actions is permanently disabled for this repository (`docs/releasing.md`);
-SemVer compatibility for `pi::sdk` is audited locally (`cargo-semver-checks`) and
-gated through the Doodlestein Self-Releaser (`dsr`) quality and release lane.
+SemVer compatibility for `pi::sdk` is checked by `.github/workflows/semver.yml` on push to `main`.
 An incompatible change
 to a stable item requires a SemVer-incompatible bump (`0.y` to `0.(y+1)` before
 1.0, or a major-version bump after 1.0). Only semver-compatible additions

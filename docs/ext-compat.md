@@ -641,8 +641,7 @@ It covers the import, dispatcher fallback, activation, model metadata, relay
 behavior, proxy streaming and recovery, health/control requests, and
 Windows/POSIX path projections. The script documents setup and
 usage. These V8-based diagnostics do not replace QuickJS/Rust execution or a
-native Windows run; use `dsr quality --tool union_agent` for the authoritative
-repository gate.
+native Windows run. The repository gate is GitHub Actions on `main`.
 
 ### Runtime API Compatibility Modules
 

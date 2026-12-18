@@ -18,6 +18,10 @@ manual conversion step. Runtime selection is automatic from the entrypoint type.
 The host enforces a configurable capability policy before dispatching each
 request.
 
+An extension registers tools, slash commands, shortcuts, flags, and event hooks. JS and native loads can also register providers, MCP server definitions, and message renderers. A reload keeps the registrations that load still supplies and drops the rest. Dispatch uses the route tables built at index time. There is no dependency-injection container.
+
+`wasm-host` is an optional Cargo feature. When it is on, a Wasm component can submit the same registration record. Default builds do not include it.
+
 ```
  Extension JS (untrusted)          Rust Host (trusted)
  ┌──────────────────────┐         ┌──────────────────────────────┐

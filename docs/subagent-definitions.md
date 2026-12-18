@@ -311,8 +311,4 @@ Regression coverage lives in `src/subagents/definition/tests.rs`, including thre
 public `SubagentTool` child-process protocol fixtures for schema validation,
 explicit no-tools arguments and refusal before launch. Fixtures do not contact a
 model. They are authored tests, not proof that the Rust integration has run.
-Acceptance uses the repository's authoritative quality entrypoint:
-
-```sh
-dsr quality --tool union_agent
-```
+The repository gate for these tests is GitHub Actions on `main`.

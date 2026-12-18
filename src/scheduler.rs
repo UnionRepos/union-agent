@@ -1,6 +1,6 @@
 //! Deterministic event loop scheduler for UnionJS runtime.
 //!
-//! Implements the spec from EXTENSIONS.md §1A.4.5:
+//! Scheduler rules:
 //! - Queue model: microtasks (handled by JS engine), macrotasks, timers
 //! - Timer heap with stable ordering guarantees
 //! - Hostcall completion enqueue with stable tie-breaking

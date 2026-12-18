@@ -158,24 +158,13 @@ We do not care about backwards compatibility—we're in early development with n
 
 ---
 
-## Product Direction: OMP-Inspired, Not a Legacy Pi Drop-In
+## Product Direction
 
-UnionAgent Rust is **not** pursuing strict drop-in compatibility with legacy TypeScript
-Pi. Legacy Pi changes too quickly, and reproducing its internal implementation
-details would pull this project away from the product we want to build.
+UnionAgent is this repository's product. Describe the behavior the binary actually has.
 
-- Treat legacy Pi as historical context and a source of selectively useful
-  behavior, never as a compatibility authority or release gate.
-- Use OMP as the closer product reference for feature selection, workflows,
-  look and feel, and UI/UX, while still making Rust-native design decisions.
-- Do not create or prioritize work merely to satisfy historical drop-in,
-  parity, differential, or certification artifacts.
-- Files under `docs/contracts/` and `docs/evidence/` that describe strict
-  drop-in certification are retained historical records. They do not authorize
-  claims, block releases, define completeness, or override current product
-  decisions.
-- User-facing copy must not call UnionAgent Rust a drop-in replacement. Describe the
-  actual supported behavior and independently valuable product surface.
+- Use OMP as the closer product reference for feature selection, workflows, look and feel, and UI/UX, while still making Rust-native design decisions.
+- Do not create or prioritize work to satisfy old parity, differential, or certification artifacts.
+- Files under `docs/contracts/` and `docs/evidence/` that tests still open are fixtures. They do not authorize claims, block releases, or define completeness.
 
 ## Build and CI
 
@@ -240,7 +229,7 @@ DSR with direct Cargo commands.
 
 ---
 
-## Pi Agent — This Project
+## This repository
 
 **This is the project you're working on.** UnionAgent (`ua`) is a terminal coding agent in this independent repository, `UnionRepos/union-agent`. Public docs start at `README.md` and `docs/README.md`.
 
@@ -313,7 +302,7 @@ Session persistence + index (JSONL, default-enabled SQLite backend support)
 - Default-enabled: `jobs`, `hub`
 - Opt-in via `--tools` or `tools.enableEval` / `tools.enableGithub` / `tools.enableSecurityScan`: `eval`, `github`, `security_scan`
 - Settings-gated: `browser`, `computer`, `inspect_image`, `generate_image`, `tts`, `read_media`
-- `subagent` - Native isolated Rust Pi child-agent delegation (opt-in only via `--tools ...subagent` or `tools.enableSubagent`)
+- `subagent` - Native isolated child-agent delegation (opt-in only via `--tools ...subagent` or `tools.enableSubagent`)
 
 **Session Management:**
 - JSONL format (version 3)
@@ -322,9 +311,9 @@ Session persistence + index (JSONL, default-enabled SQLite backend support)
 - Per-project session directories + session index metadata
 - SQLite session backend support is enabled by default via `sqlite-sessions`; opt out with `--no-default-features` and re-enable only the features you need
 
-### Migration Strategy
+### Runtime crates
 
-This port uses two key sibling-ecosystem crates (pinned from crates.io in `Cargo.toml`, with optional local sibling-path overrides commented in `[patch.crates-io]`):
+Two sibling-ecosystem crates are pinned from crates.io in `Cargo.toml`, with optional local sibling-path overrides commented in `[patch.crates-io]`:
 
 1. **asupersync** (`crates.io` / optional `../asupersync`) - Structured concurrency runtime
    - Async runtime (structured concurrency)
@@ -357,7 +346,7 @@ This port uses two key sibling-ecosystem crates (pinned from crates.io in `Cargo
 
 ## Conformance Testing
 
-The port uses fixture-based conformance tests to validate behavior matches expectations.
+Fixture-based conformance tests validate behavior against the checked expectations.
 
 ### Fixture Structure
 
@@ -717,24 +706,6 @@ unrelated legacy findings.
 
 ---
 
-## Historical Drop-In Ledger — Retired
-
-`docs/evidence/dropin-parity-gap-ledger.json` and
-`scripts/reconcile_beads_ledger.sh` belong to the retired strict drop-in
-program. They are historical diagnostics, not commit, quality, completeness,
-or release gates.
-
-```bash
-# Optional historical consistency inspection only
-./scripts/reconcile_beads_ledger.sh
-```
-
-Do not create, reopen, or keep product Beads active merely to make this retired
-ledger green. Track current product defects and OMP-inspired improvements
-directly in Beads with concrete user-visible acceptance criteria.
-
----
-
 ## Module Reachability — Invariant
 
 **CRITICAL INVARIANT:** Every `pub mod` in `src/lib.rs` must have at least one non-test call site, or an allowlist entry stating why not.
@@ -746,7 +717,7 @@ python3 scripts/check_module_reachability.py --json   # machine-readable report
 
 ### Why This Exists (bd-4rzpj)
 
-This is the second half of the completion-illusion defense. Ledger reconciliation above catches *untracked* gaps; it cannot catch a bead **closed against code nobody calls**, because that code compiles and its tests pass.
+This is the completion-illusion defense. A closed bead cannot catch code nobody calls, because that code compiles and its tests pass.
 
 That failure happened at epic scale on 2026-08-24 (bd-33df9): five modules landed with green unit tests, their beads were closed, the parent epics were closed — and nothing in the product ever called them. `reconcile_beads_ledger.sh` exited 0 the entire time. **A module only its own tests reference is not a shipped feature.**
 
@@ -850,7 +821,7 @@ Returns structured results with file paths, line ranges, and extracted code snip
 
 ## Beads Workflow Integration
 
-This project uses [beads_rust](https://github.com/Dicklesworthstone/beads_rust) (`br`) for issue tracking. Issues are stored in `.beads/` and tracked in git.
+This project uses beads_rust (`br`) for issue tracking. Issues are stored in `.beads/` and tracked in git.
 
 **Important:** `br` is non-invasive—it NEVER executes git commands. After `br sync --flush-only`, you must manually run `git add .beads/ && git commit`.
 

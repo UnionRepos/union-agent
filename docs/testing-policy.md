@@ -321,12 +321,10 @@ the exact selection in `docs/extension-inclusion-list.json` (`tier1` plus
 corresponding artifact metadata, but its numeric tier labels do not independently
 define or shrink the release set.
 
-**Historical drop-in certification contract (RETIRED per `AGENTS.md`):** Strict
-legacy TypeScript UnionAgent drop-in certification (`docs/contracts/dropin-certification-contract.json`,
-`docs/evidence/dropin-certification-verdict.json`, `tests/full_suite_gate/certification_verdict.json`)
-is retained solely as a historical record and is **not** an active release gate
-or completeness authority. User-facing copy must not call UnionAgent Rust a drop-in
-replacement.
+**Retired certification fixtures:** `docs/contracts/dropin-certification-contract.json`,
+`docs/evidence/dropin-certification-verdict.json`, and
+`tests/full_suite_gate/certification_verdict.json` are historical records.
+They are not an active release gate or a completeness authority.
 
 Artifacts:
 - `tests/full_suite_gate/preflight_verdict.json` (schema `pi.ci.preflight_lane.v1`)

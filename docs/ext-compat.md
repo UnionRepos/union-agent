@@ -635,7 +635,7 @@ fetch uploads are rejected rather than acquiring additional authority.
 Regression coverage is in `tests/node_http_shim.rs`,
 `tests/virtual_http_server.rs`, and the provider/runtime unit tests. The optional
 `scripts/freeflow_compat_probe.mjs` reads the actual embedded JavaScript and
-loads a pinned, clean upstream checkout at
+loads a pinned checkout at
 `c4370df7fd4d186d00a33e4fc177ea340abf08d3` with controlled HTTP responses.
 It covers the import, dispatcher fallback, activation, model metadata, relay
 behavior, proxy streaming and recovery, health/control requests, and

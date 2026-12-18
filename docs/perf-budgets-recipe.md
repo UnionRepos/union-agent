@@ -176,7 +176,7 @@ this file is present and well-formed.
 
 The preflight verifies `.rchignore` exists and contains the
 required `legacy_pi_mono_code/pi-mono/node_modules/` exclusion
-(it is the source of the pi-mono baseline comparison).
+so that tree is not uploaded to the worker.
 
 ## 6. Hidden contract: perf evidence cache
 

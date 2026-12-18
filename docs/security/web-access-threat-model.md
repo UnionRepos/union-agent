@@ -67,7 +67,7 @@ security gate for it.
 
 ## 1. Executive Summary
 
-The `ua web` capability provides relay-free browser access to a live Pi Agent session over local loopback or Tailscale encrypted networks. By architecture, this capability is **fail-closed** and treats browser clients as untrusted viewing/input endpoints.
+The `ua web` capability provides relay-free browser access to a live UnionAgent session over local loopback or Tailscale encrypted networks. By architecture, this capability is **fail-closed** and treats browser clients as untrusted viewing/input endpoints.
 
 ---
 
@@ -91,7 +91,7 @@ The `ua web` capability provides relay-free browser access to a live Pi Agent se
 [ Local Terminal ] <--------------------+
        |                                | (Local Approval Prompt)
        v                                v
-[ Pi Agent Engine ] ---> [ Secrets Vault (Obfuscation) ]
+[ UnionAgent ] ---> [ Secrets Vault (Obfuscation) ]
                                 |
                                 v (pi.web.frame.v1)
                     [ Web-Remote Manager ]

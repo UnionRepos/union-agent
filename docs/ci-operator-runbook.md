@@ -103,7 +103,6 @@ cargo test --test ext_conformance_generated --features ext-conformance \
 1. Check `conformance_summary.json` for pass/fail/N/A counts.
 2. Look for newly failing extensions in the summary.
 3. Common causes: missing node shim, new hostcall not dispatched, QuickJS module resolution.
-4. See `docs/conformance-operator-playbook.md` for debugging workflows.
 
 ---
 
@@ -272,10 +271,9 @@ done
 
 ---
 
-## Parity Incident Response (DROPIN-162)
+## Parity Incident Response
 
-This section defines the operator workflow for parity regressions that threaten
-strict drop-in claims.
+This section defines the operator workflow for parity regressions.
 
 ### Incident triggers (open incident immediately)
 
@@ -287,7 +285,7 @@ strict drop-in claims.
 - `docs/evidence/dropin-certification-verdict.json` is missing, has
   `overall_verdict != CERTIFIED`, does not name the clean release source commit,
   or the final release ref includes any non-evidence descendant of that source
-  when release messaging needs strict drop-in wording.
+  when release messaging cites that verdict.
 - CI parity suite gate fails (`PARITY GATE FAIL`) in `.github/workflows/ci.yml`.
 
 ### Severity and response targets
@@ -362,14 +360,14 @@ cargo test --test ci_full_suite_gate -- full_suite_gate --nocapture --exact
 ### Escalation path
 
 - If unresolved beyond response target: escalate to maintainer in the same bead thread.
-- If release train is active and `SEV-1` persists: freeze strict drop-in messaging until
-  parity incident is closed.
+- If release train is active and `SEV-1` persists: freeze release messaging until
+  the parity incident is closed.
 - Use rollback mode (`CI_GATE_PROMOTION_MODE=rollback`) only as a short-lived emergency
   control; record rationale + expiry in the incident bead and restore `strict` after fix.
 
 ### PERF-3X Gate Incident Addendum (bd-3ar8v.6.4)
 
-When the incident affects performance certification (not only drop-in wording), also
+When the incident affects performance certification, also
 apply this fail-closed checklist:
 
 1. Treat missing/stale PERF-3X artifacts as blocking failures:

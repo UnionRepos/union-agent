@@ -2017,7 +2017,7 @@ fn try_conformance(ext_id: &str) -> ExtensionConformanceResult {
 /// When `UA_DUMP_REGISTRATION_OBSERVATIONS=1`, append every extension's
 /// runtime-observed registration identities to a JSONL oracle artifact. This
 /// is the ground-truth feed for regenerating `VALIDATED_MANIFEST.json` entries
-/// (see `docs/EXTENSION_REFRESH_CHECKLIST.md` §3.2) and for diagnosing manifest
+/// and for diagnosing manifest
 /// drift like bd-sog97.29.
 fn maybe_dump_registration_observation(ext_id: &str, observation: &RegistrationObservation) {
     if std::env::var("UA_DUMP_REGISTRATION_OBSERVATIONS")

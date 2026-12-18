@@ -204,17 +204,6 @@ curl -fsSL https://bun.sh/install | bash
 ln -sf $(which bun) /home/ubuntu/.bun/bin/bun
 ```
 
-### Symptom: "npm ci" fails in legacy_pi_mono_code
-
-**Cause**: The TS oracle depends on `legacy_pi_mono_code/pi-mono/` having
-its npm dependencies installed.
-
-**Fix**:
-```bash
-cd legacy_pi_mono_code/pi-mono
-npm ci
-```
-
 ## Session and State Failures
 
 ### Symptom: `ua.session("setLabel")` returns null

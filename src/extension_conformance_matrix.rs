@@ -19,7 +19,7 @@ use crate::extension_inclusion::{ExtensionCategory, InclusionEntry, InclusionLis
 
 /// Host capabilities that extensions may require.
 ///
-/// These map 1:1 to the capability taxonomy in EXTENSIONS.md §3.2A.
+/// Host capabilities an extension may require.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HostCapability {

@@ -260,7 +260,7 @@ Tested against a corpus of 223 real-world extensions:
 
 | Source Tier | Pass | Fail | N/A | Total | Pass Rate |
 |-------------|------|------|-----|-------|-----------|
-| Official (pi-mono) | 56 | 4 | 6 | 66 | 93.3% |
+| Official | 56 | 4 | 6 | 66 | 93.3% |
 | Community | 58 | 0 | 0 | 58 | 100%* |
 | npm Registry | 63 | 12 | 0 | 75 | 84.0%* |
 | Third-party GitHub | 20 | 3 | 0 | 23 | 87.0%* |

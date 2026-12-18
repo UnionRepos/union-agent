@@ -69,8 +69,6 @@ DSR can authorize cross-platform build or release claims.
 | Event dispatch latency | < 10ms p95 | `budget_summary.json` |
 | Binary size | < 50MB | DSR release-artifact check |
 
-See [BENCHMARKS.md](../BENCHMARKS.md) for full budget definitions.
-
 ### Release Gates (1.0 Criteria)
 
 Per [releasing.md](releasing.md):
@@ -314,7 +312,7 @@ normal governance.
 
 1. Rebase on latest `main` and keep the patch scoped to the emergency.
 2. Run the mandatory DSR gate from [AGENTS.md](../AGENTS.md):
-   `dsr quality --tool union_agent`. The retired strict drop-in ledger is not
+   `dsr quality --tool union_agent`. Retired certification ledgers are not
    an emergency-release gate.
 3. Cut a pre-release tag first when time allows: `vX.Y.Z-rc.N`.
 4. Complete the DSR build/release/verify sequence in
@@ -423,9 +421,7 @@ no unresolved Critical/High operations gap remains untracked.
 | Release process | [docs/releasing.md](releasing.md) | Versioning, tagging, publishing |
 | Testing policy | [docs/testing-policy.md](testing-policy.md) | Suite classification, enforcement |
 | Compatibility matrix | [docs/ext-compat.md](ext-compat.md) | Node/Bun API support |
-| Operator playbook | [docs/conformance-operator-playbook.md](conformance-operator-playbook.md) | Running conformance tests |
 | Troubleshooting | [docs/extension-troubleshooting.md](extension-troubleshooting.md) | Common failure patterns |
-| Benchmarks | [BENCHMARKS.md](../BENCHMARKS.md) | Performance budgets |
 | Architecture | [docs/extension-architecture.md](extension-architecture.md) | Runtime design |
 | Threat model | [docs/extension-runtime-threat-model.md](extension-runtime-threat-model.md) | Security analysis |
 | Traceability matrix | [docs/traceability_matrix.json](traceability_matrix.json) | Requirement-to-test mapping |

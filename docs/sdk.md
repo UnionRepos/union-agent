@@ -4,7 +4,7 @@ This guide is for teams embedding UnionAgent as a Rust library. The Rust SDK pro
 idiomatic Rust APIs for UnionAgent's core embedding workflows, using Rust-native
 patterns such as `Result` types and structured concurrency.
 
-**Note**: This SDK is an idiomatic Rust library for embedding UnionAgent. It is not a TypeScript Pi drop-in. Supported behavior is the documented `pi::sdk` SemVer surface. Pages under `docs/contracts/` and `docs/evidence/` are archives.
+**Note**: This SDK is an idiomatic Rust library for embedding UnionAgent. Supported behavior is the documented `pi::sdk` SemVer surface. Pages under `docs/contracts/` and `docs/evidence/` are archives.
 
 ## Install
 
@@ -88,9 +88,9 @@ prose while retaining its native attachments. Pass the returned blocks,
 the original `text`, and the edited text. An unchanged edit preserves the
 complete original block layout and text metadata.
 
-## Migration Map (TypeScript -> Rust)
+## Session call map
 
-| TypeScript surface | Rust SDK surface |
+| Call | Rust SDK |
 | --- | --- |
 | `createAgentSession(options)` | `pi::sdk::create_agent_session(SessionOptions)` |
 | `session.prompt(text, onEvent)` | `AgentSessionHandle::prompt(text, on_event)` |

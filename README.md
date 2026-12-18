@@ -4,7 +4,7 @@ Native coding agent for the terminal. The binary is `ua`.
 
 Repository: <https://github.com/UnionRepos/union-agent>
 
-This is an independent project. The Git history starts at its own root commit. It does not track the old Dicklesworthstone remote or the TypeScript Pi line.
+This is an independent project. The Git history starts at its own root commit.
 
 ## Install
 
@@ -115,7 +115,7 @@ remains reachable. The tier table and default enabled list live in
 | `computer` | Desktop automation (displays, windows, screenshots, mouse/keyboard, clipboard); mutating actions require approval; settings-gated |
 | `inspect_image` / `generate_image` / `tts` | Vision analysis of local images, image generation/editing, and text-to-speech through provider adapters; settings-gated |
 | `read_media` | Attaches a local video/audio file (mp4, webm, mov, mp3, wav, m4a, ogg, flac) as a native media block (stored in session blob sidecars and staged via the Gemini Files API when large). Gemini, Gemini CLI, and Vertex Gemini models receive it natively; OpenAI audio-capable Chat models consume WAV/MP3; every other provider sees `[media omitted: <name>, <mime>, <size>]`. Hard cap 64 MiB per file (`media.maxBytes`); settings-gated |
-| `subagent` | Delegate isolated work to named Rust Pi child agents |
+| `subagent` | Delegate isolated work to named child agents |
 
 All tools include automatic truncation for large outputs (2000 lines /
 1MB), detailed metadata in responses, and process-tree cleanup for bash.

@@ -3,12 +3,12 @@
 All notable changes to **union_agent** are documented here.
 
 Versions marked **Release** have published binaries on
-[GitHub Releases](https://github.com/Dicklesworthstone/union_agent/releases).
+GitHub Releases.
 Versions marked **Tag-only** exist as git tags without a corresponding GitHub
 Release (no downloadable binaries). Versions marked **Draft** have an
 unpublished draft release on GitHub.
 
-Repository: <https://github.com/Dicklesworthstone/union_agent>
+Repository: https://github.com/UnionRepos/union-agent
 
 ---
 
@@ -60,7 +60,7 @@ Repository: <https://github.com/Dicklesworthstone/union_agent>
 - **Hostcall dispatch and superinstruction fast paths.**
   Activated Tier-2 trace-JIT compilation on live support counts, eliminated redundant superinstruction recompilations with exact snapshot guards and a unified FNV-1a motif table, wired the calibrated e-graph cost model, and skipped reactor mesh overhead when no mesh is active.
 - **208/208 (100%) must-pass extension conformance.**
-  Scoped bundled monorepo manifest scanning (`tests/ext_conformance/VALIDATED_MANIFEST.json`) and aligned `scripts/report_swarm_claim_readiness.py` so retired historical drop-in verdicts no longer mask live extension/full-suite status.
+  Scoped bundled monorepo manifest scanning (`tests/ext_conformance/VALIDATED_MANIFEST.json`) and aligned `scripts/report_swarm_claim_readiness.py` so retired historical verdict files no longer mask live extension/full-suite status.
 - **Workspace MSRV raised to Rust 1.97** alongside updated `fsqlite` and `asupersync` floors.
 
 ### Fixed
@@ -152,7 +152,7 @@ Requires a minor SemVer bump (`0.9.0`) because four `pi::sdk` types marked Stabl
 - **Distinct cost-cap exit code (`EXIT_CODE_COST_CAP = 5`).**
   Print/JSON runs halted by `Error::CostCap` now exit with status `5`, preserving status `3` exclusively for non-interactive approval unavailability, and explicit `--skill` / `--prompt-template` / `--theme-path` load failures exit with status `4`.
 - **64 MiB default audio/video attachment cap (`media.maxBytes`) and sidecar/Gemini Files staging.**
-  Now that session persistence stores binary attachments in content-addressed `.blobs/<sha256>` sidecars and stages oversized payloads via the Gemini Files API, `DEFAULT_MEDIA_MAX_BYTES` defaults to `64 MiB` (`67_108_864` bytes) across CLI `@file`, `read_media`, RPC, SDK, and interactive frontends ([#225](https://github.com/Dicklesworthstone/union_agent/issues/225)).
+  Now that session persistence stores binary attachments in content-addressed `.blobs/<sha256>` sidecars and stages oversized payloads via the Gemini Files API, `DEFAULT_MEDIA_MAX_BYTES` defaults to `64 MiB` (`67_108_864` bytes) across CLI `@file`, `read_media`, RPC, SDK, and interactive frontends (#225).
 - **Explicit `--tools` initial-schema promotion and `ua --list-providers` / `ua doctor` capability reporting.**
   Tools explicitly selected via `--tools` are promoted to `LoadMode::Essential` in the initial schema without requiring an `xdev` hop, and `ua --list-providers` plus `ua doctor` now report per-provider `ProviderCapabilities` (`multi_turn`, `tool_use`, `streaming`, `vision`).
 - **Type-erased extension futures (`WasmExtensionHandle` + `JsExtensionRuntimeHandle`).**
@@ -169,9 +169,9 @@ Requires a minor SemVer bump (`0.9.0`) because four `pi::sdk` types marked Stabl
 - **Shipped `ua --version` printing `(unknown ...)` on detached/gitless build hosts.**
   `build.rs` now resolves canonical 40-hex commit SHAs from `UA_BUILD_GIT_SHA`, `VERGEN_GIT_SHA`, or `git rev-parse HEAD` and fails closed when `UA_REQUIRE_GIT_SHA=1` (enabled in `.dsr/repos.d/union_agent.yaml`) while keeping crates.io source tarballs building cleanly.
 - **Plain-host `ua doctor` failures (`#267`) and read-only SQLite session loading (`#250`).**
-  Made development swarm diagnostics strictly opt-in (`ua doctor --only swarm`, [#267](https://github.com/Dicklesworthstone/union_agent/issues/267)), hardened settings validation, and allowed loading read-only SQLite session archives without requiring writable WAL sidecars ([#250](https://github.com/Dicklesworthstone/union_agent/issues/250)).
+  Made development swarm diagnostics strictly opt-in (`ua doctor --only swarm`, #267), hardened settings validation, and allowed loading read-only SQLite session archives without requiring writable WAL sidecars (#250).
 - **User-reported reliability and platform fixes (`#257`, `#262`, `#264`, `#271`, `#279`, `#282`).**
-  Fixed LSP fixture stdin handling under `dash` ([#262](https://github.com/Dicklesworthstone/union_agent/issues/262)), persisted extension `ctx.dataDir` and startup warnings ([#279](https://github.com/Dicklesworthstone/union_agent/issues/279)), handled authenticated HTTPS proxies with independent origin TLS, streamed all native subagent tasks through bounded stdin, exposed real filesystem metadata to extension caches, and closed related session/ACP/TUI defects ([#257](https://github.com/Dicklesworthstone/union_agent/issues/257), [#264](https://github.com/Dicklesworthstone/union_agent/issues/264), [#271](https://github.com/Dicklesworthstone/union_agent/issues/271), [#282](https://github.com/Dicklesworthstone/union_agent/issues/282)).
+  Fixed LSP fixture stdin handling under `dash` (#262), persisted extension `ctx.dataDir` and startup warnings (#279), handled authenticated HTTPS proxies with independent origin TLS, streamed all native subagent tasks through bounded stdin, exposed real filesystem metadata to extension caches, and closed related session/ACP/TUI defects (#257, #264, #271, #282).
 - **Clap-derived CLI flag pre-parser (`--wait-async`).**
   Replaced the hand-maintained `known_long_option()` flag list in `src/cli.rs` with introspection over `Cli::command()`, fixing `Unknown option: --wait-async` while still isolating dynamic extension flags.
 - **Lock-free optimistic concurrency control (OCC) for RPC `rewind`.**
@@ -190,7 +190,7 @@ Requires a minor SemVer bump (`0.9.0`) because four `pi::sdk` types marked Stabl
   command stopped with "xz is not available to extract
   union-agent-arm64.tar.xz" after the checksum had verified. The installer now
   lets `tar` decide and reports a missing `xz` only when extraction fails
-  ([#263](https://github.com/Dicklesworthstone/union_agent/issues/263)).
+  (#263).
   The fix is in the installer on `main`, so it applies to every release.
 - **Installer on Ubuntu 22.04 and Debian 12.** `install.sh` matched SHA-256
   digests with the awk pattern `/^[0-9a-fA-F]{64}$/`. The default awk on
@@ -200,7 +200,7 @@ Requires a minor SemVer bump (`0.9.0`) because four `pi::sdk` types marked Stabl
   installer now checks the length and the characters separately, and
   `tests/installer_regression.sh` rejects interval expressions in its awk
   and grep patterns
-  ([#265](https://github.com/Dicklesworthstone/union_agent/issues/265)).
+  (#265).
 - **`ua self-update` with large release binaries.** The updater downloaded
   at most 64 MiB and treated a larger binary as missing, so it stopped with
   "No compatible binary candidate found" for v0.8.0 on Linux x86_64, macOS
@@ -208,14 +208,14 @@ Requires a minor SemVer bump (`0.9.0`) because four `pi::sdk` types marked Stabl
   256 MiB, and a response that declares a larger `Content-Length` is
   refused before it is read. This takes effect only in builds that contain
   it: v0.7.1 and v0.8.0 users on those platforms run the installer once
-  ([#266](https://github.com/Dicklesworthstone/union_agent/issues/266)).
+  (#266).
 
 ### Security
 
 - **Startup Merkle `package-lock.json` verification and streaming digest hardening.**
   `PackageManager::ensure_installed_packages_verified` now verifies installed package trees at startup against `package-lock.json` using 64 KiB streaming CRLF-normalized SHA-256 digests without unbounded file buffering, rejecting escaping symlinks (`..` or external targets) fail-closed.
 - **Zero RUSTSEC advisories across workspace and fuzz lockfiles (`wasmtime 48.0.10`).**
-  Upgraded optional `wasmtime` to `48.0.10` (remediating GH [#258](https://github.com/Dicklesworthstone/union_agent/issues/258) / `RUSTSEC-2026-0422`, `0423`, `0424`, `0566`–`0573`, and prior Wasmtime advisories), dropped the unused `pprof` `flamegraph` feature, updated semver-compatible direct and transitive lock entries (`clap`, `clap_complete`, `arboard`, `serde_json`, `regex`, `sha2`, `uuid`, `win32job`, `rustls`, `webpki`, `zstd`, `pulldown-cmark`, `rustix`, `tokio`), and synchronized `fuzz/Cargo.lock` (`0` advisories in `cargo audit`).
+  Upgraded optional `wasmtime` to `48.0.10` (remediating GH #258 / `RUSTSEC-2026-0422`, `0423`, `0424`, `0566`–`0573`, and prior Wasmtime advisories), dropped the unused `pprof` `flamegraph` feature, updated semver-compatible direct and transitive lock entries (`clap`, `clap_complete`, `arboard`, `serde_json`, `regex`, `sha2`, `uuid`, `win32job`, `rustls`, `webpki`, `zstd`, `pulldown-cmark`, `rustix`, `tokio`), and synchronized `fuzz/Cargo.lock` (`0` advisories in `cargo audit`).
 
 ## [v0.8.0] — 2026-10-13 — Release
 
@@ -463,7 +463,7 @@ not read.
   classic-stack status lines. `asupersync` stays on 0.5.0, the newest
   published release. `wasmtime` stays on 47 behind the optional `wasm-host`
   feature, which release binaries do not enable
-  ([#258](https://github.com/Dicklesworthstone/union_agent/issues/258)).
+  (#258).
 
 ### Added
 
@@ -683,10 +683,10 @@ not read.
   action as occluded at a frame edge.
 - **Build:** the library compiles again in non-test builds (two errors from
   unbuilt commits), and three integration-test targets compile again
-  ([#256](https://github.com/Dicklesworthstone/union_agent/issues/256)).
+  (#256).
 - **Performance tooling:** parallel evidence staging no longer fails when
   two runs create the same intermediate directory
-  ([#251](https://github.com/Dicklesworthstone/union_agent/issues/251)),
+  (#251),
   and `scripts/perf/render_perf_budgets_md.py` no longer overwrites the
   generated `PERF_BUDGETS.md`.
 
@@ -697,22 +697,22 @@ not read.
   speed-optimized binaries for those platforms are larger (78, 71 and 74 MB),
   so it stops with "No compatible binary candidate found". Run the installer
   once instead:
-  `curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/union_agent/main/install.sh | bash`.
+  `curl -fsSL https://raw.githubusercontent.com/UnionRepos/union-agent/main/install.sh | bash`.
   On Apple Silicon and Linux arm64, `ua self-update` works. The limit is
   being raised on `main`; until a release that contains the change is
   installed, updates on those three platforms need the installer
-  ([#266](https://github.com/Dicklesworthstone/union_agent/issues/266)).
+  (#266).
 - **Long reasoning is drawn slowly on the default stack.** The in-flight
   reasoning block is laid out again on every frame, so frame time grows with
   its length. Since this release every frame is shown (see **Fixed**), but
   with several thousand lines of reasoning in one block the display falls
   behind the stream. The root cause of the old freeze, a terminal library
   that does not present a late frame, is reported upstream
-  ([frankentui#104](https://github.com/Dicklesworthstone/frankentui/issues/104));
+  (frankentui#104);
   UnionAgent works around it.
 - **Performance claims remain unauthorized.** The retained
   performance-budget evidence is older than its 168-hour freshness window
-  ([#252](https://github.com/Dicklesworthstone/union_agent/issues/252)), so
+  (#252), so
   `performance_budgets_report_has_exact_v2_contract`
   (`tests/release_evidence_gate.rs`) fails and the full test suite is not
   reported green.
@@ -724,12 +724,12 @@ not read.
   does not measure.
 - **Opt-in SQLite session storage** still cannot open an existing WAL/SHM
   pair whose auxiliary files are readable but not writable
-  ([#250](https://github.com/Dicklesworthstone/union_agent/issues/250)).
+  (#250).
 - **Windows command containment** relies on an unstable standard-library
   feature and is not yet qualified against the stable library contract
-  ([#257](https://github.com/Dicklesworthstone/union_agent/issues/257));
+  (#257);
   the optional `wasm-host` feature stays on wasmtime 47
-  ([#258](https://github.com/Dicklesworthstone/union_agent/issues/258)).
+  (#258).
 
 ## [v0.7.1] — 2026-10-02 — Release
 
@@ -872,20 +872,20 @@ regressions of anything v0.6.1 shipped:
 Qualification also exposed two pre-existing limitations: opt-in SQLite
 session storage cannot read an existing WAL/SHM pair whose auxiliary files
 are readable but not writable
-([#250](https://github.com/Dicklesworthstone/union_agent/issues/250));
+(#250);
 parallel performance fixtures can race while creating a shared intermediate
 evidence directory
-([#251](https://github.com/Dicklesworthstone/union_agent/issues/251)).
+(#251).
 These failed checks remain open; the full test suite is not reported green.
 The retained performance-budget evidence has also exceeded its 168-hour
 freshness window
-([#252](https://github.com/Dicklesworthstone/union_agent/issues/252));
+(#252);
 performance claims remain unauthorized until fresh measurements qualify.
 
 Published installer qualification found a pre-existing latest-version parser
 bug: compact GitHub release JSON can make the installer select the release
 body instead of `tag_name`
-([#253](https://github.com/Dicklesworthstone/union_agent/issues/253)).
+(#253).
 The default installer and ACFS's `--yes --easy-mode` entrypoint failed this
 check; explicit-version installation and native self-update passed on Linux
 x86_64. Use
@@ -1196,7 +1196,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 ### Added
 
 - **Machine-readable fatal-error record in `--mode json` / `--mode rpc`**
-  (gh [#217](https://github.com/Dicklesworthstone/union_agent/issues/217)):
+  (gh #217):
   a startup failure (config, credentials, state directory, usage) used to
   exit non-zero with only stderr prose. Both modes now print exactly one
   `{"type":"error","phase":"startup","code":"<stable code>","message":"…","exit_code":N}`
@@ -1205,7 +1205,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   otherwise names the error family; text mode is unchanged.
 
 - **OpenRouter reasoning forwarding** (gh
-  [#220](https://github.com/Dicklesworthstone/union_agent/issues/220)):
+  #220):
   `compat.thinkingFormat: "openrouter"` maps UnionAgent's thinking level onto the
   gateway's normalized `reasoning: {"effort": …}` object (or
   `{"max_tokens": …}` when the model's `thinkingLevelMap` maps a level to
@@ -1219,7 +1219,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   `store` of your own) still merge on top.
 
 - **Inline video and audio input for Gemini-family models** (gh
-  [#212](https://github.com/Dicklesworthstone/union_agent/issues/212)):
+  #212):
   a `media` content block (`{"type":"media","data":…,"mimeType":…,"name":…}`),
   `InputType::Video`/`Audio` (`input: ["video", "audio"]` in `models.json`
   and extension model registration; unknown labels now warn instead of
@@ -1232,19 +1232,19 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   payload never leaves the machine. One file is capped at 5 MiB
   (`media.maxBytes`) because the block is base64-inlined into the session;
   blob sidecar storage for larger inputs is tracked in
-  [#225](https://github.com/Dicklesworthstone/union_agent/issues/225).
+  #225.
   Gemini tool results that carry images or media now attach them on a
   trailing user turn instead of dropping them as `[Image (…) omitted]`.
 
 - **`--no-context-files`** (gh
-  [#216](https://github.com/Dicklesworthstone/union_agent/issues/216)):
+  #216):
   disables `AGENTS.md`/`CLAUDE.md` discovery (global agent dir, cwd, and
   every ancestor) and the foreign-format workspace-rules import, so a host
   that composes the whole system prompt gets exactly that prompt. Also
   `UA_NO_CONTEXT_FILES=1`. `--no-skills` remains a separate switch.
 
 - **`providers.<id>.modelOverrides` in `models.json`** (gh
-  [#220](https://github.com/Dicklesworthstone/union_agent/issues/220)):
+  #220):
   per-model patches with upstream pi's spelling. A known catalog id is
   patched in place; an unknown id under a bundled provider is added from the
   provider's ad-hoc defaults, so `compat.openRouterRouting` (and
@@ -1252,8 +1252,8 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   `openrouter/deepseek/deepseek-v4-pro` without redefining the provider.
 
 - **`current_time` tool** (gh
-  [#207](https://github.com/Dicklesworthstone/union_agent/issues/207),
-  [#103](https://github.com/Dicklesworthstone/union_agent/issues/103)):
+  #207,
+  #103):
   a read-only built-in that returns the host's wall-clock time as UTC and
   local ISO-8601 timestamps, the UTC offset, Unix epoch seconds, weekday, and
   ISO week (the local zone follows `TZ`); it takes no arguments and its
@@ -1272,7 +1272,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 
 - **Print mode fails loudly when tool calls were denied for want of an
   approval surface** (gh
-  [#224](https://github.com/Dicklesworthstone/union_agent/issues/224)):
+  #224):
   the approval mode defaults to `always-ask` on every surface, and print mode
   cannot prompt, so a default `-p` run had every gated tool call denied while
   the process still exited 0 with a normal stop reason. A caller reading the
@@ -1336,12 +1336,11 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   directory rch exports can be owned by another uid on a worker, which UnionAgent's
   strict mode-class checks refuse.
 
-- **Drop-in slash-command parity tests are ignored in the gate**: the three
-  `tests/dropin_slash_differential.rs` tests that need the legacy pi-mono
-  tsx runner (a git-ignored `node_modules` tree that never reaches the DSR
-  workers) are marked `#[ignore]` with that reason. They report as ignored,
-  never as passed, and still run with `-- --ignored` on a host that
-  provisioned pi-mono; the strict drop-in program itself is retired.
+- **Slash-command differential tests are ignored in the gate**: the three
+  `tests/dropin_slash_differential.rs` tests that need an unvendored tsx
+  runner (a git-ignored `node_modules` tree that never reaches the DSR
+  workers) are marked `#[ignore]`. They report as ignored, never as passed,
+  and still run with `-- --ignored` on a host that has that runner.
 
 - **JSON-mode extension UI events use camelCase**: the `extension_ui_request`
   envelope's `capability_prompt` flag is now `capabilityPrompt`, matching
@@ -1362,7 +1361,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 ### Fixed
 
 - **`ftui` clipped long answer lines instead of wrapping them** (gh
-  [#227](https://github.com/Dicklesworthstone/union_agent/issues/227)):
+  #227):
   the conversation body is one `Paragraph`, and ftui's paragraph defaults to
   `WrapMode::None`, which stops drawing each line at the right edge of the
   region. Any answer line longer than the terminal was truncated mid-word
@@ -1378,7 +1377,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   window. The bubbletea stack was never affected; it wraps explicitly.
 
 - **`read` returned empty content for every file on Windows** (gh
-  [#182](https://github.com/Dicklesworthstone/union_agent/issues/182)):
+  #182):
   `ReadTool` opens a file once and clones the handle to fingerprint it for
   the tool-output cache, but `File::try_clone` shares the OS file position.
   The fingerprint read through `positioned_file_read`, which is cursor-neutral
@@ -1394,7 +1393,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   by construction, so it shipped in two releases.
 
 - **`--mode json` stdout is linear in the response length** (gh
-  [#222](https://github.com/Dicklesworthstone/union_agent/issues/222)):
+  #222):
   every `message_update` line carried the whole accumulated assistant
   message twice (`message` and `assistantMessageEvent.partial`), so a
   50 KB reply produced ~500 MB of stdout. `message_update` records are now
@@ -1402,7 +1401,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   still carry the full message. RPC mode is unchanged.
 
 - **`usage.cost` is populated** (gh
-  [#221](https://github.com/Dicklesworthstone/union_agent/issues/221)):
+  #221):
   nothing ever priced a finished turn, so `usage.cost.*` was `0.0` on every
   provider. Finished assistant messages are now priced from the model's
   catalog rates; OpenRouter requests ask for usage accounting
@@ -1410,7 +1409,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   the only cost source for ad-hoc gateway model ids.
 
 - **`before_provider_request` handlers chain** (gh
-  [#219](https://github.com/Dicklesworthstone/union_agent/issues/219)):
+  #219):
   with several handlers (or several extensions) only the last-registered
   handler's rewrite reached the wire. Handlers now run in load order, each
   sees the previous handler's payload, and in-place mutations of
@@ -1418,8 +1417,8 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 
 - **Startup no longer aborts on unrelated OAuth credentials or a read-only
   store** (gh
-  [#218](https://github.com/Dicklesworthstone/union_agent/issues/218),
-  [#217](https://github.com/Dicklesworthstone/union_agent/issues/217)):
+  #218,
+  #217):
   an explicit `--api-key` for an explicit model skips the stored-credential
   refresh entirely; otherwise expiring OAuth credentials are refreshed per
   provider and only a failure for the selected provider is an error. A
@@ -1428,7 +1427,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   no longer fail startup.
 
 - **Secret masking catches API keys that contain dots** (gh
-  [#211](https://github.com/Dicklesworthstone/union_agent/issues/211)):
+  #211):
   the `sk-` rule and the generic `KEY=value` rule rejected `.` inside the
   token, so dotted OpenAI-compatible keys (Alibaba BaiLian `sk-sp-H.EEDDM…`)
   reached the model in plaintext while the same key with the dots replaced
@@ -1443,7 +1442,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 
 - **Gemini / Vertex AI no longer report a cut-off stream as a complete
   answer** (gh
-  [#213](https://github.com/Dicklesworthstone/union_agent/issues/213)):
+  #213):
   a transport close before the chunk carrying `finishReason` (proxy reset,
   idle timeout, dropped connection) was emitted as a clean `Done`/`Stop`, so
   the truncated text was committed to the session and the transient-error
@@ -1576,7 +1575,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 ### Added
 
 - **System/custom CA certificate support** (gh
-  [#186](https://github.com/Dicklesworthstone/union_agent/issues/186)):
+  #186):
   `UA_HTTP_USE_SYSTEM_CERTS=1` switches the HTTP client from the bundled
   webpki roots to the OS trust store. Setting any of `SSL_CERT_FILE`,
   `SSL_CERT_DIR`, `REQUESTS_CA_BUNDLE`, or `CURL_CA_BUNDLE` implies the same
@@ -1587,7 +1586,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   custom-CA var is present.
 
 - **`prompt_cache_key` on OpenAI-shaped requests** (gh
-  [#188](https://github.com/Dicklesworthstone/union_agent/issues/188)):
+  #188):
   chat-completions, Azure, and Responses requests (codex mode included) now
   carry a cache-affinity key, defaulting to the session id — matching the TS
   `openai-responses` provider. Some stacks (observed: Azure OpenAI behind a
@@ -1604,7 +1603,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   which stops the catalog `base_url` from steering the exchange.
 
 - **Host-mediated native-Responses compaction bridge** (gh
-  [#167](https://github.com/Dicklesworthstone/union_agent/issues/167)):
+  #167):
   `ctx.compact(preparation, { strategy: "openai-responses-native", request })`
   lets an extension (e.g. pi-better-compaction) compose the compact request —
   including replaying its previously stored opaque window as `input` — while
@@ -1619,9 +1618,9 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   (gh #178).
 
 - **ftui render caching, busy indicators, and compact markdown spacing** (gh
-  [#201](https://github.com/Dicklesworthstone/union_agent/issues/201),
-  [#202](https://github.com/Dicklesworthstone/union_agent/issues/202),
-  [#203](https://github.com/Dicklesworthstone/union_agent/issues/203)):
+  #201,
+  #202,
+  #203):
   the ftui conversation view caches rendered markdown per entry (flushed on
   theme/width changes), shows a busy spinner chain while a turn is in
   flight, and tightens inter-block markdown spacing.
@@ -1644,7 +1643,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 
 - **GitHub Copilot: a configured catalog `base_url` no longer redirects the
   OAuth token exchange** (gh
-  [#191](https://github.com/Dicklesworthstone/union_agent/pull/191)): the
+  #191): the
   per-model `base_url` (e.g. `https://api.individual.githubcopilot.com`) is a
   chat-completions endpoint hint, like every other provider, but it was fed
   into the GitHub REST API base — so the `copilot_internal/v2/token` exchange
@@ -1655,7 +1654,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 
 - **Bare model-id selection now warns when it skips an unready custom
   provider** (gh
-  [#189](https://github.com/Dicklesworthstone/union_agent/issues/189)):
+  #189):
   selecting a bare model id that also exists under a custom provider whose
   credentials are missing silently routed to the built-in provider. Exact
   `provider/model` selection was and remains custom-first (regression test
@@ -1663,8 +1662,8 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   skipped provider and how to select it explicitly.
 
 - **Approval mode `ask` now actually prompts instead of denying silently**
-  (gh [#196](https://github.com/Dicklesworthstone/union_agent/issues/196),
-  [#198](https://github.com/Dicklesworthstone/union_agent/issues/198)):
+  (gh #196,
+  #198):
   the documented default approval mode never prompted anywhere — the CLI
   stack set the approval state without a handler, so every gated tool call
   hit the deny-by-default branch with a reason the user never saw, and the
@@ -1676,7 +1675,7 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   "prompt unavailable" reason.
 
 - **virtiofs/FUSE bind mounts no longer fail every file write** (gh
-  [#193](https://github.com/Dicklesworthstone/union_agent/issues/193)):
+  #193):
   virtiofs (Docker Desktop devcontainers) assigns a fresh inode during
   rename(2), so post-rename dev/ino verification reported "atomic
   replacement target changed" after every successful write. When the
@@ -1685,11 +1684,11 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   never take the fallback, so the safety property is unchanged there.
 
 - **TUI interaction wave** (gh
-  [#206](https://github.com/Dicklesworthstone/union_agent/issues/206),
-  [#197](https://github.com/Dicklesworthstone/union_agent/issues/197),
-  [#200](https://github.com/Dicklesworthstone/union_agent/issues/200),
-  [#205](https://github.com/Dicklesworthstone/union_agent/issues/205),
-  [#194](https://github.com/Dicklesworthstone/union_agent/issues/194)):
+  #206,
+  #197,
+  #200,
+  #205,
+  #194):
   resize preserves the reading position instead of snapping to the bottom,
   and ftui scroll clamping honours the real rendered line count so long
   sessions scroll all the way up (#206); `/new` restores the configured
@@ -1702,13 +1701,13 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
   (#194).
 
 - **Glamour preset heading backgrounds cleared** (gh
-  [#195](https://github.com/Dicklesworthstone/union_agent/issues/195)):
+  #195):
   headings rendered theme-accent-on-preset-purple (unreadable for most
   accents); presets' fixed ANSI heading backgrounds are cleared so headings
   render as accent on the document background.
 
 - **`/resume` no longer lists the same session twice** (gh
-  [#199](https://github.com/Dicklesworthstone/union_agent/issues/199)):
+  #199):
   rows sharing a session id are collapsed after the index/directory-scan
   merge (symlinked roots, macOS `/tmp` vs `/private/tmp`, dual `.jsonl` +
   `.sqlite` persistence), keeping the most recently modified representative.
@@ -1729,12 +1728,12 @@ reads as one Added/Changed/Fixed set; all of it ships in v0.5.0.
 
 ## [v0.3.0] — 2026-08-21 — Release
 
-First published release since [v0.1.23](https://github.com/Dicklesworthstone/union_agent/releases/tag/v0.1.23).
+First published release since v0.1.23.
 This release also ships everything documented under the unpublished
 [v0.2.0](#v020--2026-08-06--unpublished-milestone) milestone below — users
 upgrading from v0.1.23 should read both sections. Roughly 450 commits; the
 dominant arc is the OMP-ADOPT capability wave (`bd-cv653` epic in
-[`.beads/issues.jsonl`](https://github.com/Dicklesworthstone/union_agent/blob/main/.beads/issues.jsonl)),
+`.beads/issues.jsonl`),
 a pure-Rust session-storage engine swap, and a hardening pass over the
 interactive TUI driven by real end-to-end stress testing.
 
@@ -1744,67 +1743,67 @@ interactive TUI driven by real end-to-end stress testing.
   (O200k/Cl100k via the default-on `bpe-tokens` feature). Compaction
   thresholds and cut points shift for existing sessions; disabling the
   feature restores the old heuristic
-  ([`b91f6a3c`](https://github.com/Dicklesworthstone/union_agent/commit/b91f6a3c)).
+  (`b91f6a3c`).
 - **Extension discovery is manifest-only** — all inference heuristics
   (sibling-entry discovery, workspace-bundle clustering, `examples/` scans,
   node_modules fallback) were removed for upstream parity. Extensions not
   declared in `package.json#pi.extensions` or the conventional `extensions/`
   directory stop loading
-  ([`3f37f46a`](https://github.com/Dicklesworthstone/union_agent/commit/3f37f46a)).
+  (`3f37f46a`).
 - **Workspace trust-on-first-use** — project-local `.union-agent/settings.json`
   packages and `.union-agent/extensions/` no longer execute on plain startup;
   non-interactive launches fail closed. Automation needs `--trust`,
   `UA_WORKSPACE_TRUST=1`, or global `trustAllWorkspaces`
-  ([`17faf856`](https://github.com/Dicklesworthstone/union_agent/commit/17faf856), GH #151).
+  (`17faf856`, GH #151).
 - **Session storage engine swapped to FrankenSQLite** — session index and
   SQLite-backed sessions run on the pure-Rust fsqlite engine instead of
   libsqlite3-sys. `Error::Sqlite` now wraps typed `fsqlite::FrankenError`
   variants (SDK-visible), a new sidecar file family appears next to session
   stores, and the release binary size budget moved from 22 to 26 MiB
-  ([`432c90cc`](https://github.com/Dicklesworthstone/union_agent/commit/432c90cc)).
+  (`432c90cc`).
 - **Tool schema surface is tiered** — non-essential tools leave the provider
   schema by default and become reachable through the new `xdev`
   dispatcher (`list/describe/run/promote`), with `tools.loadMode.<name>`
   overrides; `--tools` still wins
-  ([`319f70ef`](https://github.com/Dicklesworthstone/union_agent/commit/319f70ef)).
+  (`319f70ef`).
 - **MCP servers no longer inherit the ambient environment** — stdio servers
   get a PATH/HOME/locale/temp/TERM allowlist (`MCP_ENV_ALLOWLIST`); servers
   depending on ambient tokens must be configured explicitly
-  ([`2da01cbc`](https://github.com/Dicklesworthstone/union_agent/commit/2da01cbc)).
+  (`2da01cbc`).
 - **SDK/embedder struct changes** — `AgentConfig` gains `keyword_settings`,
   `turn_recovery`, and `max_time` fields; `PiApp::new` takes an
   `mcp_manager` argument; SDK sessions now emit Anthropic prompt-cache
   breakpoints (short retention) by default, overridable via
   `UA_CACHE_RETENTION=long|none`
-  ([`9ec0ab34`](https://github.com/Dicklesworthstone/union_agent/commit/9ec0ab34)).
+  (`9ec0ab34`).
 - **Image decoding narrowed** to jpeg/png/gif/webp; avif/exr/tiff/qoi/bmp are
   no longer compiled into default builds
-  ([`2f6c227b`](https://github.com/Dicklesworthstone/union_agent/commit/2f6c227b)).
+  (`2f6c227b`).
 
 ### Features — code intelligence and execution tools
 
 - **`lsp` tool** — 14 operations over child language servers (JSON-RPC over
   stdio, per-server registry, rename/definition/diagnostics), with
   `lsp.servers` config merged over built-in defaults
-  ([`912a4650`](https://github.com/Dicklesworthstone/union_agent/commit/912a4650)).
+  (`912a4650`).
 - **`debug` tool** — 28 DAP operations with adapter auto-selection
   (lldb-dap, debugpy, dlv)
-  ([`2db8f6b1`](https://github.com/Dicklesworthstone/union_agent/commit/2db8f6b1)).
+  (`2db8f6b1`).
 - **`eval` tool** — persistent Python and QuickJS kernels with cell
   semantics, trailing-expression repr, a tool-bridge whitelist, and
   top-level `await`
-  ([`ee942ba2`](https://github.com/Dicklesworthstone/union_agent/commit/ee942ba2)).
+  (`ee942ba2`).
 - **`ast_grep` / `ast_edit`** structural search and rewrite tools
-  ([`1952d084`](https://github.com/Dicklesworthstone/union_agent/commit/1952d084)).
+  (`1952d084`).
 - **Bash execution hardening** — every spawn is classified against
   `bash.mediation` (`off|warn|block-critical|block-high`) before exec;
   `portable-pty` gives isatty-requiring commands a real tty (`PtyMode
   off|always|auto`); `bash {background: true}` returns a job id managed by
   the new `jobs` tool; the `hub` tool supervises PTY services with
   readiness gates
-  ([`ca14c3ab`](https://github.com/Dicklesworthstone/union_agent/commit/ca14c3ab),
-  [`da62aebf`](https://github.com/Dicklesworthstone/union_agent/commit/da62aebf),
-  [`b8e39600`](https://github.com/Dicklesworthstone/union_agent/commit/b8e39600)).
+  (`ca14c3ab`,
+  `da62aebf`,
+  `b8e39600`).
 
 ### Features — web, integrations, and interop
 
@@ -1812,173 +1811,173 @@ interactive TUI driven by real end-to-end stress testing.
   perplexity/brave/tavily/exa/jina/kagi; keyless: duckduckgo/startpage/
   mojeek), per-rung circuit breaking, `site:`/`after:` filters, and
   canonical-URL dedupe
-  ([`45181b06`](https://github.com/Dicklesworthstone/union_agent/commit/45181b06)).
+  (`45181b06`).
 - **URL-aware `read`** — http(s) paths return reader-mode markdown with
   SSRF default-deny for private targets; internal `skill:// prompt://
   pr:// issue:// ssh://` URL schemes route through the same tool
-  ([`f5e2987a`](https://github.com/Dicklesworthstone/union_agent/commit/f5e2987a),
-  [`a0d31499`](https://github.com/Dicklesworthstone/union_agent/commit/a0d31499)).
+  (`f5e2987a`,
+  `a0d31499`).
 - **MCP client** — unified registry over native (`.union-agent/mcp.json`,
   `--mcp-config`) and foreign (`.claude/.cursor/.windsurf/.gemini/.codex`)
   configs, fingerprint-bound trust lifecycle, stdio + streamable-HTTP
   transports, `mcp__<server>__<tool>` wrappers, and a `/mcp` command
-  ([`952fb3bd`](https://github.com/Dicklesworthstone/union_agent/commit/952fb3bd)).
+  (`952fb3bd`).
 - **`github` tool** (`gh`-backed pr/issue/run operations) and
   **`ua import --from-claude|--from-codex`** for idempotent foreign-session
   import
-  ([`506a76ae`](https://github.com/Dicklesworthstone/union_agent/commit/506a76ae),
-  [`ddc075d9`](https://github.com/Dicklesworthstone/union_agent/commit/ddc075d9)).
+  (`506a76ae`,
+  `ddc075d9`).
 - **Richer JS extension host** (GH #167) — `buildSessionContext`,
   `convertToLlm`, `modelRegistry.find`, native `ctx.compact()`, typed
   subagent results validated against per-task JSON Schemas, and
   `before_provider_request` hooks on all JSON-body provider routes
-  ([`cd9c2bfc`](https://github.com/Dicklesworthstone/union_agent/commit/cd9c2bfc),
-  [`9974d79d`](https://github.com/Dicklesworthstone/union_agent/commit/9974d79d)).
+  (`cd9c2bfc`,
+  `9974d79d`).
 
 ### Features — model routing and resilience
 
 - **Model roles** (`modelRoles` settings, `--smol/--slow/--plan` flags,
   `/model roles`) with cheap auto-titling and task-role subagents
-  ([`d5b8cf72`](https://github.com/Dicklesworthstone/union_agent/commit/d5b8cf72)).
+  (`d5b8cf72`).
 - **Failover chains** — `retry.fallbackChains` continues a turn on the next
   configured model after classified transient failures, with cooldowns and
   per-turn caps; auth failures never fail over. Plural env credential
   rings (`OPENAI_API_KEYS`-style) rotate keys with per-key backoff
-  ([`bbc68341`](https://github.com/Dicklesworthstone/union_agent/commit/bbc68341)).
+  (`bbc68341`).
 - **Dialect repair for weak models** — text-emitted tool calls (bare JSON,
   fenced blocks, `<tool_call>` tags) are repaired into structured calls
   through the normal executor with strict anti-false-positive rules
-  ([`89a15c22`](https://github.com/Dicklesworthstone/union_agent/commit/89a15c22)).
+  (`89a15c22`).
 - **Advisor** — a second-model turn reviewer with fail-closed isolation
   (`/advisor`)
-  ([`b0c6dd59`](https://github.com/Dicklesworthstone/union_agent/commit/b0c6dd59)).
+  (`b0c6dd59`).
 
 ### Features — session control and agent ergonomics
 
 - **Checkpoints** — `/checkpoint`, `/rewind` (collapse-with-report),
   `/fresh`, `/retry`, and a `--max-time` wall-clock cap
-  ([`b3723e4d`](https://github.com/Dicklesworthstone/union_agent/commit/b3723e4d)).
+  (`b3723e4d`).
 - **`/undo` and `/redo`** over a content-addressed snapshot recorder for
   file-mutating tools
-  ([`dd77beaa`](https://github.com/Dicklesworthstone/union_agent/commit/dd77beaa)).
+  (`dd77beaa`).
 - **Turn recovery** — deterministic unexpected-stop classifier with capped
   auto-continue
-  ([`1ba1e39d`](https://github.com/Dicklesworthstone/union_agent/commit/1ba1e39d)).
+  (`1ba1e39d`).
 - **`ua handoff`** (schema `pi.handoff.v1`, secret-screened) and
   **`ua commit`** (dependency-ordered atomic commit splitting)
-  ([`d59bffa7`](https://github.com/Dicklesworthstone/union_agent/commit/d59bffa7),
-  [`644a077d`](https://github.com/Dicklesworthstone/union_agent/commit/644a077d)).
+  (`d59bffa7`,
+  `644a077d`).
 - **`ask` and `todo` tools** are now default-enabled: structured mid-turn
   option cards across TUI/RPC/SDK, and a persistent session task list with
   a footer progress line
-  ([`bba4345f`](https://github.com/Dicklesworthstone/union_agent/commit/bba4345f),
-  [`6ccdea44`](https://github.com/Dicklesworthstone/union_agent/commit/6ccdea44)).
+  (`bba4345f`,
+  `6ccdea44`).
 - **Plan mode** — read-only planning with `submit_plan` and an approval
   gate, plus RPC commands and approval modes
   (`--approval-mode`, `--yolo`, `/approval`)
-  ([`be2a71c2`](https://github.com/Dicklesworthstone/union_agent/commit/be2a71c2),
-  [`af47798d`](https://github.com/Dicklesworthstone/union_agent/commit/af47798d)).
+  (`be2a71c2`,
+  `af47798d`).
 - **Memory bank (opt-in)** — per-project SQLite+FTS5 store behind
   `memory.backend = local` with `retain/recall/reflect/memory_edit/learn`
   tools and a managed-skills tier
-  ([`3be3a829`](https://github.com/Dicklesworthstone/union_agent/commit/3be3a829)).
+  (`3be3a829`).
 - **Magic keywords** — prose-only `ultrathink`/`orchestrate`/`workflowz`
   triggers with a grammar-aware tokenizer, plus time-traveling stream rules
   with mid-stream abort/injection (`ua rules`, `/omfg`)
-  ([`3aac814f`](https://github.com/Dicklesworthstone/union_agent/commit/3aac814f),
-  [`441ffaa6`](https://github.com/Dicklesworthstone/union_agent/commit/441ffaa6)).
+  (`3aac814f`,
+  `441ffaa6`).
 - **Compaction shake mode** — `/compact shake` reclaims context by dropping
   oversized tool-result payloads deterministically with zero LLM calls;
   the automatic policy shakes first and escalates to an LLM summary only
   if still over threshold
-  ([`2a6607bf`](https://github.com/Dicklesworthstone/union_agent/commit/2a6607bf)).
+  (`2a6607bf`).
 
 ### Features — operator surface
 
 - **`ua self-update`** with fail-closed SHA-256 verification, package-manager
   detection, and atomic swap with rollback
-  ([`f16763f2`](https://github.com/Dicklesworthstone/union_agent/commit/f16763f2)).
+  (`f16763f2`).
 - **Shell completions** — `ua completions bash|zsh|fish` from the live clap
   graph, plus a `ua __complete` protocol serving live model/session
   candidates
-  ([`09e8dcc4`](https://github.com/Dicklesworthstone/union_agent/commit/09e8dcc4)).
+  (`09e8dcc4`).
 - **`ua usage` / `/usage`** — provider credit/quota readers (OpenRouter,
   Moonshot, Copilot)
-  ([`f6be31da`](https://github.com/Dicklesworthstone/union_agent/commit/f6be31da)).
+  (`f6be31da`).
 - **FrankenTUI preview** — an experimental alternative TUI behind
   `ua --ftui` (default-off feature): tail-follow scroll, modal pickers,
   extension bridging, and an `--inline` mode that preserves shell
   scrollback
-  ([`41dfdb7e`](https://github.com/Dicklesworthstone/union_agent/commit/41dfdb7e)).
+  (`41dfdb7e`).
 - **`/theme auto`** terminal light/dark detection
-  ([`6b7ac35c`](https://github.com/Dicklesworthstone/union_agent/commit/6b7ac35c)).
+  (`6b7ac35c`).
 
 ### TUI reliability (HN-feedback hardening wave)
 
 - Tracing output can no longer paint over the alt-screen transcript: logs
   divert to `<global_dir>/logs/tui.log` while the TUI owns the terminal
-  ([`41e97d31`](https://github.com/Dicklesworthstone/union_agent/commit/41e97d31)).
+  (`41e97d31`).
 - Tool, `!cmd`, and extension-command output is sanitized before entering
   the transcript (CSI/OSC/DCS/SOS/PM/APC sequences and C0 controls
   stripped; CR-rewritten progress bars normalized)
-  ([`1d723625`](https://github.com/Dicklesworthstone/union_agent/commit/1d723625),
-  [`f6df955f`](https://github.com/Dicklesworthstone/union_agent/commit/f6df955f)).
+  (`1d723625`,
+  `f6df955f`).
 - Tool transcript blocks now show what ran (`$ <command>` headers keyed by
   tool id so parallel tools can never mislabel each other), tool
   completions no longer yank a scrolled-up reader to the bottom, the slash
   menu no longer vanishes on short prefixes like `/t`, and skills are
   discoverable from a bare `/`
-  ([`c98ac8fd`](https://github.com/Dicklesworthstone/union_agent/commit/c98ac8fd),
-  [`9d184467`](https://github.com/Dicklesworthstone/union_agent/commit/9d184467)).
+  (`c98ac8fd`,
+  `9d184467`).
 - User, system, and tool lines hard-wrap to the terminal width; long diff
   lines clamp to the pane; scroll no longer rebuilds the conversation
   twice per wheel tick; memory-pressure tiers now work on macOS (RSS via
   sysinfo)
-  ([`28a798d4`](https://github.com/Dicklesworthstone/union_agent/commit/28a798d4),
-  [`7c391723`](https://github.com/Dicklesworthstone/union_agent/commit/7c391723)).
+  (`28a798d4`,
+  `7c391723`).
 - New end-to-end coverage: a tmux stress lane drives 35 sequential real
   tool executions through the release-shaped binary and asserts scroll
   integrity afterward; VCR request templates are now derived from the live
   tool registry with a shape-parity guard so cassettes cannot silently
   drift
-  ([`9b0f2841`](https://github.com/Dicklesworthstone/union_agent/commit/9b0f2841),
-  [`8b43a2bf`](https://github.com/Dicklesworthstone/union_agent/commit/8b43a2bf)).
+  (`9b0f2841`,
+  `8b43a2bf`).
 
 ### Fixes
 
 - Anthropic prompt caching: 1h TTL emitted only on the first-party API;
   last-user-block caching with empty system omitted; foreign reasoning
   signatures dropped on model switch
-  ([`1d817ab0`](https://github.com/Dicklesworthstone/union_agent/commit/1d817ab0),
-  [`5e20d9df`](https://github.com/Dicklesworthstone/union_agent/commit/5e20d9df)).
+  (`1d817ab0`,
+  `5e20d9df`).
 - Custom model catalogs honor `thinkingFormat`/`thinkingLevelMap` (GH #166)
   and Bearer auth for OpenAI-family providers with an `apiKey`
-  ([`281c2984`](https://github.com/Dicklesworthstone/union_agent/commit/281c2984),
-  [`d5d8d276`](https://github.com/Dicklesworthstone/union_agent/commit/d5d8d276)).
+  (`281c2984`,
+  `d5d8d276`).
 - OpenAI Responses replay hardened (merged `msg_` parts, gated `fc_` ids,
   lossless reasoning item-id replay)
-  ([`5432397d`](https://github.com/Dicklesworthstone/union_agent/commit/5432397d)).
+  (`5432397d`).
 - `grep` results respect the workspace-root `.gitignore`; path-shaped
   `find` globs and pinned-file context reads fixed; the `/login` provider
   table, template completions, and subagent output fencing hardened
-  ([`317b0293`](https://github.com/Dicklesworthstone/union_agent/commit/317b0293),
-  [`72602d1d`](https://github.com/Dicklesworthstone/union_agent/commit/72602d1d)).
+  (`317b0293`,
+  `72602d1d`).
 - A legacy `~/.union-agent/skills` directory now triggers a warning instead of a
   silent no-op
-  ([`81f3c646`](https://github.com/Dicklesworthstone/union_agent/commit/81f3c646)).
+  (`81f3c646`).
 
 ### Performance
 
 - In-process grep/find engines replace external `rg`/`fd` shell-outs by
   default
-  ([`b7724e62`](https://github.com/Dicklesworthstone/union_agent/commit/b7724e62)).
+  (`b7724e62`).
 - SDK embedders default to short Anthropic prompt-cache retention, closing
   a full-input-price-every-turn cost leak
-  ([`9ec0ab34`](https://github.com/Dicklesworthstone/union_agent/commit/9ec0ab34)).
+  (`9ec0ab34`).
 - Binary size: image stack trimmed to decode-only jpeg/png/gif/webp;
   parallel rustc front-end enabled for builds
-  ([`2f6c227b`](https://github.com/Dicklesworthstone/union_agent/commit/2f6c227b),
-  [`9d4872a0`](https://github.com/Dicklesworthstone/union_agent/commit/9d4872a0)).
+  (`2f6c227b`,
+  `9d4872a0`).
 
 
 ## [v0.2.0] — 2026-08-06 — Unpublished milestone
@@ -2024,9 +2023,9 @@ interactive TUI driven by real end-to-end stress testing.
   processes inherit the parent environment (including auth/router variables),
   apply each agent definition's model, reasoning, skill, and configured-or-default
   tool list, stream structured progress, and are cancelled and reaped with their
-  parent. Addresses [#132](https://github.com/Dicklesworthstone/union_agent/issues/132),
-  [#144](https://github.com/Dicklesworthstone/union_agent/issues/144), and
-  [#145](https://github.com/Dicklesworthstone/union_agent/issues/145).
+  parent. Addresses #132,
+  #144, and
+  #145.
 - **Provider and model parity improvements** — Anthropic `pause_turn` responses
   resume with a bounded continuation budget, refusal details remain structured,
   extension-registered providers can stream through the provider factory, and
@@ -2042,7 +2041,7 @@ interactive TUI driven by real end-to-end stress testing.
   start with an empty in-memory cache. The generated catalog feeds future
   `--list-models` and interactive model pickers without rewriting or overriding
   hand-authored `models.json`. Fixes
-  [#150](https://github.com/Dicklesworthstone/union_agent/issues/150).
+  #150.
 - **Retired GitHub Models routing removed** — the `github-models` preset and
   dead upstream autocomplete rows are no longer exposed after GitHub retired
   the service on 2026-07-30. The distinct `github-copilot` native provider
@@ -2056,7 +2055,7 @@ interactive TUI driven by real end-to-end stress testing.
 - **Truncated tool calls fail explicitly** — a provider token limit reached
   while a tool call is incomplete now ends the turn as an error instead of
   silently treating an unusable partial call as a normal length stop. Fixes
-  [#148](https://github.com/Dicklesworthstone/union_agent/issues/148).
+  #148.
 - **File-lock ownership is identity-aware** — long-held locks refresh a
   heartbeat, stale reclaim checks ownership, and displaced owners cannot remove
   a replacement lock directory.
@@ -2135,7 +2134,7 @@ interactive TUI driven by real end-to-end stress testing.
   permission drift, event coalescing, native/Wasm runtime, and
   characterization-test domains now live in focused `src/extensions/` modules
   while public type definitions and import paths remain in the façade. Addresses
-  [#130](https://github.com/Dicklesworthstone/union_agent/issues/130).
+  #130.
 - Extracted the extension compatibility scanner into its own module while
   preserving the public compatibility contract and expanded the conformance,
   governance, provider, SDK, RPC, and swarm evidence suites.
@@ -2153,12 +2152,12 @@ interactive TUI driven by real end-to-end stress testing.
   keeping its historical `"max"` mapping so existing configs are unchanged);
   models without a `max` wire value clamp to `xhigh`/`high`. Legacy
   budget-based thinking gains a `thinking_budgets.max` slot (default `65536`).
-  Fixes [#139](https://github.com/Dicklesworthstone/union_agent/issues/139).
+  Fixes #139.
 - **Atlas Cloud provider preset** — `atlascloud` (aliases `atlas-cloud`,
   `atlas`) routes through the OpenAI-compatible chat-completions adapter at
   `https://api.atlascloud.ai/v1` with `ATLASCLOUD_API_KEY` /
   `ATLAS_CLOUD_API_KEY`. From
-  [#141](https://github.com/Dicklesworthstone/union_agent/pull/141),
+  #141,
   implemented independently after verifying the live service.
 
 - **Newer z.ai (GLM) and MiniMax models in the registry** — the model catalog
@@ -2173,13 +2172,13 @@ interactive TUI driven by real end-to-end stress testing.
   [z.ai](https://docs.z.ai) and [MiniMax](https://platform.minimax.io) API docs.
   Select them with e.g. `ua --provider zai --model glm-5.2` or
   `ua --provider minimax --model MiniMax-M3`. Fixes
-  [#115](https://github.com/Dicklesworthstone/union_agent/issues/115).
+  #115.
 - **`/mcp` slash command** — reports MCP (Model Context Protocol) server
   status in the interactive TUI instead of returning "Unknown command". Lists
   any MCP servers an installed extension has registered and clarifies that UnionAgent
   does not read standalone MCP config files (`.agents/mcp.json`,
   `.union-agent/mcp.json`, `~/.union-agent/agent/mcp.json`). Fixes
-  [#112](https://github.com/Dicklesworthstone/union_agent/issues/112).
+  #112.
 
 ### Bug Fixes
 
@@ -2194,7 +2193,7 @@ interactive TUI driven by real end-to-end stress testing.
   against panic/cancellation leaks, and flushes the stdout writer behind a
   shutdown sentinel so the full stream through `agent_end` reaches the
   client. Fixes
-  [#137](https://github.com/Dicklesworthstone/union_agent/issues/137).
+  #137.
 - **Startup no longer probes the npm registry for installed packages** —
   installed exact and conventional-range npm specs are now satisfied
   locally (ranges like `npm:pkg@^1.2.0` previously re-ran a full
@@ -2204,11 +2203,11 @@ interactive TUI driven by real end-to-end stress testing.
   matching upstream TypeScript UnionAgent semantics. Lock entries whose stored
   `pinned` classification predates this change rotate cleanly instead of
   hard-failing verification. No new dependencies. From the report in
-  [#140](https://github.com/Dicklesworthstone/union_agent/pull/140).
+  #140.
 - **CI gates repaired on main** — `tests/e2e_transient_retry_resume.rs` is
   registered in the suite-classification and traceability registries
   (caught via
-  [#135](https://github.com/Dicklesworthstone/union_agent/pull/135));
+  #135);
   the provider-metadata snapshot suite reflects reality again (95 canonical
   providers / 51 aliases, including previously unregistered `cursor`,
   `llamacpp`, and `mistralrs`); and `clippy --all-targets -- -D warnings`
@@ -2219,15 +2218,15 @@ interactive TUI driven by real end-to-end stress testing.
   source chain in addition to matching the direct `Io` variant, so a "socket
   not connected" (os error 10057) reported via the TLS library is still
   detected and retried with a fresh connection. Hardens
-  [#111](https://github.com/Dicklesworthstone/union_agent/issues/111) /
-  [#106](https://github.com/Dicklesworthstone/union_agent/issues/106).
+  #111 /
+  #106.
 - **Streamed tool-call partials carry id/name from the first delta**
-  ([#129](https://github.com/Dicklesworthstone/union_agent/issues/129)),
+  (#129),
   **fsync refusals on virtiofs/FUSE filesystems no longer fail writes**
-  ([#136](https://github.com/Dicklesworthstone/union_agent/issues/136)),
+  (#136),
   and the extension compatibility layer supports current UnionAgent package APIs
   (pi-subagents 0.34.0 import contract; groundwork for
-  [#132](https://github.com/Dicklesworthstone/union_agent/issues/132)).
+  #132).
 
 ### Internal
 
@@ -2240,7 +2239,7 @@ interactive TUI driven by real end-to-end stress testing.
 First version published to crates.io since `0.1.18` (the `v0.1.19`–`v0.1.21`
 tags never reached crates.io because the Publish workflow was missing the
 `CARGO_REGISTRY_TOKEN` secret; the secret is now configured — see
-[#127](https://github.com/Dicklesworthstone/union_agent/issues/127)).
+#127).
 
 ### Bug Fixes
 
@@ -2254,10 +2253,10 @@ tags never reached crates.io because the Publish workflow was missing the
   frontends render large tool calls streaming in live. Verified by an
   end-to-end test that serializes agent events exactly as the RPC surface
   does. Fixes
-  [#126](https://github.com/Dicklesworthstone/union_agent/issues/126).
+  #126.
 - **Transient provider failures resume the turn instead of replaying it from
   the user message** — avoids re-executing tool calls that already ran.
-  Fixes [#125](https://github.com/Dicklesworthstone/union_agent/issues/125).
+  Fixes #125.
 
 ### Maintenance
 
@@ -2275,7 +2274,7 @@ tags never reached crates.io because the Publish workflow was missing the
   `WSAENOTCONN`, and the error-classification logic walks the full
   `io::Error::get_ref` source chain so the code is detected even when it is
   wrapped several layers deep. A Winsock remediation hint is surfaced when the
-  condition is hit. Fixes [#106](https://github.com/Dicklesworthstone/union_agent/issues/106).
+  condition is hit. Fixes #106.
 
 ### Internal
 
@@ -2288,10 +2287,10 @@ tags never reached crates.io because the Publish workflow was missing the
 - **ACP dynamic configuration** — ACP mode supports `session/set_model` and
   `session/set_config_option`, so clients can switch the active model and tune
   config options mid-session.
-  Fixes [#105](https://github.com/Dicklesworthstone/union_agent/issues/105).
+  Fixes #105.
 - **ACP sessions can persist to disk** — `--session-dir` is honored in ACP mode,
   letting ACP-driven sessions be stored and resumed like interactive ones.
-  Fixes [#102](https://github.com/Dicklesworthstone/union_agent/issues/102).
+  Fixes #102.
 
 ### Bug Fixes
 
@@ -2299,19 +2298,19 @@ tags never reached crates.io because the Publish workflow was missing the
   carries a date-only stamp instead of a full timestamp, so the leading prompt
   prefix stays byte-stable within a day and provider KV caches are preserved
   instead of being invalidated on every turn.
-  Fixes [#103](https://github.com/Dicklesworthstone/union_agent/issues/103).
+  Fixes #103.
 - **`llamacpp` and `mistral.rs` are treated as keyless local providers** — these
   local OpenAI-compatible backends no longer demand an API key to be selectable.
-  Fixes [#104](https://github.com/Dicklesworthstone/union_agent/issues/104).
+  Fixes #104.
 - **Bundled TLS roots + cached connector** — the HTTP client uses bundled webpki
   roots and caches the TLS connector, avoiding slow per-request system trust-store
   parsing (notably the multi-second `SecTrustSettings` stall on macOS arm64).
-  Fixes [#101](https://github.com/Dicklesworthstone/union_agent/issues/101).
+  Fixes #101.
 - **Snapshot/override entries honored for native-adapter legacy providers** —
   `models.json` snapshot and `models-override.json` entries are no longer
   silently dropped for native-adapter providers (openai-codex, github-copilot,
   google-gemini-cli, google-antigravity).
-  Fixes [#100](https://github.com/Dicklesworthstone/union_agent/issues/100).
+  Fixes #100.
 
 ### Internal
 
@@ -2328,13 +2327,13 @@ tags never reached crates.io because the Publish workflow was missing the
 - **TUI front-end is feature-gated behind a default-on `tui` feature** — SDK and
   library consumers can now build without compiling the terminal stack by
   disabling the `tui` feature, while default installs are unchanged.
-  Fixes [#98](https://github.com/Dicklesworthstone/union_agent/issues/98).
+  Fixes #98.
 
 ### Internal
 
 - The publish workflow fails loudly when `CARGO_REGISTRY_TOKEN` is missing, so
   crates.io publishes can no longer be silently skipped.
-  Fixes [#99](https://github.com/Dicklesworthstone/union_agent/issues/99).
+  Fixes #99.
 - Formatting and beads export housekeeping.
 
 ## [v0.1.17] — 2026-06-04 — Release
@@ -2344,7 +2343,7 @@ tags never reached crates.io because the Publish workflow was missing the
 - **Configurable provider-aware HTTP request timeout** — request timeouts are now
   configurable and provider-aware, addressing spurious "Request timed out"
   failures on slow providers.
-  Fixes [#90](https://github.com/Dicklesworthstone/union_agent/issues/90).
+  Fixes #90.
 - **Dynamic model fetch with caching** — providers can fetch their live model
   list with a 5-minute TTL cache and a static-registry fallback; the static
   fallback is no longer cached so a transient fetch failure does not pin a stale
@@ -2356,7 +2355,7 @@ tags never reached crates.io because the Publish workflow was missing the
   `client_id` is shipped and the Copilot device flow is wired into `/login`
   with an SSH/headless fallback, so login no longer requires manual client
   configuration.
-  Fixes [#97](https://github.com/Dicklesworthstone/union_agent/issues/97).
+  Fixes #97.
 - **Idle CPU churn from cursor blink removed** — the interactive front-end stops
   the cursor-blink repaint loop while idle so the async runtime can actually
   park.
@@ -2411,17 +2410,17 @@ tags never reached crates.io because the Publish workflow was missing the
 - **Active model auto-switches when it loses credentials** — when the selected
   model's credentials disappear mid-session, the interactive front-end switches
   to a still-ready model instead of failing the next turn.
-  Fixes [#81](https://github.com/Dicklesworthstone/union_agent/issues/81).
+  Fixes #81.
 - **Actionable hints for host/network-unreachable connect failures** — connect
   errors (host unreachable / network unreachable, e.g. the macOS arm64
   `EHOSTUNREACH` case) now surface a remediation hint instead of a bare OS error.
-  Fixes [#88](https://github.com/Dicklesworthstone/union_agent/issues/88).
+  Fixes #88.
 
 ### Internal
 
 - **`asupersync` upgraded to `0.3.2`**, fixing a post-session persistence worker
   that spun at ~500% CPU after a session completed.
-  Fixes [#83](https://github.com/Dicklesworthstone/union_agent/issues/83).
+  Fixes #83.
 - **Large QuickJS Node-shim conformance push** — extensive hardening of the
   embedded-runtime Node API shims, especially the global `Buffer` surface
   (encoding/length coercion, integer read/write bounds and validation, base64/hex
@@ -2485,7 +2484,7 @@ tags never reached crates.io because the Publish workflow was missing the
   prior behavior — Enter submits the raw editor contents regardless of the
   highlight — is preserved when no item is highlighted, so users who never
   navigated keep the existing escape-hatch behavior.
-  Fixes [#61](https://github.com/Dicklesworthstone/union_agent/issues/61).
+  Fixes #61.
   Regression tests in
   `src/interactive/tests.rs::enter_accepts_highlighted_autocomplete_item` and
   `enter_submits_when_no_autocomplete_item_highlighted`.
@@ -2513,13 +2512,13 @@ tags never reached crates.io because the Publish workflow was missing the
   typo never breaks startup. The model catalog cache fingerprint folds in a
   CRC of the override file so memoized consumers refresh correctly when the
   override changes. Documented in `docs/models.md`. Fixes
-  [#60](https://github.com/Dicklesworthstone/union_agent/issues/60). This
+  #60. This
   obsoletes the recurring one-line PRs that just add new model IDs to the
   bundled snapshot — drop them in your config instead.
 
 - **claude-opus-4-7 in anthropic snapshot** — Anthropic shipped Opus 4.7 on
   2026-04-28; surfaced in `/model` autocomplete. Mirrors PR
-  [#59](https://github.com/Dicklesworthstone/union_agent/pull/59) (closed in
+  #59 (closed in
   favor of independent implementation per project policy).
 
 ### Internal
@@ -2555,12 +2554,12 @@ tags never reached crates.io because the Publish workflow was missing the
   before link time — leaving only the dynamic-link directive, which failed with
   `__imp_sqlite3_*: unresolved external symbol` on MSVC. Upgrading to
   `sqlmodel-sqlite` 0.2.2 picks up
-  [`50e1aca`](https://github.com/Dicklesworthstone/sqlmodel_rust/commit/50e1aca)
+  `50e1aca`
   (always bundle via `libsqlite3-sys` feature `bundled`) and
-  [`c8bb7d7`](https://github.com/Dicklesworthstone/sqlmodel_rust/commit/c8bb7d7)
+  `c8bb7d7`
   (pin the rlib with an explicit `#[link(name = "sqlite3", kind = "static")]`),
   which make the static-link directives actually survive into the link step.
-  Fixes [#55](https://github.com/Dicklesworthstone/union_agent/issues/55).
+  Fixes #55.
 
 ### Dependencies
 
@@ -2579,7 +2578,7 @@ tags never reached crates.io because the Publish workflow was missing the
   dependency. The published `sqlmodel-sqlite` crate was missing the
   `[target.'cfg(windows)'.dependencies]` section, causing
   `LINK : fatal error LNK1181: cannot open input file 'sqlite3.lib'` on MSVC.
-  Fixes [#48](https://github.com/Dicklesworthstone/union_agent/issues/48).
+  Fixes #48.
 - **Fix Windows compiler warnings**: Suppress platform-conditional unused
   variable/mut warnings in `rpc.rs`, `tools.rs`, `doctor.rs`, and
   `session_store_v2.rs` using targeted `#[cfg_attr(not(unix), ...)]` attributes.
@@ -2596,182 +2595,182 @@ Commits since v0.1.9 tag (2026-03-12) through 2026-03-21.
 
 ### New Model Definitions
 
-- Add built-in entries for **GPT-5.2 Codex**, **Gemini 2.5 Pro CLI**, and **Gemini 3 Flash** ([`43ddc6f`](https://github.com/Dicklesworthstone/union_agent/commit/43ddc6f0305fcc22dc574d90dc725572e00a9d29)).
+- Add built-in entries for **GPT-5.2 Codex**, **Gemini 2.5 Pro CLI**, and **Gemini 3 Flash** (`43ddc6f`).
 
 ### Auth & Configuration
 
-- Support `$ENV:` prefix in `auth.json` so API keys can reference environment variables instead of storing secrets in plain text ([`266be4c`](https://github.com/Dicklesworthstone/union_agent/commit/266be4c4774949bc707c2095e6d57ee36d6940dc)).
-- Async Kimi OAuth flow, theme picker caching, session index offloading, and config error surfacing ([`943085f`](https://github.com/Dicklesworthstone/union_agent/commit/943085f6fe3e1c6e5d2c89e5c8bc2e254c8a5bab)).
-- Random-port OAuth callback server and viewport scroll clipping fix ([`bda35a4`](https://github.com/Dicklesworthstone/union_agent/commit/bda35a46ed328c58128fe8da4ed2b892e729822b)).
-- Fix OAuth callback `redirect_uri` per RFC 6749 Section 4.1.3 ([`d264bb8`](https://github.com/Dicklesworthstone/union_agent/commit/d264bb8e31d5e04a89f20b606b7e9ca8ee2865d6), [`c44dfbd`](https://github.com/Dicklesworthstone/union_agent/commit/c44dfbd2f8e6e6e81f40acf44c98fbc0eeace0a4)).
-- Fix config override package toggle persistence ([`8268a8c`](https://github.com/Dicklesworthstone/union_agent/commit/8268a8c35825c85de24a2d4f1c6618a87efc9f19)).
-- Deterministic scope update ordering in package toggle tests ([`73eb0b6`](https://github.com/Dicklesworthstone/union_agent/commit/73eb0b61123186cbf051f1fa4fd72de3dadf15dc)).
+- Support `$ENV:` prefix in `auth.json` so API keys can reference environment variables instead of storing secrets in plain text (`266be4c`).
+- Async Kimi OAuth flow, theme picker caching, session index offloading, and config error surfacing (`943085f`).
+- Random-port OAuth callback server and viewport scroll clipping fix (`bda35a4`).
+- Fix OAuth callback `redirect_uri` per RFC 6749 Section 4.1.3 (`d264bb8`, `c44dfbd`).
+- Fix config override package toggle persistence (`8268a8c`).
+- Deterministic scope update ordering in package toggle tests (`73eb0b6`).
 
 ### Security & Reliability (fail-closed hardening)
 
-- Fail closed on invalid extension manifests ([`028be33`](https://github.com/Dicklesworthstone/union_agent/commit/028be3308e81ede7a793dbc98d1db26c2560b3e8), [`9bb1f8c`](https://github.com/Dicklesworthstone/union_agent/commit/9bb1f8c61df080d7dc59ca64d2f8474d79b286b4)).
-- Fail closed on malformed package manifests ([`ebffa82`](https://github.com/Dicklesworthstone/union_agent/commit/ebffa82ff9378c7fac14d95c0c5f4e1f8d03d6da)).
-- Fail closed on invalid hostcall reactor configs ([`7b0a0b6`](https://github.com/Dicklesworthstone/union_agent/commit/7b0a0b67e67067061948f03b3d382f3fe199f3d6), [`3621449`](https://github.com/Dicklesworthstone/union_agent/commit/3621449f0d5e1a35d0e64e5c53b7d9a2da2f6e2a)).
-- Cap `randomBytes` native hostcall to prevent OOM DoS; use `sync_channel` for RPC stdout backpressure ([`c5afccf`](https://github.com/Dicklesworthstone/union_agent/commit/c5afccf553d4bc2ce1da6f93cb6100ecc58cb1d0)).
-- Cap WASM `Vec` pre-allocation in `extract_bytes` to prevent OOM on large arrays ([`95d4128`](https://github.com/Dicklesworthstone/union_agent/commit/95d4128d7a5887683e488d5a91a18d043095224c)).
-- Share WASM virtual files via `Arc` and fix UTF-8 read truncation ([`61b400b`](https://github.com/Dicklesworthstone/union_agent/commit/61b400b9f86decc6b66a069dc8ecded87f712dba)).
-- Prevent DoS vectors via unbounded thread creation and indefinite stream blocking ([`a7ecaa3`](https://github.com/Dicklesworthstone/union_agent/commit/a7ecaa306caeeb7e4aff76a653c9ec7ee3ffbd59)).
-- Remove implicit panics from lazy regex initialization and serialization unwraps ([`4c32edc`](https://github.com/Dicklesworthstone/union_agent/commit/4c32edc6ebbe26ae4a8a5c1e1bead50fc9aa268b)).
-- Reject non-regular-file paths in extension `fs_op_read` hostcall ([`a09f2a3`](https://github.com/Dicklesworthstone/union_agent/commit/a09f2a31c81fa37e4e28f9f2b346674aa34f237e)).
-- Normalize repository shorthands and suppress unsafe extension walks ([`53f80eb`](https://github.com/Dicklesworthstone/union_agent/commit/53f80eb30bc56c93d02f83ebfb8c8ba2b3157473)).
+- Fail closed on invalid extension manifests (`028be33`, `9bb1f8c`).
+- Fail closed on malformed package manifests (`ebffa82`).
+- Fail closed on invalid hostcall reactor configs (`7b0a0b6`, `3621449`).
+- Cap `randomBytes` native hostcall to prevent OOM DoS; use `sync_channel` for RPC stdout backpressure (`c5afccf`).
+- Cap WASM `Vec` pre-allocation in `extract_bytes` to prevent OOM on large arrays (`95d4128`).
+- Share WASM virtual files via `Arc` and fix UTF-8 read truncation (`61b400b`).
+- Prevent DoS vectors via unbounded thread creation and indefinite stream blocking (`a7ecaa3`).
+- Remove implicit panics from lazy regex initialization and serialization unwraps (`4c32edc`).
+- Reject non-regular-file paths in extension `fs_op_read` hostcall (`a09f2a3`).
+- Normalize repository shorthands and suppress unsafe extension walks (`53f80eb`).
 
 ### Session Management
 
-- Prune stale session index rows when project directories disappear ([`d8bc4f4`](https://github.com/Dicklesworthstone/union_agent/commit/d8bc4f44337ea00d8ec1bafef96472d43ca0704c)).
-- Prune stale resume index rows and corrupt recents entries ([`1bd3887`](https://github.com/Dicklesworthstone/union_agent/commit/1bd38874596b4fb9bdba94425ce3f4b3f554a3d7), [`ddd006a`](https://github.com/Dicklesworthstone/union_agent/commit/ddd006a0e5a24b0e5c8ac3eb4a5babe03e56c91c)).
-- Defer session picker prune on permission errors ([`e510294`](https://github.com/Dicklesworthstone/union_agent/commit/e510294541ad27b1c76c049e87a00081d2b1b2b2)).
-- Harden `SessionStoreV2` newline-heal rebuild path ([`0ee28af`](https://github.com/Dicklesworthstone/union_agent/commit/0ee28af45a60ce72860200821bbccfa3fa5c2c88)).
-- Harden session index and auth async flows ([`609ba33`](https://github.com/Dicklesworthstone/union_agent/commit/609ba33ffeca4fda53faf5480b6444844996db7b)).
-- Clear stale session index names ([`38a37d3`](https://github.com/Dicklesworthstone/union_agent/commit/38a37d36f24fca78d96b6a0ab82f58a72a52419c)).
-- Propagate read errors during JSONL session loading instead of silently skipping ([`a1c725c`](https://github.com/Dicklesworthstone/union_agent/commit/a1c725c6bde6f4e1c4a2d90ed5a30e84b5d2f29a)).
+- Prune stale session index rows when project directories disappear (`d8bc4f4`).
+- Prune stale resume index rows and corrupt recents entries (`1bd3887`, `ddd006a`).
+- Defer session picker prune on permission errors (`e510294`).
+- Harden `SessionStoreV2` newline-heal rebuild path (`0ee28af`).
+- Harden session index and auth async flows (`609ba33`).
+- Clear stale session index names (`38a37d3`).
+- Propagate read errors during JSONL session loading instead of silently skipping (`a1c725c`).
 
 ### Extensions & RPC
 
-- Refine extension JS bridge, RPC protocol, and tool dispatch ([`02b49de`](https://github.com/Dicklesworthstone/union_agent/commit/02b49de3ae48c5cd2acf8df2a532aa49232dad53)).
-- Resolve remaining O(N^2) string concatenations in extension polyfills and WASM memory cloning ([`ec1dfeb`](https://github.com/Dicklesworthstone/union_agent/commit/ec1dfeba2f0e22ef5dc2a549ee8dfcbd4f213fa7), [`b56b156`](https://github.com/Dicklesworthstone/union_agent/commit/b56b1565f3da8b85f5dc1aaa0b2cfb6d77c83b00)).
-- Fix exec wrapper double-buffering that lost stdout/stderr on close ([`fc1f91f`](https://github.com/Dicklesworthstone/union_agent/commit/fc1f91fd5bb51ef0c38e0e5cf35b4f7b99f10e3f)).
-- Fix RPC extension precedence and queue mode propagation ([`af4f1a7`](https://github.com/Dicklesworthstone/union_agent/commit/af4f1a78c853e3a0371a61d0c10f1715923c38aa), [`c1f97e6`](https://github.com/Dicklesworthstone/union_agent/commit/c1f97e62e37cc53b06a6fd0b4a58ee00c6e27bd5)).
-- Sync RPC session state with typed SDK ([`14736c1`](https://github.com/Dicklesworthstone/union_agent/commit/14736c1a5fc222720f21825abb442553dcd3167b)).
-- Expand extension stress testing, tool dispatch, and tree view ([`fcf99ca`](https://github.com/Dicklesworthstone/union_agent/commit/fcf99cad08e3021c96998ded5d02be91e3e57565)).
-- Skip empty extension runtime boot ([`4e70a65`](https://github.com/Dicklesworthstone/union_agent/commit/4e70a65e3ba88fdb5cc6d69e23c9dc4de14f9d43)).
+- Refine extension JS bridge, RPC protocol, and tool dispatch (`02b49de`).
+- Resolve remaining O(N^2) string concatenations in extension polyfills and WASM memory cloning (`ec1dfeb`, `b56b156`).
+- Fix exec wrapper double-buffering that lost stdout/stderr on close (`fc1f91f`).
+- Fix RPC extension precedence and queue mode propagation (`af4f1a7`, `c1f97e6`).
+- Sync RPC session state with typed SDK (`14736c1`).
+- Expand extension stress testing, tool dispatch, and tree view (`fcf99ca`).
+- Skip empty extension runtime boot (`4e70a65`).
 
 ### Interactive TUI
 
-- Allow empty keybinding overrides to unbind defaults ([`60d63a6`](https://github.com/Dicklesworthstone/union_agent/commit/60d63a678302e72a463f06e553e08987904312ab)).
-- Refine keybinding dispatch and tool argument handling ([`d6fc889`](https://github.com/Dicklesworthstone/union_agent/commit/d6fc889114d0094b2a26d7638349a4a74fc2c0de)).
+- Allow empty keybinding overrides to unbind defaults (`60d63a6`).
+- Refine keybinding dispatch and tool argument handling (`d6fc889`).
 
 ### HTTP & Networking
 
-- Make chunked transfer-encoding and header parsing tolerant of bare LF line endings ([`d1e7166`](https://github.com/Dicklesworthstone/union_agent/commit/d1e71664fb5f1e58d73e1c9d4413a06a1a8d59b8)).
-- Reject unsupported transfer-coding chains ([`184a2a6`](https://github.com/Dicklesworthstone/union_agent/commit/184a2a6e7c90e3b1c8afcbd36e58f5a5c07e6ea1)).
-- Harden Transfer-Encoding aggregation and outbound header names ([`b613709`](https://github.com/Dicklesworthstone/union_agent/commit/b613709ff6a77b1d9f67f74e1bcb2b2b0e51e879), [`1df7610`](https://github.com/Dicklesworthstone/union_agent/commit/1df76106f2bd05e55d27555c5fc71b7d8c62ef6c)).
-- Drop caller-supplied `Transfer-Encoding` header from outbound requests ([`b3625e2`](https://github.com/Dicklesworthstone/union_agent/commit/b3625e25db75e6e2e00e2adf4aba34cc0e39fa28)).
-- Stream JSONL migration instead of `read_to_string` for lower peak memory ([`ed47943`](https://github.com/Dicklesworthstone/union_agent/commit/ed479435b42c64f59c5f1a5c6b44b8a0b84d57a0)).
+- Make chunked transfer-encoding and header parsing tolerant of bare LF line endings (`d1e7166`).
+- Reject unsupported transfer-coding chains (`184a2a6`).
+- Harden Transfer-Encoding aggregation and outbound header names (`b613709`, `1df7610`).
+- Drop caller-supplied `Transfer-Encoding` header from outbound requests (`b3625e2`).
+- Stream JSONL migration instead of `read_to_string` for lower peak memory (`ed47943`).
 
 ### Providers
 
-- Avoid duplicating first string stream delta ([`c354a0c`](https://github.com/Dicklesworthstone/union_agent/commit/c354a0ccf2b426139c0156ed273d966e1dfec2da)).
-- Honor native adapter defaults and sync session connector channel ([`e65dcad`](https://github.com/Dicklesworthstone/union_agent/commit/e65dcadc6034d6b79d0bec4345fff6b39ec6c08b)).
-- Expand provider module and e2e live test coverage ([`a5a27a4`](https://github.com/Dicklesworthstone/union_agent/commit/a5a27a43433cfcc8ca215bb9306490522cc4279c)).
-- Normalize bare OpenAI/Cohere origins to `/v1` endpoints and always persist thinking level ([`7145c6e`](https://github.com/Dicklesworthstone/union_agent/commit/7145c6eab3e3a7d99f1b036a6a349b5754da5c0b)).
+- Avoid duplicating first string stream delta (`c354a0c`).
+- Honor native adapter defaults and sync session connector channel (`e65dcad`).
+- Expand provider module and e2e live test coverage (`a5a27a4`).
+- Normalize bare OpenAI/Cohere origins to `/v1` endpoints and always persist thinking level (`7145c6e`).
 
 ### Tools
 
-- Enable grep/find/ls by default and document 8 built-in tools ([`7fc5cc5`](https://github.com/Dicklesworthstone/union_agent/commit/7fc5cc52cceeaf2a56265d2f3b8f2bffc4316d2a)).
-- Discard incomplete bash spill files ([`e8b94d3`](https://github.com/Dicklesworthstone/union_agent/commit/e8b94d31a5e36f09cc0fee58b1c3e8fa2a834f4c)).
-- Clean up incomplete bash spill files ([`e8b81e4`](https://github.com/Dicklesworthstone/union_agent/commit/e8b81e41db4b1f79b2bbe1c5ba95d77a88c83b80)).
+- Enable grep/find/ls by default and document 8 built-in tools (`7fc5cc5`).
+- Discard incomplete bash spill files (`e8b94d3`).
+- Clean up incomplete bash spill files (`e8b81e4`).
 
 ### Performance
 
-- Batch session entry inserts in chunks of 200 for SQLite ([`86368c2`](https://github.com/Dicklesworthstone/union_agent/commit/86368c203f9f400d0ab7f217b99a9a0b641cf4a9)).
-- Skip resolution when all resource categories disabled; deduplicate cached extension entries ([`996dcf3`](https://github.com/Dicklesworthstone/union_agent/commit/996dcf3c63f0b6b0aa9d70e467b27b344d186119)).
+- Batch session entry inserts in chunks of 200 for SQLite (`86368c2`).
+- Skip resolution when all resource categories disabled; deduplicate cached extension entries (`996dcf3`).
 
 ### CLI & Build
 
-- Embed changelog into binary ([`c3385cb`](https://github.com/Dicklesworthstone/union_agent/commit/c3385cb0eb87cdab45252be3156ae0f8607f8d03)).
-- Harden ARM64 Linux release build against future regressions ([`aef5fb8`](https://github.com/Dicklesworthstone/union_agent/commit/aef5fb8323bac64ede978fbccf9f7bcd08b54b97)).
-- Fix SSE retry field parsing ([`f5457f6`](https://github.com/Dicklesworthstone/union_agent/commit/f5457f6e38d6c2aa54f5166fcdf51adb0d0d3425)).
+- Embed changelog into binary (`c3385cb`).
+- Harden ARM64 Linux release build against future regressions (`aef5fb8`).
+- Fix SSE retry field parsing (`f5457f6`).
 
 ---
 
 ## [v0.1.9] -- 2026-03-12 -- **Release**
 
-Tag: [`81bf62d`](https://github.com/Dicklesworthstone/union_agent/commit/81bf62d459e525c79bb180c618212e97a326a61d)
+Tag: `81bf62d`
 
 A reliability-focused release with deep hardening of the backpressure model,
 HTTP RFC compliance, session lifecycle, and the asupersync runtime migration.
 
 ### Backpressure & Event Reliability
 
-- Systematically prevent silent message drops under backpressure in the interactive event loop ([`3dcbf0a`](https://github.com/Dicklesworthstone/union_agent/commit/3dcbf0a554c136372f76246b9f994350b238cedd)).
-- Replace `try_send` with backpressure-aware enqueue for extension host action events ([`cc97fa5`](https://github.com/Dicklesworthstone/union_agent/commit/cc97fa516390e831679430e0ba7a7a656fa96267)).
-- Preserve async error events under backpressure ([`ab3ac63`](https://github.com/Dicklesworthstone/union_agent/commit/ab3ac63817dee4e54184dc2be0a79dbf6c2e1193)).
-- Use guaranteed send for `UiShutdown` on bounded event channel ([`1d995da`](https://github.com/Dicklesworthstone/union_agent/commit/1d995dae22a196b4d48cf8317480cbf682997c51)).
-- Send `UiShutdown` event to unblock async bridge after TUI exits ([`bc645f0`](https://github.com/Dicklesworthstone/union_agent/commit/bc645f03b58cb0b9a35e5b7b6dd3cec8f3987e0a)).
+- Systematically prevent silent message drops under backpressure in the interactive event loop (`3dcbf0a`).
+- Replace `try_send` with backpressure-aware enqueue for extension host action events (`cc97fa5`).
+- Preserve async error events under backpressure (`ab3ac63`).
+- Use guaranteed send for `UiShutdown` on bounded event channel (`1d995da`).
+- Send `UiShutdown` event to unblock async bridge after TUI exits (`bc645f0`).
 
 ### HTTP Protocol Compliance
 
-- Validate `Content-Length` headers and reject malformed or conflicting values ([`c25efc6`](https://github.com/Dicklesworthstone/union_agent/commit/c25efc65d9e4b01bb70ed8a8fd2c3674f85b630c)).
-- Handle coalesced `Content-Length` headers per RFC 9110 ([`4dbd0d4`](https://github.com/Dicklesworthstone/union_agent/commit/4dbd0d43de5457de62a022db1937d869eb800643)).
-- Treat 1xx/204/205/304 responses as empty-body per RFC 9110 ([`6e6c123`](https://github.com/Dicklesworthstone/union_agent/commit/6e6c12344fd00f9313c7ae537f670d07ccecf243)).
-- Add `write_all_with_retry` to handle transient `Ok(0)` from TLS transports ([`7722a14`](https://github.com/Dicklesworthstone/union_agent/commit/7722a148d471003863ee3b9049dfa7e3c26d9df5)).
-- Flush TLS write buffer on zero-byte retry ([`8dcf945`](https://github.com/Dicklesworthstone/union_agent/commit/8dcf9458e6bc0dd9fd02b1ef9a1bbd777c2ad51d)).
+- Validate `Content-Length` headers and reject malformed or conflicting values (`c25efc6`).
+- Handle coalesced `Content-Length` headers per RFC 9110 (`4dbd0d4`).
+- Treat 1xx/204/205/304 responses as empty-body per RFC 9110 (`6e6c123`).
+- Add `write_all_with_retry` to handle transient `Ok(0)` from TLS transports (`7722a14`).
+- Flush TLS write buffer on zero-byte retry (`8dcf945`).
 
 ### Asupersync Runtime Migration
 
-- Migrate compaction worker from std threads to asupersync runtime ([`009c97b`](https://github.com/Dicklesworthstone/union_agent/commit/009c97ba7d0c1b2c1e90e3c76b0f8b6aa0b93d16)).
-- Migrate compaction worker to externally-injected runtime handles ([`95081cd`](https://github.com/Dicklesworthstone/union_agent/commit/95081cdd0b89b3bab46e68b3f7e80b8d4a3f5ece)).
-- Propagate asupersync `Cx` through RPC, agent, interactive, and session layers ([`ae91ad9`](https://github.com/Dicklesworthstone/union_agent/commit/ae91ad9aafc18a8e4d12c6baa38b0da48a8c63f2)).
-- Migrate Session save-path metadata to asupersync async filesystem ([`8179452`](https://github.com/Dicklesworthstone/union_agent/commit/81794526d84aa96b2f3c8d74d8ef28e4989f5b08)).
-- Migrate GrepTool `fs::metadata` to asupersync async filesystem ([`2a36d88`](https://github.com/Dicklesworthstone/union_agent/commit/2a36d882a70ffd7f1a3b14a8c9ef66d27f10a98d)).
-- Add binary body support to fetch shim ([`2edd6c8`](https://github.com/Dicklesworthstone/union_agent/commit/2edd6c84ac29dca4e9dc2ca019dfafc8b2ee9f9c)).
+- Migrate compaction worker from std threads to asupersync runtime (`009c97b`).
+- Migrate compaction worker to externally-injected runtime handles (`95081cd`).
+- Propagate asupersync `Cx` through RPC, agent, interactive, and session layers (`ae91ad9`).
+- Migrate Session save-path metadata to asupersync async filesystem (`8179452`).
+- Migrate GrepTool `fs::metadata` to asupersync async filesystem (`2a36d88`).
+- Add binary body support to fetch shim (`2edd6c8`).
 
 ### Session & Persistence
 
-- V2 sidecar staleness detection with JSONL rehydration fallback and cross-format chain hash verification ([`7d0cc00`](https://github.com/Dicklesworthstone/union_agent/commit/7d0cc000d0bbb1e9e34c7de3cc0a87e68d5c34fc)).
-- Atomic sidecar rebuild with staging/backup swap and trash-based deletion ([`e578369`](https://github.com/Dicklesworthstone/union_agent/commit/e5783692e4c3fbbf96b0a0e547a8edee71f12eac)).
-- Honor SQLite WAL sidecars in metadata and deletion ([`5239849`](https://github.com/Dicklesworthstone/union_agent/commit/5239849cc3834a3d15917bc7de0862e2d4a5a15c)).
-- Unify file stat logic through WAL-aware `session_file_stats` helper ([`4806396`](https://github.com/Dicklesworthstone/union_agent/commit/4806396c3d5fb5d2c0bce3d3b2b45e7f22a3af5d)).
-- Session health validation and extension index NPM package name preservation ([`f9731cc`](https://github.com/Dicklesworthstone/union_agent/commit/f9731ccc6ad43fa0987ca476c44c4f8e1d3c7be0)).
-- Skip re-parsing unchanged session files in session picker ([`6e8b817`](https://github.com/Dicklesworthstone/union_agent/commit/6e8b817e5f34a17145fccef45e15f9d83baa8c8e)).
-- Harden auth migration for malformed entries and fix config path fallback ([`ae105be`](https://github.com/Dicklesworthstone/union_agent/commit/ae105be3f1e2933192644de1047980d3e2b2b530)).
+- V2 sidecar staleness detection with JSONL rehydration fallback and cross-format chain hash verification (`7d0cc00`).
+- Atomic sidecar rebuild with staging/backup swap and trash-based deletion (`e578369`).
+- Honor SQLite WAL sidecars in metadata and deletion (`5239849`).
+- Unify file stat logic through WAL-aware `session_file_stats` helper (`4806396`).
+- Session health validation and extension index NPM package name preservation (`f9731cc`).
+- Skip re-parsing unchanged session files in session picker (`6e8b817`).
+- Harden auth migration for malformed entries and fix config path fallback (`ae105be`).
 
 ### Interactive TUI
 
-- Handle agent-busy state gracefully in tree navigation and branch picker ([`66e2c89`](https://github.com/Dicklesworthstone/union_agent/commit/66e2c89b447f986eaccf295fa3a25dfc3b845ae6)).
-- Handle busy session locks correctly in branch navigation UI ([`36640ec`](https://github.com/Dicklesworthstone/union_agent/commit/36640ec0fb19d7083f04dd0788cd92965f6697de)).
-- Consolidate interactive model-switching into `switch_active_model` with thinking-level clamping ([`2614d57`](https://github.com/Dicklesworthstone/union_agent/commit/2614d57c5b1c6b0b2a0a9e0bafa076c1d9e7c14e)).
-- Atomicize model/thinking-level management with session header sync and deduplication ([`720dc56`](https://github.com/Dicklesworthstone/union_agent/commit/720dc56a10b4a74dac07dec8e05f0e0f9d07d94e)).
-- Fix thinking-level fallback on header-less sessions and model-switch gating ([`790a362`](https://github.com/Dicklesworthstone/union_agent/commit/790a3626f33a26caf0ffbfaf2b4abb5b9e558a2a)).
-- Scope tmux mouse-wheel override to current pane, traverse parent dirs for git HEAD ([`60fe95e`](https://github.com/Dicklesworthstone/union_agent/commit/60fe95eef57e6ed6eb4fa8a1e7ccc2eb8dea04e6)).
-- Correct tmux wheel binding save/restore and reduce mouse event noise ([`72a1082`](https://github.com/Dicklesworthstone/union_agent/commit/72a10823e27faa3de0b1e5add3c49c08e08cbefc)).
+- Handle agent-busy state gracefully in tree navigation and branch picker (`66e2c89`).
+- Handle busy session locks correctly in branch navigation UI (`36640ec`).
+- Consolidate interactive model-switching into `switch_active_model` with thinking-level clamping (`2614d57`).
+- Atomicize model/thinking-level management with session header sync and deduplication (`720dc56`).
+- Fix thinking-level fallback on header-less sessions and model-switch gating (`790a362`).
+- Scope tmux mouse-wheel override to current pane, traverse parent dirs for git HEAD (`60fe95e`).
+- Correct tmux wheel binding save/restore and reduce mouse event noise (`72a1082`).
 
 ### Extensions & Security
 
-- Scope extension filesystem access by extension ID and harden path traversal controls ([`4d6ab94`](https://github.com/Dicklesworthstone/union_agent/commit/4d6ab94a2e47a09b9a77a2b55a6c42e76f3f2ccb)).
-- Heuristic token fallback, module path traversal guard, and config-driven queue modes ([`77a44af`](https://github.com/Dicklesworthstone/union_agent/commit/77a44af417437ea72284862a05ae0adf523e2c86)).
-- Preserve runtime IDs for permission cache ([`08922e4`](https://github.com/Dicklesworthstone/union_agent/commit/08922e45d9a0de37c33dd9c40cfea8cae4fea18c)).
-- Use explicit permissions path, add `empty_at` fallback constructor ([`670c935`](https://github.com/Dicklesworthstone/union_agent/commit/670c9351bfbf5e9c73b5a2afa9f8c05bfcc68ce1)).
-- Extract `safe_canonicalize` to deduplicate path validation ([`6cd8211`](https://github.com/Dicklesworthstone/union_agent/commit/6cd82114a5fe0f73c79cb5f97e424fd8f1c60e9e)).
-- Replace hand-rolled semver parser with `semver` crate for correct pre-release ordering ([`add7336`](https://github.com/Dicklesworthstone/union_agent/commit/add73369fa65d5e4bf2e76f15d3abf7c1c78a825), [`cf729a2`](https://github.com/Dicklesworthstone/union_agent/commit/cf729a26e5e6f71a7e2f1a4c83b2a1a5e02d3e1b)).
-- Preserve exact bare version constraints in extensions ([`90f60c5`](https://github.com/Dicklesworthstone/union_agent/commit/90f60c53c5a36e0e9b02dc4d1f0eaa0cdcd52c47)).
+- Scope extension filesystem access by extension ID and harden path traversal controls (`4d6ab94`).
+- Heuristic token fallback, module path traversal guard, and config-driven queue modes (`77a44af`).
+- Preserve runtime IDs for permission cache (`08922e4`).
+- Use explicit permissions path, add `empty_at` fallback constructor (`670c935`).
+- Extract `safe_canonicalize` to deduplicate path validation (`6cd8211`).
+- Replace hand-rolled semver parser with `semver` crate for correct pre-release ordering (`add7336`, `cf729a2`).
+- Preserve exact bare version constraints in extensions (`90f60c5`).
 
 ### VCR / Replay Testing
 
-- Redact normalized text request bodies and single-pair sensitive form bodies in VCR cassettes ([`ae24ad4`](https://github.com/Dicklesworthstone/union_agent/commit/ae24ad4ce0fc44c85b67a6f3e93b9e6d64af8dc1), [`7d929dd`](https://github.com/Dicklesworthstone/union_agent/commit/7d929dd4e4b9bff4d2f71a40d6d9e30ef20f6ed8)).
-- Recover poisoned env override lookups and distinguish absent vs explicitly-unset overrides ([`babd3cd`](https://github.com/Dicklesworthstone/union_agent/commit/babd3cde32cd38a9a09d5bbcbb1ebab3c0a4cace), [`421ad64`](https://github.com/Dicklesworthstone/union_agent/commit/421ad641fb3fc6d1e17eb3e0aed6f7d8e1d20bc8)).
-- Fail closed on zero-baseline telemetry in replay ([`eae5a87`](https://github.com/Dicklesworthstone/union_agent/commit/eae5a877a3ec1c14aeda26e8f91ac72c91cb8a8d)).
-- Report schema mismatches during comparison ([`52527d0`](https://github.com/Dicklesworthstone/union_agent/commit/52527d08e62e7abe0dbb7e3f64f8e993bcade985)).
-- Scope SSE buffer guard to retained tail ([`3f6ebe0`](https://github.com/Dicklesworthstone/union_agent/commit/3f6ebe0c32aeab8be4ff45b2e8ebf3d0f3e8c53b)).
+- Redact normalized text request bodies and single-pair sensitive form bodies in VCR cassettes (`ae24ad4`, `7d929dd`).
+- Recover poisoned env override lookups and distinguish absent vs explicitly-unset overrides (`babd3cd`, `421ad64`).
+- Fail closed on zero-baseline telemetry in replay (`eae5a87`).
+- Report schema mismatches during comparison (`52527d0`).
+- Scope SSE buffer guard to retained tail (`3f6ebe0`).
 
 ### Providers
 
-- Preserve decorated URL normalization ([`6ebfef8`](https://github.com/Dicklesworthstone/union_agent/commit/6ebfef871e35ad0233b059407836a207ac0fbb48)).
-- Extension session with compaction state, Unknown credential variant, URL origin validation, and tilde fence support ([`89c92cc`](https://github.com/Dicklesworthstone/union_agent/commit/89c92ccbf4aa8fa7abaec99a823d179323229255)).
-- Harden extension popularity, file tools, and JS-to-JSON conversion ([`f29ae31`](https://github.com/Dicklesworthstone/union_agent/commit/f29ae315fd3d89d267e92b153d6644ecc7829ae8)).
-- Normalize bare official OpenAI/Cohere origins to `/v1` endpoints ([`7145c6e`](https://github.com/Dicklesworthstone/union_agent/commit/7145c6eab3e3a7d99f1b036a6a349b5754da5c0b)).
+- Preserve decorated URL normalization (`6ebfef8`).
+- Extension session with compaction state, Unknown credential variant, URL origin validation, and tilde fence support (`89c92cc`).
+- Harden extension popularity, file tools, and JS-to-JSON conversion (`f29ae31`).
+- Normalize bare official OpenAI/Cohere origins to `/v1` endpoints (`7145c6e`).
 
 ### Permissions & Configuration
 
-- Use `BTreeMap` for `PermissionsFile` deserialization for deterministic JSON diffs ([`cbc94ca`](https://github.com/Dicklesworthstone/union_agent/commit/cbc94ca5d6d0f20f8dc2d4f0e0baf0aab2feece7)).
-- Stabilize JSON serialization order for deterministic diffs ([`3537b9c`](https://github.com/Dicklesworthstone/union_agent/commit/3537b9cf1b6e94ee2c50d5a54a99c5e4df5c3be4)).
-- Add schema version validation and proper timestamp-aware expiry checking ([`42b2c7d`](https://github.com/Dicklesworthstone/union_agent/commit/42b2c7d9b2eb5fd06e2e00d0daee3f1b0ad4f3a7)).
+- Use `BTreeMap` for `PermissionsFile` deserialization for deterministic JSON diffs (`cbc94ca`).
+- Stabilize JSON serialization order for deterministic diffs (`3537b9c`).
+- Add schema version validation and proper timestamp-aware expiry checking (`42b2c7d`).
 
 ### CI / Build
 
-- Use `macos-15-intel` runner for x86_64 Darwin release builds ([`11c8e6a`](https://github.com/Dicklesworthstone/union_agent/commit/11c8e6aea625f9cf04dbe1c47257f61f89392b0b)).
-- Extract `drain_bash_output()` with selective cancellation semantics ([`9efb65e`](https://github.com/Dicklesworthstone/union_agent/commit/9efb65eee42fe7e4c31b30e0b3a41282b5e0f3b4)).
+- Use `macos-15-intel` runner for x86_64 Darwin release builds (`11c8e6a`).
+- Extract `drain_bash_output()` with selective cancellation semantics (`9efb65e`).
 
 ---
 
 ## [v0.1.8] -- 2026-02-28 -- **Release**
 
-Tag: [`ae35bfe`](https://github.com/Dicklesworthstone/union_agent/commit/ae35bfe6b3de85c28c80ef3e6998fd02c6ddaca5)
+Tag: `ae35bfe`
 
 Major feature release introducing the HashlineEditTool, image tool results for
 more providers, deep security hardening, and dozens of reliability fixes across
@@ -2779,81 +2778,81 @@ the agent, streaming, and session subsystems.
 
 ### New Tools
 
-- **HashlineEditTool**: line-addressed file editing tool that supports edits by hashline reference, reducing ambiguity in multi-edit sessions ([`0b1baad`](https://github.com/Dicklesworthstone/union_agent/commit/0b1baada2ba62c1e9cf07cf7d981f3a5ba9cb30c)).
-- Enable `hashline_edit` in the default tool set and add system prompt guidelines ([`c947acc`](https://github.com/Dicklesworthstone/union_agent/commit/c947accc9adbf249ab62119edbdb64f04fc346b5), [`332d1e0`](https://github.com/Dicklesworthstone/union_agent/commit/332d1e068548cbbf9ee29e7d4d841e8254262c40)).
-- Add hashline output mode to GrepTool ([`72d8125`](https://github.com/Dicklesworthstone/union_agent/commit/72d8125dd7ff71b0314d879df56df3a0ba1511d3)).
-- Merge overlapping context windows in GrepTool output ([`f68fb76`](https://github.com/Dicklesworthstone/union_agent/commit/f68fb767ce0dcf2f32962dcf6cba9a84b61fb94a)).
+- **HashlineEditTool**: line-addressed file editing tool that supports edits by hashline reference, reducing ambiguity in multi-edit sessions (`0b1baad`).
+- Enable `hashline_edit` in the default tool set and add system prompt guidelines (`c947acc`, `332d1e0`).
+- Add hashline output mode to GrepTool (`72d8125`).
+- Merge overlapping context windows in GrepTool output (`f68fb76`).
 
 ### Provider Improvements
 
-- Support image content in tool results for Azure and Bedrock providers ([`35ed28b`](https://github.com/Dicklesworthstone/union_agent/commit/35ed28ba7299550799511caf9a6cd97151c59e24)).
-- Accumulate streaming tool call deltas instead of overwriting ([`3df7373`](https://github.com/Dicklesworthstone/union_agent/commit/3df7373cbf102b1f53aaf9cd86435c83b22ea6fd)).
-- Per-model reasoning detection for Claude 3 Sonnet/Opus/Haiku, DeepSeek, Mistral, Llama, Gemini variants, and QWQ ([`0189ed4`](https://github.com/Dicklesworthstone/union_agent/commit/0189ed48a7c85e05fc3e3dd65d0b59a69a6c03d0), [`06595fe`](https://github.com/Dicklesworthstone/union_agent/commit/06595fea0d81e54aebc9ed69e8d0e6c1a35b3fcf), [`e382c78`](https://github.com/Dicklesworthstone/union_agent/commit/e382c78a48a26e69c0ccb17a0ea8bc72cb78b993)).
-- Consolidate reasoning detection into `model_is_reasoning` ([`b88817b`](https://github.com/Dicklesworthstone/union_agent/commit/b88817ba73e6fa9c6908da9d781efe66840f65b2)).
-- Canonical provider preference and per-model reasoning detection ([`f799a7b`](https://github.com/Dicklesworthstone/union_agent/commit/f799a7b1dda4e07e5b27f3a9f0e3e84c86a7f5fd)).
-- Add `WriteZero` retry to Anthropic provider and reduce idle worker threads ([`012f0f6`](https://github.com/Dicklesworthstone/union_agent/commit/012f0f67e36a1037816c8f220d253c76bb0a5b52)).
-- Include response data in Bedrock/JSON parse error messages ([`e224d5d`](https://github.com/Dicklesworthstone/union_agent/commit/e224d5d75b1b00c3e7f0b4eb64f22eb1db3aaef0), [`e8321b7`](https://github.com/Dicklesworthstone/union_agent/commit/e8321b7374abb07fae38df8e51fbc5e68e69aab4)).
-- Populate error message metadata and include thinking in response detection ([`5834f24`](https://github.com/Dicklesworthstone/union_agent/commit/5834f24ea2b524acbeddc56520f522234cab485a)).
+- Support image content in tool results for Azure and Bedrock providers (`35ed28b`).
+- Accumulate streaming tool call deltas instead of overwriting (`3df7373`).
+- Per-model reasoning detection for Claude 3 Sonnet/Opus/Haiku, DeepSeek, Mistral, Llama, Gemini variants, and QWQ (`0189ed4`, `06595fe`, `e382c78`).
+- Consolidate reasoning detection into `model_is_reasoning` (`b88817b`).
+- Canonical provider preference and per-model reasoning detection (`f799a7b`).
+- Add `WriteZero` retry to Anthropic provider and reduce idle worker threads (`012f0f6`).
+- Include response data in Bedrock/JSON parse error messages (`e224d5d`, `e8321b7`).
+- Populate error message metadata and include thinking in response detection (`5834f24`).
 
 ### Security Hardening
 
-- Set `0o600` permissions on migrated `auth.json` and session files; shared file locks for auth reads ([`4dafcd9`](https://github.com/Dicklesworthstone/union_agent/commit/4dafcd9565e466d044e9d16b6bdd7f8d0b285842), [`6ec4ac2`](https://github.com/Dicklesworthstone/union_agent/commit/6ec4ac22f3b911a8488172952a506cdf901adb73)).
-- Prevent zero-filled output on `getrandom` failure in crypto shim ([`96f8187`](https://github.com/Dicklesworthstone/union_agent/commit/96f818729009493c2fcb8fbcd5d52cbcf0c43fb4)).
-- Canonicalize extension read roots before path comparison ([`6e65575`](https://github.com/Dicklesworthstone/union_agent/commit/6e6557522c4545ef92e3434654aad16930c73844)).
-- Block extension `fs_write` outside workspace root (adversarial gap G2) ([`d408bd0`](https://github.com/Dicklesworthstone/union_agent/commit/d408bd079fc3f682fd225c49ace95fbc1cb5cfc9)).
-- Close monorepo escape path traversal bypass ([`c84feac`](https://github.com/Dicklesworthstone/union_agent/commit/c84feacbc74d3312d1b1110226cf421845d83518)).
-- Harden JS extension module resolution with fail-closed empty-roots and canonicalized escape detection ([`0f0a899`](https://github.com/Dicklesworthstone/union_agent/commit/0f0a8992bf72f32eaea295ce71b0f5a071445a5d)).
-- Cap all subprocess pipe reads to `READ_TOOL_MAX_BYTES` to prevent OOM ([`617f571`](https://github.com/Dicklesworthstone/union_agent/commit/617f571aae11541effbafca5f9ff4869c8fcd85e)).
-- Harden JS array limits, process cleanup, mutex recovery, and oscillation guard ([`42a9174`](https://github.com/Dicklesworthstone/union_agent/commit/42a9174d9d786ec91d669db72f9b1f1bea0ce1e9)).
+- Set `0o600` permissions on migrated `auth.json` and session files; shared file locks for auth reads (`4dafcd9`, `6ec4ac2`).
+- Prevent zero-filled output on `getrandom` failure in crypto shim (`96f8187`).
+- Canonicalize extension read roots before path comparison (`6e65575`).
+- Block extension `fs_write` outside workspace root (adversarial gap G2) (`d408bd0`).
+- Close monorepo escape path traversal bypass (`c84feac`).
+- Harden JS extension module resolution with fail-closed empty-roots and canonicalized escape detection (`0f0a899`).
+- Cap all subprocess pipe reads to `READ_TOOL_MAX_BYTES` to prevent OOM (`617f571`).
+- Harden JS array limits, process cleanup, mutex recovery, and oscillation guard (`42a9174`).
 
 ### Agent & Interactive
 
-- Race tool execution against abort signal for prompt cancellation ([`bf77ad6`](https://github.com/Dicklesworthstone/union_agent/commit/bf77ad6fe9887368dddb045502c355a4fd9835c2)).
-- Prevent context duplication on API retry; strip dangling tool calls on error ([`4a11c20`](https://github.com/Dicklesworthstone/union_agent/commit/4a11c2091de468df9562476e01795bc75ea28d7d)).
-- Emit `TurnEnd` events on error paths; enforce write access in `mkdtempSync` ([`25cd30a`](https://github.com/Dicklesworthstone/union_agent/commit/25cd30a3ca5822480cca5e8b65a621e85fcc606a)).
-- Graceful error recovery during stream event processing ([`888c614`](https://github.com/Dicklesworthstone/union_agent/commit/888c6144d2e2cc11ba9b6d77c0d9a09455b34bd5)).
-- Fix slash menu pre-selection and multi-line input overflow ([`32fce5e`](https://github.com/Dicklesworthstone/union_agent/commit/32fce5e151bc7b90d3110f1623f96a7bfc0978f7)).
-- Add `--hide-cwd-in-prompt` flag ([`37f8361`](https://github.com/Dicklesworthstone/union_agent/commit/37f83618ccaf3e5c35ff3b5c3ed60eee2c5e2896)).
+- Race tool execution against abort signal for prompt cancellation (`bf77ad6`).
+- Prevent context duplication on API retry; strip dangling tool calls on error (`4a11c20`).
+- Emit `TurnEnd` events on error paths; enforce write access in `mkdtempSync` (`25cd30a`).
+- Graceful error recovery during stream event processing (`888c614`).
+- Fix slash menu pre-selection and multi-line input overflow (`32fce5e`).
+- Add `--hide-cwd-in-prompt` flag (`37f8361`).
 
 ### Session Management
 
-- Delete sidecar directory when trashing session files ([`efed69b`](https://github.com/Dicklesworthstone/union_agent/commit/efed69ba916003081c126253ede607a2505455e8)).
-- Gracefully handle missing `pi_session_meta` table; reject directory paths in file tool ([`75987eb`](https://github.com/Dicklesworthstone/union_agent/commit/75987eb5771701de6892edf3d7f08c535b93db5d)).
-- Move index snapshot writes to background thread ([`d3dad76`](https://github.com/Dicklesworthstone/union_agent/commit/d3dad76300d521ae915aa2f85111712f5ee898ec)).
-- Always break bash RPC loop after kill; restrict session store truncation to last segment only ([`1bf7b3d`](https://github.com/Dicklesworthstone/union_agent/commit/1bf7b3df301a0ccb88e3ba9d925128435b7ed446)).
+- Delete sidecar directory when trashing session files (`efed69b`).
+- Gracefully handle missing `pi_session_meta` table; reject directory paths in file tool (`75987eb`).
+- Move index snapshot writes to background thread (`d3dad76`).
+- Always break bash RPC loop after kill; restrict session store truncation to last segment only (`1bf7b3d`).
 
 ### Tools
 
-- Add `find_rg_binary` helper and respect workspace `.gitignore` in grep/find ([`12cce2e`](https://github.com/Dicklesworthstone/union_agent/commit/12cce2ed517093932d1c2627b03d006c673a83c2)).
-- Use `subarray` for `Buffer.slice` and `getrandom` for crypto randomness in shims ([`6cdfbbe`](https://github.com/Dicklesworthstone/union_agent/commit/6cdfbbe1bd56bd7185b7ddab7dc8452c3a0791ee)).
-- Correct CRLF normalization and between-changes diff context ([`50c9e10`](https://github.com/Dicklesworthstone/union_agent/commit/50c9e108b469ca962bc52034f797bbff997928f9)).
-- Replace unbounded file read with size-limited read in EditTool ([`fa50f24`](https://github.com/Dicklesworthstone/union_agent/commit/fa50f249bd65a4e1b0b9c2b5d5aae79ebbf2e6ac)).
-- Canonicalize file paths in EditTool/WriteTool and harden GrepTool match iteration ([`e4426bd`](https://github.com/Dicklesworthstone/union_agent/commit/e4426bd9e81f72fd5b5a8b21b89d97c09d5a9fb1)).
-- Guard ReadTool image scaling against division-by-zero and simplify line counting ([`cf69a47`](https://github.com/Dicklesworthstone/union_agent/commit/cf69a474f2bb9f7a9e4c5753fc94a4c2ce0547b3)).
-- Rewrite `split_diff_prefix` with explicit byte-walking parser ([`d80d5b4`](https://github.com/Dicklesworthstone/union_agent/commit/d80d5b4f44bc7eb1ba390a6c4320f15cc66eef5e)).
-- CRLF idempotency bug, redundant counter, div-by-zero guard, `kill()` clarity ([`ba6df5e`](https://github.com/Dicklesworthstone/union_agent/commit/ba6df5e9e22e0b0e0f1b4bd8fc17574b3c9d74e4)).
+- Add `find_rg_binary` helper and respect workspace `.gitignore` in grep/find (`12cce2e`).
+- Use `subarray` for `Buffer.slice` and `getrandom` for crypto randomness in shims (`6cdfbbe`).
+- Correct CRLF normalization and between-changes diff context (`50c9e10`).
+- Replace unbounded file read with size-limited read in EditTool (`fa50f24`).
+- Canonicalize file paths in EditTool/WriteTool and harden GrepTool match iteration (`e4426bd`).
+- Guard ReadTool image scaling against division-by-zero and simplify line counting (`cf69a47`).
+- Rewrite `split_diff_prefix` with explicit byte-walking parser (`d80d5b4`).
+- CRLF idempotency bug, redundant counter, div-by-zero guard, `kill()` clarity (`ba6df5e`).
 
 ### HTTP & Streaming
 
-- Handle transient `WriteZero` errors in SSE streaming gracefully (closes #12) ([`5360d79`](https://github.com/Dicklesworthstone/union_agent/commit/5360d79897d1c486244375eecb8f79f065457faa)).
-- Handle EINTR across all streaming read loops ([`b2e7150`](https://github.com/Dicklesworthstone/union_agent/commit/b2e715038d04cd3bd638f68d3fb67e3c8b51b513)).
-- Clamp HTTP buffer consume to bounds ([`fa66d94`](https://github.com/Dicklesworthstone/union_agent/commit/fa66d9473ccc4ba57fb269b3788dc7372294d2c0)).
-- Add `sync_all()` before atomic renames for crash safety ([`eaa63b3`](https://github.com/Dicklesworthstone/union_agent/commit/eaa63b3c28913cd692818a79645c51a1d3888669)).
+- Handle transient `WriteZero` errors in SSE streaming gracefully (closes #12) (`5360d79`).
+- Handle EINTR across all streaming read loops (`b2e7150`).
+- Clamp HTTP buffer consume to bounds (`fa66d94`).
+- Add `sync_all()` before atomic renames for crash safety (`eaa63b3`).
 
 ### Performance
 
-- Preserve string buffer capacity by replacing `mem::take` with `clone+clear` ([`2927bbd`](https://github.com/Dicklesworthstone/union_agent/commit/2927bbd0cd4ff0f441a03dfa861717877395d6dc)).
+- Preserve string buffer capacity by replacing `mem::take` with `clone+clear` (`2927bbd`).
 
 ### CI
 
-- Split clippy into per-target-kind gates to avoid rch timeout ([`d12a83a`](https://github.com/Dicklesworthstone/union_agent/commit/d12a83ae8cddb44137e90000f852e21e40cea7e4)).
-- Harden proposal validation paths, file ref quoting, and tree selection arithmetic ([`c603f8f`](https://github.com/Dicklesworthstone/union_agent/commit/c603f8f142cc3ae2abce09e037bcafd2dea3920a)).
+- Split clippy into per-target-kind gates to avoid rch timeout (`d12a83a`).
+- Harden proposal validation paths, file ref quoting, and tree selection arithmetic (`c603f8f`).
 
 ---
 
 ## [v0.1.7] -- 2026-02-22 -- **Draft**
 
-Tag: [`5bffab9`](https://github.com/Dicklesworthstone/union_agent/commit/5bffab9e715fcaa4ec2053b21c2da3e7b8db7e50)
+Tag: `5bffab9`
 
 A stabilization release focused on streaming renderer performance, session
 index optimization, and CI/build reliability. Draft release (no published
@@ -2861,82 +2860,82 @@ binaries).
 
 ### Streaming & Rendering
 
-- Optimize streaming markdown rendering with intelligent format detection ([`57fe905`](https://github.com/Dicklesworthstone/union_agent/commit/57fe905a94a2ca378f4d8e81ba9b380effafdfc5)).
-- Add streaming markdown fence stabilization for live rendering ([`8903571`](https://github.com/Dicklesworthstone/union_agent/commit/8903571dca2cce22609f1b21ac59ab6235c69d36)).
-- Optimize streaming renderer hot path and session serialization ([`c5d8ae6`](https://github.com/Dicklesworthstone/union_agent/commit/c5d8ae6e56e18ef7f32a85d598dd8486c1dbf5a4)).
+- Optimize streaming markdown rendering with intelligent format detection (`57fe905`).
+- Add streaming markdown fence stabilization for live rendering (`8903571`).
+- Optimize streaming renderer hot path and session serialization (`c5d8ae6`).
 
 ### Session
 
-- Add best-effort session index snapshot update helper ([`a5c86f6`](https://github.com/Dicklesworthstone/union_agent/commit/a5c86f6b1d733919d38b0d7fe8629beb7e1e8781)).
-- Optimize session index snapshot update with borrowed parameters ([`c0e86a8`](https://github.com/Dicklesworthstone/union_agent/commit/c0e86a83cde988a28a563a041698db5d8a47146b)).
+- Add best-effort session index snapshot update helper (`a5c86f6`).
+- Optimize session index snapshot update with borrowed parameters (`c0e86a8`).
 
 ### Agent Core
 
-- Harden agent dispatch, SSE streaming, provider selection, and risk scoring ([`0513a80`](https://github.com/Dicklesworthstone/union_agent/commit/0513a805dc496ce892d8f4f4389f261f74fa6244)).
-- Harden abort handling, UTF-8 safety, IO guards, and extension streaming ([`ee12566`](https://github.com/Dicklesworthstone/union_agent/commit/ee12566c698f13f75fafcf3995b0aa19a3eebb50)).
-- Remove local `charmed-bubbletea` patch that breaks CI builds ([`9673414`](https://github.com/Dicklesworthstone/union_agent/commit/9673414da3ac904aac69e9e5d21662d1c0c8f5c8)).
+- Harden agent dispatch, SSE streaming, provider selection, and risk scoring (`0513a80`).
+- Harden abort handling, UTF-8 safety, IO guards, and extension streaming (`ee12566`).
+- Remove local `charmed-bubbletea` patch that breaks CI builds (`9673414`).
 
 ### Installer
 
-- Prevent `PROXY_ARGS` unbound variable error on bash < 4.4 ([`f9f1c3d`](https://github.com/Dicklesworthstone/union_agent/commit/f9f1c3d36eb0cdb68fa8516ab561f532a78edcc4)).
+- Prevent `PROXY_ARGS` unbound variable error on bash < 4.4 (`f9f1c3d`).
 
 ### CI & Packaging
 
-- Repair release workflow: stub missing submodule, use ARM macOS runner ([`3357e30`](https://github.com/Dicklesworthstone/union_agent/commit/3357e3067e9a286c9926c1bb8e785a8f7e397f38)).
-- Include `docs/wit/extension.wit` in crate package ([`5bffab9`](https://github.com/Dicklesworthstone/union_agent/commit/5bffab9e715fcaa4ec2053b21c2da3e7b8db7e50)).
+- Repair release workflow: stub missing submodule, use ARM macOS runner (`3357e30`).
+- Include `docs/wit/extension.wit` in crate package (`5bffab9`).
 
 ---
 
 ## [v0.1.6] -- 2026-02-21 -- **Release**
 
-Tag: [`9dd3b3b`](https://github.com/Dicklesworthstone/union_agent/commit/9dd3b3b4cd2031e4cc9d9238e33d9fe76f326d9a)
+Tag: `9dd3b3b`
 
 Hotfix release addressing an OpenAI provider lifetime issue.
 
-- Fix OpenAI lifetime issue that prevented streaming completion ([`9dd3b3b`](https://github.com/Dicklesworthstone/union_agent/commit/9dd3b3b4cd2031e4cc9d9238e33d9fe76f326d9a)).
+- Fix OpenAI lifetime issue that prevented streaming completion (`9dd3b3b`).
 
 ---
 
 ## [v0.1.5] -- 2026-02-20 -- **Tag-only**
 
-Tag: [`c22199d`](https://github.com/Dicklesworthstone/union_agent/commit/c22199d0c8dc0f204ef1ff38f68d8507237cbfa4)
+Tag: `c22199d`
 
 Performance-focused release with allocation reduction, UI streaming overhaul,
 and critical deadlock/memory-leak fixes. No GitHub Release was published.
 
 ### Performance
 
-- Eliminate unnecessary heap allocations across providers, session store, and diff generation ([`606fccb`](https://github.com/Dicklesworthstone/union_agent/commit/606fccb41b6c2eb4bae3835c3e8270887ef7591c)).
-- Eliminate redundant deep clones in agent loop and provider streams ([`e9c108c`](https://github.com/Dicklesworthstone/union_agent/commit/e9c108ca169f59bb5a298ecdae9f2db8c6772a6e)).
-- Eliminate intermediate allocations in resource loading ([`6b7caaf`](https://github.com/Dicklesworthstone/union_agent/commit/6b7caaf38582a4b1ea1ed6d1f7f7899ac88ae487)).
-- Reduce allocations across agent core, model catalog, and tool output paths ([`96fec6d`](https://github.com/Dicklesworthstone/union_agent/commit/96fec6d4379efb5b9590f7d3cae2523adff48249)).
-- Fix message ordering in agent loop and pre-allocate session vectors ([`2831682`](https://github.com/Dicklesworthstone/union_agent/commit/283168272500fe945becf7cfec9281891add32d2)).
+- Eliminate unnecessary heap allocations across providers, session store, and diff generation (`606fccb`).
+- Eliminate redundant deep clones in agent loop and provider streams (`e9c108c`).
+- Eliminate intermediate allocations in resource loading (`6b7caaf`).
+- Reduce allocations across agent core, model catalog, and tool output paths (`96fec6d`).
+- Fix message ordering in agent loop and pre-allocate session vectors (`2831682`).
 
 ### New Features
 
-- Synchronous package resource resolution for config fast paths ([`695ad17`](https://github.com/Dicklesworthstone/union_agent/commit/695ad17e19b8d35c63eb5a280c623207dc24dd9d)).
-- Fast-path `config --show` and `--json` output when no packages installed ([`829dcbc`](https://github.com/Dicklesworthstone/union_agent/commit/829dcbc3470967d823d383a2c2b40355d826a3e5)).
+- Synchronous package resource resolution for config fast paths (`695ad17`).
+- Fast-path `config --show` and `--json` output when no packages installed (`829dcbc`).
 
 ### Stability Fixes
 
-- Fix potential deadlock: drop mutex guard before async channel send ([`0211bbd`](https://github.com/Dicklesworthstone/union_agent/commit/0211bbda0534425a013d3a7e5de40e5b16a95c96)).
-- Eliminate memory leak in Azure provider role name handling ([`7216f86`](https://github.com/Dicklesworthstone/union_agent/commit/7216f865c4d6caf0a37dfff6f998c091f7f4d08e)).
-- Fix scheduler `has_pending` false positive and clean up session parsing ([`f176d20`](https://github.com/Dicklesworthstone/union_agent/commit/f176d20a4b5b58db7eeb08bdc23b9a8482e31b94)).
+- Fix potential deadlock: drop mutex guard before async channel send (`0211bbd`).
+- Eliminate memory leak in Azure provider role name handling (`7216f86`).
+- Fix scheduler `has_pending` false positive and clean up session parsing (`f176d20`).
 
 ### UI
 
-- Overhaul UI streaming pipeline to eliminate flicker and improve responsiveness ([`9ff9de8`](https://github.com/Dicklesworthstone/union_agent/commit/9ff9de8c336ac80f5252a9709a7717519ab282db)).
-- Harden streaming UI paths and reduce model-list churn ([`8ae9022`](https://github.com/Dicklesworthstone/union_agent/commit/8ae9022fe89f4f3410b2de348ef36cc446d803a4)).
+- Overhaul UI streaming pipeline to eliminate flicker and improve responsiveness (`9ff9de8`).
+- Harden streaming UI paths and reduce model-list churn (`8ae9022`).
 
 ### Security
 
-- Prevent XML injection in file tag name attributes ([`e9623a0`](https://github.com/Dicklesworthstone/union_agent/commit/e9623a0ff93243b0e4659c6b95cf1a3b3caf3524)).
+- Prevent XML injection in file tag name attributes (`e9623a0`).
 
 ---
 
 ## [v0.1.4] -- 2026-02-20 -- **Release**
 
-Tag: [`12b2e6e`](https://github.com/Dicklesworthstone/union_agent/commit/12b2e6ed26d63d4ccc5df973216aa0b6870aa492)
+Tag: `12b2e6e`
 
 Major security hardening release with path traversal prevention, command
 obfuscation normalization, OOM guards, and a complete overhaul of the hostcall
@@ -2945,60 +2944,60 @@ message fetchers.
 
 ### Security
 
-- **Path traversal prevention**: `safe_canonicalize()` handles non-existent paths via logical normalization with symlink-aware ancestor resolution; module resolution enforces scope monotonicity within extension roots ([`d1982f3`](https://github.com/Dicklesworthstone/union_agent/commit/d1982f36545de4541d8c5195f7198b6865f22808)).
-- **Command obfuscation normalization**: new `normalize_command_for_classification()` strips shell obfuscation techniques (`${ifs}`, backslash-escaped whitespace) before dangerous command classification ([`d1982f3`](https://github.com/Dicklesworthstone/union_agent/commit/d1982f36545de4541d8c5195f7198b6865f22808)).
-- **OOM guards**: depth limits on recursive JSON hashing (128), `MAX_MODULE_SOURCE_BYTES` (1 GB), `MAX_JOBS_PER_TICK` (10,000), SSE buffer limits (10 MB total, 100 MB per-event) ([`0e17d52`](https://github.com/Dicklesworthstone/union_agent/commit/0e17d5260a71028e598618288c0d5e94d3362c6d)).
-- **Fast-lane policy enforcement**: extension dispatcher fast-lane now runs capability policy checks before executing hostcalls ([`d1982f3`](https://github.com/Dicklesworthstone/union_agent/commit/d1982f36545de4541d8c5195f7198b6865f22808)).
-- **Atomic file permissions**: auth storage and Anthropic device ID files use `OpenOptions::mode(0o600)` instead of post-hoc `chmod` ([`d1982f3`](https://github.com/Dicklesworthstone/union_agent/commit/d1982f36545de4541d8c5195f7198b6865f22808)).
+- **Path traversal prevention**: `safe_canonicalize()` handles non-existent paths via logical normalization with symlink-aware ancestor resolution; module resolution enforces scope monotonicity within extension roots (`d1982f3`).
+- **Command obfuscation normalization**: new `normalize_command_for_classification()` strips shell obfuscation techniques (`${ifs}`, backslash-escaped whitespace) before dangerous command classification (`d1982f3`).
+- **OOM guards**: depth limits on recursive JSON hashing (128), `MAX_MODULE_SOURCE_BYTES` (1 GB), `MAX_JOBS_PER_TICK` (10,000), SSE buffer limits (10 MB total, 100 MB per-event) (`0e17d52`).
+- **Fast-lane policy enforcement**: extension dispatcher fast-lane now runs capability policy checks before executing hostcalls (`d1982f3`).
+- **Atomic file permissions**: auth storage and Anthropic device ID files use `OpenOptions::mode(0o600)` instead of post-hoc `chmod` (`d1982f3`).
 
 ### Provider Improvements
 
-- **Zero-copy OpenAI serialization**: request types use lifetime-parameterized borrows instead of owned `String`s ([`f518bb0`](https://github.com/Dicklesworthstone/union_agent/commit/f518bb07585a027bd52b96702e40ca40fc28105b)).
-- **Empty base URL handling**: all `normalize_*_base` functions now return canonical defaults for empty/whitespace input ([`f518bb0`](https://github.com/Dicklesworthstone/union_agent/commit/f518bb07585a027bd52b96702e40ca40fc28105b)).
-- **Gemini/Vertex robustness**: unknown part types (executableCode, etc.) silently skipped; `ThinkingEnd` events emitted for open thinking blocks ([`f518bb0`](https://github.com/Dicklesworthstone/union_agent/commit/f518bb07585a027bd52b96702e40ca40fc28105b)).
+- **Zero-copy OpenAI serialization**: request types use lifetime-parameterized borrows instead of owned `String`s (`f518bb0`).
+- **Empty base URL handling**: all `normalize_*_base` functions now return canonical defaults for empty/whitespace input (`f518bb0`).
+- **Gemini/Vertex robustness**: unknown part types (executableCode, etc.) silently skipped; `ThinkingEnd` events emitted for open thinking blocks (`f518bb0`).
 
 ### Agent Loop & RPC
 
-- **Multi-source message fetchers**: steering and follow-up fetchers are now `Vec`-based with additive registration, enabling RPC + extensions to both queue messages ([`355d7e9`](https://github.com/Dicklesworthstone/union_agent/commit/355d7e9dc5c2db35f309b109dd1a1e6cbdb39408)).
-- **Queue bounds**: `MAX_RPC_PENDING_MESSAGES` (128), `MAX_UI_PENDING_REQUESTS` (64) prevent OOM ([`355d7e9`](https://github.com/Dicklesworthstone/union_agent/commit/355d7e9dc5c2db35f309b109dd1a1e6cbdb39408)).
-- **Error persistence fix**: `max_tool_iterations` error now synced to in-memory transcript ([`355d7e9`](https://github.com/Dicklesworthstone/union_agent/commit/355d7e9dc5c2db35f309b109dd1a1e6cbdb39408)).
+- **Multi-source message fetchers**: steering and follow-up fetchers are now `Vec`-based with additive registration, enabling RPC + extensions to both queue messages (`355d7e9`).
+- **Queue bounds**: `MAX_RPC_PENDING_MESSAGES` (128), `MAX_UI_PENDING_REQUESTS` (64) prevent OOM (`355d7e9`).
+- **Error persistence fix**: `max_tool_iterations` error now synced to in-memory transcript (`355d7e9`).
 
 ### Session Persistence
 
-- **Batched index updates**: group by `sessions_root` for amortized DB access ([`1df017d`](https://github.com/Dicklesworthstone/union_agent/commit/1df017dbec80dcbc6baa2fed279c7179750343ab)).
-- **`RawValue` frames**: session store v2 uses `Box<RawValue>` to avoid re-serializing payloads ([`1df017d`](https://github.com/Dicklesworthstone/union_agent/commit/1df017dbec80dcbc6baa2fed279c7179750343ab)).
-- **Partial hydration tracking**: `v2_message_count_offset` for tail-mode session loading ([`1df017d`](https://github.com/Dicklesworthstone/union_agent/commit/1df017dbec80dcbc6baa2fed279c7179750343ab)).
+- **Batched index updates**: group by `sessions_root` for amortized DB access (`1df017d`).
+- **`RawValue` frames**: session store v2 uses `Box<RawValue>` to avoid re-serializing payloads (`1df017d`).
+- **Partial hydration tracking**: `v2_message_count_offset` for tail-mode session loading (`1df017d`).
 
 ### Tools
 
-- **Correct truncation semantics**: trailing newline no longer inflates line count ([`d86e144`](https://github.com/Dicklesworthstone/union_agent/commit/d86e1440317181869639f87450befeda92371ad6)).
-- **DoS guard**: `BASH_FILE_LIMIT_BYTES` (100 MB) prevents unbounded output reads ([`d86e144`](https://github.com/Dicklesworthstone/union_agent/commit/d86e1440317181869639f87450befeda92371ad6)).
+- **Correct truncation semantics**: trailing newline no longer inflates line count (`d86e144`).
+- **DoS guard**: `BASH_FILE_LIMIT_BYTES` (100 MB) prevents unbounded output reads (`d86e144`).
 
 ### Hostcall System
 
-- **Log-sinking batch planner**: preserves global request ordering with log-call buffering ([`9792cf6`](https://github.com/Dicklesworthstone/union_agent/commit/9792cf6fa209d3364ee437e836090e7ee1fa5e1e)).
-- **Generation-keyed ghost cache**: `O(log n)` ghost operations replacing `O(n)` `VecDeque` scans ([`9792cf6`](https://github.com/Dicklesworthstone/union_agent/commit/9792cf6fa209d3364ee437e836090e7ee1fa5e1e)).
-- **FIFO scheduler**: `VecDeque` replaces `BinaryHeap` for monotone-sequence macrotask queue ([`9792cf6`](https://github.com/Dicklesworthstone/union_agent/commit/9792cf6fa209d3364ee437e836090e7ee1fa5e1e)).
+- **Log-sinking batch planner**: preserves global request ordering with log-call buffering (`9792cf6`).
+- **Generation-keyed ghost cache**: `O(log n)` ghost operations replacing `O(n)` `VecDeque` scans (`9792cf6`).
+- **FIFO scheduler**: `VecDeque` replaces `BinaryHeap` for monotone-sequence macrotask queue (`9792cf6`).
 
 ### Installer
 
-- Remove auto-hook installation; add idempotent removal of installer-managed hook entries from prior versions ([`d2ffdbb`](https://github.com/Dicklesworthstone/union_agent/commit/d2ffdbb6d215eefc7b4c2a9a2ca55ba4e7dc557f)).
-- Bound network fetch latency during post-install steps ([`c7a3b2b`](https://github.com/Dicklesworthstone/union_agent/commit/c7a3b2bb38c13e5daf18675653211af6a4fff5c7)).
+- Remove auto-hook installation; add idempotent removal of installer-managed hook entries from prior versions (`d2ffdbb`).
+- Bound network fetch latency during post-install steps (`c7a3b2b`).
 
 ### Other
 
-- Extension events use camelCase serialization matching TypeScript wire format ([`0e17d52`](https://github.com/Dicklesworthstone/union_agent/commit/0e17d5260a71028e598618288c0d5e94d3362c6d)).
-- Doctor checks for `rg` and `fd`/`fdfind` dependencies ([`0e17d52`](https://github.com/Dicklesworthstone/union_agent/commit/0e17d5260a71028e598618288c0d5e94d3362c6d)).
-- Gist URL parser rejects profile links and non-canonical paths ([`0e17d52`](https://github.com/Dicklesworthstone/union_agent/commit/0e17d5260a71028e598618288c0d5e94d3362c6d)).
-- TUI markup parser rewritten with explicit state machine ([`0e17d52`](https://github.com/Dicklesworthstone/union_agent/commit/0e17d5260a71028e598618288c0d5e94d3362c6d)).
-- Explicitly shut down extension runtimes before session drop to prevent QuickJS GC assertion ([`fa49f58`](https://github.com/Dicklesworthstone/union_agent/commit/fa49f5826a319a0ffeca1677b3f71cc781c3da60)).
-- 9 new regression tests covering security fixes and edge cases ([`8b1db8a`](https://github.com/Dicklesworthstone/union_agent/commit/8b1db8aba18fdf54f41581c152f7b61eaa97ae82)).
+- Extension events use camelCase serialization matching TypeScript wire format (`0e17d52`).
+- Doctor checks for `rg` and `fd`/`fdfind` dependencies (`0e17d52`).
+- Gist URL parser rejects profile links and non-canonical paths (`0e17d52`).
+- TUI markup parser rewritten with explicit state machine (`0e17d52`).
+- Explicitly shut down extension runtimes before session drop to prevent QuickJS GC assertion (`fa49f58`).
+- 9 new regression tests covering security fixes and edge cases (`8b1db8a`).
 
 ---
 
 ## [v0.1.3] -- 2026-02-19 -- **Release**
 
-Tag: [`6637f26`](https://github.com/Dicklesworthstone/union_agent/commit/6637f266e5fb2463d8ca9f11dd426a1644c85dbb)
+Tag: `6637f26`
 
 Re-enables the dual JS/TS + native-Rust extension runtime, introduces
 argument-aware runtime risk scoring with heredoc AST analysis, and adds a
@@ -3006,69 +3005,66 @@ live-provider extension validation tool.
 
 ### Extension Runtime
 
-- Re-enable JS/TS extension runtime alongside native-Rust descriptors, restoring the dual-runtime model ([`ee78a58`](https://github.com/Dicklesworthstone/union_agent/commit/ee78a581d632de533f5da8bfcc3472c45db96e13)).
-- Recognize JS/TS files as valid extension entrypoints in the package manager ([`e9f3c9e`](https://github.com/Dicklesworthstone/union_agent/commit/e9f3c9ea2555034a0ee2588e962b462dfeb7a94c)).
+- Re-enable JS/TS extension runtime alongside native-Rust descriptors, restoring the dual-runtime model (`ee78a58`).
+- Recognize JS/TS files as valid extension entrypoints in the package manager (`e9f3c9e`).
 
 ### Security
 
-- **Argument-aware runtime risk scoring** with DCG integration and heredoc AST analysis via `ast-grep` ([`ad26a4f`](https://github.com/Dicklesworthstone/union_agent/commit/ad26a4f9292cc40c61db38604f5db197b5f5eea5)).
+- **Argument-aware runtime risk scoring** with DCG integration and heredoc AST analysis via `ast-grep` (`ad26a4f`).
 
 ### Testing & Validation
 
-- Add `ext_release_binary_e2e` tool for live-provider extension validation against real (non-mocked) provider responses ([`409742e`](https://github.com/Dicklesworthstone/union_agent/commit/409742e56c5a29bfde3e40c833f5c24d059e3d7b)).
-- Harden release-binary extension harness for OAuth-first auth and stable capture ([`2b41b09`](https://github.com/Dicklesworthstone/union_agent/commit/2b41b096e6042d246de882e086628a32d5d26eba)).
-- Overhaul scenario harness with setup merging, shared context, and parity improvements ([`93ac8d9`](https://github.com/Dicklesworthstone/union_agent/commit/93ac8d9f5875635bae10ebc38b76385b2c2abb9c)).
-- Add `normalize_anthropic_base` unit tests and proptest ([`374f8e6`](https://github.com/Dicklesworthstone/union_agent/commit/374f8e6a67936ce9b267d1f22098f3338133fa58)).
+- Add `ext_release_binary_e2e` tool for live-provider extension validation against real (non-mocked) provider responses (`409742e`).
+- Harden release-binary extension harness for OAuth-first auth and stable capture (`2b41b09`).
+- Overhaul scenario harness with setup merging, shared context, and parity improvements (`93ac8d9`).
+- Add `normalize_anthropic_base` unit tests and proptest (`374f8e6`).
 
 ### Models & HTTP
 
-- Add `codex-spark` registry entry and `xhigh` thinking support ([`cef709c`](https://github.com/Dicklesworthstone/union_agent/commit/cef709cc7e5a91fc4787bcf1ab362e3a2c677067)).
-- Make default request timeout env-configurable with explicit no-timeout mode ([`74e8f1f`](https://github.com/Dicklesworthstone/union_agent/commit/74e8f1f1c8701aaf32927c579aa6945d4f0c0fd6)).
+- Add `codex-spark` registry entry and `xhigh` thinking support (`cef709c`).
+- Make default request timeout env-configurable with explicit no-timeout mode (`74e8f1f`).
 
 ---
 
 ## [v0.1.2] -- 2026-02-18 -- **Release**
 
-Tag: [`27bdebc`](https://github.com/Dicklesworthstone/union_agent/commit/27bdebc43406046e37e705ce9a35f1bceae96e7b)
+Tag: `27bdebc`
 
 Focused on OpenAI Codex provider correctness and a comprehensive credential
 resolution overhaul adding OAuth support for multiple providers.
 
 ### OpenAI Codex Provider
 
-- Add all required Codex API fields (`instructions`, `store`, `tool_choice`, `parallel_tool_calls`, `text.verbosity`, `include`, `reasoning`) ([`0485fb4`](https://github.com/Dicklesworthstone/union_agent/commit/0485fb4b04fd7f0a64d08b0cf9a1b90a91e40cde)).
-- Send system prompt as top-level `instructions` field ([`2a56374`](https://github.com/Dicklesworthstone/union_agent/commit/2a563748f9f5bb76f1e6ebc0bd2fe3b9e3fec4e8)).
-- Skip `max_output_tokens` (unsupported by Codex API), use actual thinking level for `reasoning.effort` ([`1d7610b`](https://github.com/Dicklesworthstone/union_agent/commit/1d7610b0c69a41a08a973ea6cc4c7af3f2b4c7d3)).
-- Tolerate missing `Content-Type` header in streaming response ([`27bdebc`](https://github.com/Dicklesworthstone/union_agent/commit/27bdebc43406046e37e705ce9a35f1bceae96e7b)).
+- Add all required Codex API fields (`instructions`, `store`, `tool_choice`, `parallel_tool_calls`, `text.verbosity`, `include`, `reasoning`) (`0485fb4`).
+- Send system prompt as top-level `instructions` field (`2a56374`).
+- Skip `max_output_tokens` (unsupported by Codex API), use actual thinking level for `reasoning.effort` (`1d7610b`).
+- Tolerate missing `Content-Type` header in streaming response (`27bdebc`).
 
 ### Auth & Provider Overhaul
 
-- Case-insensitive provider matching across all provider lookups ([`8671312`](https://github.com/Dicklesworthstone/union_agent/commit/8671312a85cd78a01e28fb3a6c3fce58b04dff2a)).
-- Native OAuth support for OpenAI Codex, Google Gemini CLI, and Google Antigravity ([`14e5016`](https://github.com/Dicklesworthstone/union_agent/commit/14e5016d3c00ceb02a6a2e46c2dae78e5cdc0c62)).
-- Kimi Code OAuth support and credential resolution overhaul ([`8671312`](https://github.com/Dicklesworthstone/union_agent/commit/8671312a85cd78a01e28fb3a6c3fce58b04dff2a)).
-- Convenience aliases for Kimi, Vercel, and Azure providers ([`2581af0`](https://github.com/Dicklesworthstone/union_agent/commit/2581af0e25a58caee4c5ca7ee5c22f5c7b14784e)).
-- OAuth CSRF validation, bearer token marking, gcloud project discovery, and Windows home directory support ([`63265e5`](https://github.com/Dicklesworthstone/union_agent/commit/63265e5de1eab07a17b1ad98dc78c4de4e76b4de)).
-- Anthropic base URL normalization and OAuth bearer lane ([`efba9c8`](https://github.com/Dicklesworthstone/union_agent/commit/efba9c8311eca10fe70a5c5e8e80bf8a0c3c8ab4)).
-- Keyless model support for models that do not require configured credentials ([`705f692`](https://github.com/Dicklesworthstone/union_agent/commit/705f6929b38f6c0c3a5a8c55aeb66b6c77fde8e8)).
-- Filter `/model` overlay to show only credential-configured providers ([`9e350a5`](https://github.com/Dicklesworthstone/union_agent/commit/9e350a53eb73b6fadf5a75b23b69c2a07855ce4c)).
+- Case-insensitive provider matching across all provider lookups (`8671312`).
+- Native OAuth support for OpenAI Codex, Google Gemini CLI, and Google Antigravity (`14e5016`).
+- Kimi Code OAuth support and credential resolution overhaul (`8671312`).
+- Convenience aliases for Kimi, Vercel, and Azure providers (`2581af0`).
+- OAuth CSRF validation, bearer token marking, gcloud project discovery, and Windows home directory support (`63265e5`).
+- Anthropic base URL normalization and OAuth bearer lane (`efba9c8`).
+- Keyless model support for models that do not require configured credentials (`705f692`).
+- Filter `/model` overlay to show only credential-configured providers (`9e350a5`).
 
 ### Installer
 
-- Add offline tarball mode, proxy support, and agent hook management ([`be404aa`](https://github.com/Dicklesworthstone/union_agent/commit/be404aa4e7d6de60805f8bb8ba82e95e47d92f65)).
-- Reorder download candidates, suppress 404 noise ([`6025912`](https://github.com/Dicklesworthstone/union_agent/commit/60259125dbc07e4df3fd5e37fbe0fcaf16d7f44a)).
-- Handle missing SHA256SUMS and prioritize archive candidates ([`7cc84de`](https://github.com/Dicklesworthstone/union_agent/commit/7cc84de8fe0cf86d31c7a4e0e3fb11e4d39d3f6c)).
+- Add offline tarball mode, proxy support, and agent hook management (`be404aa`).
+- Reorder download candidates, suppress 404 noise (`6025912`).
+- Handle missing SHA256SUMS and prioritize archive candidates (`7cc84de`).
 
 ---
 
 ## [v0.1.0] -- 2026-02-17 -- **Tag-only**
 
-Tag: [`f8980ad`](https://github.com/Dicklesworthstone/union_agent/commit/f8980ad6c92bc5daeeb534d25d7ae0653db19101)
+Tag: `f8980ad`
 
-First tagged milestone. The complete from-scratch Rust port of
-[Pi Agent](https://github.com/badlogic/pi) by Mario Zechner, built on
-[asupersync](https://github.com/Dicklesworthstone/asupersync) and
-[rich_rust](https://github.com/Dicklesworthstone/rich_rust). No GitHub Release
-was published for this tag.
+First tagged milestone of UnionAgent, built on asupersync and rich_rust.
+No GitHub Release was published for this tag.
 
 ### Core Architecture
 
@@ -3153,48 +3149,48 @@ was published for this tag.
 
 ## Pre-v0.1.0 (2026-02-02 -- 2026-02-17)
 
-Initial development from first commit ([`37b6c7b`](https://github.com/Dicklesworthstone/union_agent/commit/37b6c7b0e95912828da53024f53e70942474aa8b))
+Initial development from first commit (`37b6c7b`)
 through to the v0.1.0 tag. This period covers the entire from-scratch port
 including core architecture, all providers, the extension system, the
 interactive TUI, and the benchmark/conformance infrastructure.
 
 Key early commits:
 
-- Initialize Rust port project with guidelines and legacy code ([`37b6c7b`](https://github.com/Dicklesworthstone/union_agent/commit/37b6c7b0e95912828da53024f53e70942474aa8b)).
-- Implement core Rust port foundation ([`53a8f7d`](https://github.com/Dicklesworthstone/union_agent/commit/53a8f7d791e7cbbd489c73e1d541c20ffa0fc504)).
-- Add SSE parser and fix compilation ([`36fcd89`](https://github.com/Dicklesworthstone/union_agent/commit/36fcd89dd4092f6681c22db7f3e2f1b5cd39a75c)).
-- Integrate rich_rust for terminal UI ([`149e54e`](https://github.com/Dicklesworthstone/union_agent/commit/149e54eda1436765c61a43299b117a60a656c224)).
-- Implement OpenAI Chat Completions provider ([`6dd3d70`](https://github.com/Dicklesworthstone/union_agent/commit/6dd3d705b82306ccc9f69196b4902f35e34f9e1a)).
-- Complete union_agent MVP with session picker and test fixes ([`a72dfca`](https://github.com/Dicklesworthstone/union_agent/commit/a72dfca875b53af63ea5b2458252c6e0d7fb9498)).
-- Add session branching, expanded conformance fixtures ([`21c735d`](https://github.com/Dicklesworthstone/union_agent/commit/21c735d455f60d40fb9ad0c7730cfe01d480beb6)).
-- Wire interactive TUI and add extension docs ([`7694d65`](https://github.com/Dicklesworthstone/union_agent/commit/7694d659077b0721f575987b0661cc906499557c)).
-- Add package manager, extensions, and fix Unicode panic ([`b2ff486`](https://github.com/Dicklesworthstone/union_agent/commit/b2ff4862f27a4ee6aba5bb2ccbbcceaa1a0e2c16)).
-- Port RPC mode, conformance, and benchmarks ([`cd23248`](https://github.com/Dicklesworthstone/union_agent/commit/cd232486c0d1b0cf32cab77c4b3d87e74ed7a0c8)).
-- Add login/logout slash commands to TUI ([`d8a093a`](https://github.com/Dicklesworthstone/union_agent/commit/d8a093a3e8dcbab8a0e2d85a68e8c87f38f5c88e)).
-- Migrate extension runtime from QuickJS/JS to native Rust ([`d20f236`](https://github.com/Dicklesworthstone/union_agent/commit/d20f2369fef9f3dfbb3c6a5bd93c60e1d08f1c99)).
-- Migrate clipboard to arboard and add Copilot/GitLab OAuth providers ([`91d3f0b`](https://github.com/Dicklesworthstone/union_agent/commit/91d3f0b1a77bb10c5dbc42a1e2f6b5c3fa5e4be8)).
+- Initialize Rust port project with guidelines and legacy code (`37b6c7b`).
+- Implement core Rust port foundation (`53a8f7d`).
+- Add SSE parser and fix compilation (`36fcd89`).
+- Integrate rich_rust for terminal UI (`149e54e`).
+- Implement OpenAI Chat Completions provider (`6dd3d70`).
+- Complete union_agent MVP with session picker and test fixes (`a72dfca`).
+- Add session branching, expanded conformance fixtures (`21c735d`).
+- Wire interactive TUI and add extension docs (`7694d65`).
+- Add package manager, extensions, and fix Unicode panic (`b2ff486`).
+- Port RPC mode, conformance, and benchmarks (`cd23248`).
+- Add login/logout slash commands to TUI (`d8a093a`).
+- Migrate extension runtime from QuickJS/JS to native Rust (`d20f236`).
+- Migrate clipboard to arboard and add Copilot/GitLab OAuth providers (`91d3f0b`).
 
 ---
 
-[Unreleased]: https://github.com/Dicklesworthstone/union_agent/compare/v0.2.0...HEAD
-[v0.2.0]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.23...v0.2.0
-[v0.1.23]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.22...v0.1.23
-[v0.1.22]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.21...v0.1.22
-[v0.1.20]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.19...v0.1.20
-[v0.1.19]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.18...v0.1.19
-[v0.1.18]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.17...v0.1.18
-[v0.1.17]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.16...v0.1.17
-[v0.1.16]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.15...v0.1.16
-[v0.1.15]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.14...v0.1.15
-[v0.1.14]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.13...v0.1.14
-[v0.1.12]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.11...v0.1.12
-[v0.1.11]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.10...v0.1.11
-[v0.1.9]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.8...v0.1.9
-[v0.1.8]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.7...v0.1.8
-[v0.1.7]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.6...v0.1.7
-[v0.1.6]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.5...v0.1.6
-[v0.1.5]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.4...v0.1.5
-[v0.1.4]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.3...v0.1.4
-[v0.1.3]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.2...v0.1.3
-[v0.1.2]: https://github.com/Dicklesworthstone/union_agent/compare/v0.1.0...v0.1.2
-[v0.1.0]: https://github.com/Dicklesworthstone/union_agent/compare/37b6c7b0...v0.1.0
+[Unreleased]: https://github.com/UnionRepos/union-agent/compare/v0.2.0...HEAD
+[v0.2.0]: https://github.com/UnionRepos/union-agent/compare/v0.1.23...v0.2.0
+[v0.1.23]: https://github.com/UnionRepos/union-agent/compare/v0.1.22...v0.1.23
+[v0.1.22]: https://github.com/UnionRepos/union-agent/compare/v0.1.21...v0.1.22
+[v0.1.20]: https://github.com/UnionRepos/union-agent/compare/v0.1.19...v0.1.20
+[v0.1.19]: https://github.com/UnionRepos/union-agent/compare/v0.1.18...v0.1.19
+[v0.1.18]: https://github.com/UnionRepos/union-agent/compare/v0.1.17...v0.1.18
+[v0.1.17]: https://github.com/UnionRepos/union-agent/compare/v0.1.16...v0.1.17
+[v0.1.16]: https://github.com/UnionRepos/union-agent/compare/v0.1.15...v0.1.16
+[v0.1.15]: https://github.com/UnionRepos/union-agent/compare/v0.1.14...v0.1.15
+[v0.1.14]: https://github.com/UnionRepos/union-agent/compare/v0.1.13...v0.1.14
+[v0.1.12]: https://github.com/UnionRepos/union-agent/compare/v0.1.11...v0.1.12
+[v0.1.11]: https://github.com/UnionRepos/union-agent/compare/v0.1.10...v0.1.11
+[v0.1.9]: https://github.com/UnionRepos/union-agent/compare/v0.1.8...v0.1.9
+[v0.1.8]: https://github.com/UnionRepos/union-agent/compare/v0.1.7...v0.1.8
+[v0.1.7]: https://github.com/UnionRepos/union-agent/compare/v0.1.6...v0.1.7
+[v0.1.6]: https://github.com/UnionRepos/union-agent/compare/v0.1.5...v0.1.6
+[v0.1.5]: https://github.com/UnionRepos/union-agent/compare/v0.1.4...v0.1.5
+[v0.1.4]: https://github.com/UnionRepos/union-agent/compare/v0.1.3...v0.1.4
+[v0.1.3]: https://github.com/UnionRepos/union-agent/compare/v0.1.2...v0.1.3
+[v0.1.2]: https://github.com/UnionRepos/union-agent/compare/v0.1.0...v0.1.2
+[v0.1.0]: https://github.com/UnionRepos/union-agent/compare/37b6c7b0...v0.1.0

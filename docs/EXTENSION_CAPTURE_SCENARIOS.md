@@ -1,9 +1,9 @@
 # Extension Capture Scenario Suite (bd-2qd)
 
 This document defines a **scenario specification** for the frozen extension sample set in `docs/extension-sample.json`.
-It is intended to drive capture + conformance harness work (legacy `pi-mono` → Rust `union_agent`) with **deterministic**, **auditable** expectations.
+It drives capture and conformance harness work with **deterministic**, **auditable** expectations.
 
-Artifacts for the sample set are vendored under `tests/ext_conformance/artifacts/<id>/` (copied from the pinned legacy snapshot; see `docs/EXTENSION_SAMPLE.md`).
+Artifacts for the sample set are vendored under `tests/ext_conformance/artifacts/<id>/`.
 
 ---
 

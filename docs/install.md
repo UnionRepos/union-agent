@@ -1,7 +1,7 @@
 # Install
 
 This repository is [UnionRepos/union-agent](https://github.com/UnionRepos/union-agent).
-Build `ua` from source. The old upstream curl installer does not belong to this remote.
+Build `ua` from source.
 
 ## Requirements
 

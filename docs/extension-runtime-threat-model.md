@@ -123,7 +123,7 @@ Attacker goals:
 
 | Gap | Risk | Owner | Tracking |
 |---|---|---|---|
-| Dangerous-capability operator rollout guidance published in `README.md` + `EXTENSIONS.md` | Mitigated | Capability policy UX owner | `bd-k5q5.4.7` (completed) |
+| Dangerous-capability operator rollout guidance published in `README.md` | Mitigated | Capability policy UX owner | `bd-k5q5.4.7` (completed) |
 | End-to-end abuse corpus across all extension categories | High | Conformance campaign owner | `bd-k5q5.2` / `bd-k5q5.2.4` |
 | Full traceability mapping from every security test to requirements | Medium | Verification governance owner | `bd-k5q5.7.12` |
 

@@ -18,7 +18,7 @@ executed. The canonical operational path is the DSR lane in this document,
 using the registered `union_agent` recipe.
 
 Repository enforcement: GitHub Actions was switched off at the repository
-level on 2026-09-01 (`gh api repos/Dicklesworthstone/union_agent/actions/permissions`
+level on 2026-09-01 (`gh api repos/UnionRepos/union-agent/actions/permissions`
 now reports `"enabled": false`), so the retained workflow files cannot run on
 push, tag, schedule, or dispatch even though their `on:` triggers are still
 written. Do not re-enable it.
@@ -191,37 +191,24 @@ publication. The former automated lane is permanently retired, not waiting for
 an environment or acknowledgement. Repeated local ref comparisons are never a
 substitute for the server-side rule or a reason to bypass DSR.
 
-## Distribution and migration strategy
-Goal: make installation and upgrades predictable without treating legacy Pi
-compatibility as a product or release gate.
+## Distribution
+Goal: make installation and upgrades predictable.
 
 ### Supported distribution paths
-- **Installer path (`install.sh`)**: default channel for end users; installs GitHub release binary, verifies checksums, and manages migration state.
+- **Installer path (`install.sh`)**: default channel for end users; installs the GitHub release binary and verifies checksums.
 - **Release artifact path (GitHub Releases)**: direct binary download per OS/arch with the asset's same-name `.sha256` sidecar.
 - **DSR source-build path**: deterministic fallback for constrained or
   air-gapped environments, invoked through the registered DSR build recipe.
   Direct Cargo/RCH builds are not an operator fallback.
 
-### Executable compatibility path
+### Executable
 - Canonical command is `ua`.
-- If TypeScript `ua` already exists, installer supports in-place migration and preserves old command as `legacy-pi`.
-- If migration is declined (`--keep-existing-pi`), Rust Pi installs as `pi-rust` so both CLIs remain callable.
 - Pinned rollout is supported by `install.sh --version vX.Y.Z`.
 
-### Representative validation matrix
-Run this matrix before declaring distribution parity complete for a release candidate:
-
-1. Fresh Linux/macOS install (no prior `ua`):
-   - `curl .../install.sh | bash`
+### Representative validation
+1. Fresh Linux/macOS install:
    - `command -v ua && ua --version && ua --help >/dev/null`
-2. Migration host with existing TypeScript `ua`:
-   - `install.sh --adopt` (or interactive adopt path)
-   - `ua --version` returns Rust build
-   - `legacy-pi --version` still resolves to preserved TypeScript CLI
-3. Keep-existing path:
-   - `install.sh --keep-existing-pi`
-   - `ua` remains TypeScript CLI, `pi-rust --version` resolves to Rust build
-4. Pinned managed rollout:
+2. Pinned managed rollout:
    - `install.sh --version vX.Y.Z`
    - binary checksum validation passes against the selected asset's `.sha256` sidecar
 
@@ -307,7 +294,7 @@ We call it `1.0.0` when:
 - Extension runtime surface and security policy are stable enough that we can commit to not breaking users without an intentional SemVer bump
 
 Until then, `0.x` releases may change behavior to improve correctness and the
-OMP-inspired product experience. Legacy-Pi drop-in certification is not a
+OMP-inspired product experience. Old certification ledgers are not a
 release objective.
 
 ## Cutting a release (patch/minor)
@@ -582,7 +569,7 @@ git clone --no-local --no-hardlinks --single-branch --branch main \
   "$release_source_checkout" "$release_checkout"
 test "$(git -C "$release_checkout" rev-parse 'HEAD^{commit}')" = "$source_commit"
 test -z "$(git -C "$release_checkout" status --porcelain=v2 --untracked-files=all)"
-release_remote_url="https://github.com/Dicklesworthstone/union_agent.git"
+release_remote_url="https://github.com/UnionRepos/union-agent.git"
 git -C "$release_checkout" remote set-url origin "$release_remote_url"
 git -C "$release_checkout" remote set-url --push origin \
   no-push://union-agent-v0.2.0-release-guard
@@ -838,7 +825,7 @@ release_build_env() {
 release_build_env cargo --version >/dev/null
 RELEASE_REPOSITORY="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 export RELEASE_REPOSITORY
-test "$RELEASE_REPOSITORY" = "Dicklesworthstone/union_agent"
+test "$RELEASE_REPOSITORY" = "UnionRepos/union-agent"
 test -z "$(git status --porcelain=v2 --untracked-files=all)"
 
 # This lane intentionally has no GitHub Actions dependency. Every build,
@@ -2435,7 +2422,7 @@ d040d967dbf63644a29d72068aa6ac35e5ff74a7e168cb5eda08a46ff828f32b
        "" \
        "**NOT_CERTIFIED** — This release is not certified as a strict drop-in replacement and must not be described as one." \
        "" \
-       "Evidence: https://github.com/Dicklesworthstone/union_agent/blob/${RELEASE_TAG}/docs/evidence/dropin-certification-verdict.json" \
+       "Evidence: https://github.com/UnionRepos/union-agent/blob/${RELEASE_TAG}/docs/evidence/dropin-certification-verdict.json" \
        "" \
        "### Changelog" \
        ""
@@ -4083,47 +4070,15 @@ For branches opened before this gate was introduced:
   benchmark guide).
 - Distribution compatibility matrix (above) passes for all required paths.
 
-## Canonical Binary Adoption and `rpi` Coexistence Policy
+## Canonical binary and `rpi`
 
-### Background & Existing Host State
+When another tool already owns the `ua` command name, `install.sh` keeps that binary and installs `rpi` as the alias for this build.
 
-In developer and owner environments:
-- The TypeScript UnionAgent CLI (`~/.bun/bin/pi` or `/opt/homebrew/bin/ua`) may historically occupy the canonical `ua` command name.
-- The Rust Pi port is installed and managed via `install.sh` with the compatibility alias `rpi` (`~/.local/bin/rpi`) or legacy `pi-rust` (`~/.local/bin/pi-rust`).
+```text
+Existing ua command detected; managed rpi alias installed for side-by-side execution.
+```
 
-### Coexistence Policy
-
-When another tool already owns the `ua` command name:
-1. **Non-Destructive Coexistence**:
-   - The installer creates and manages the `rpi -> ua` symlink/launcher to allow instant side-by-side evaluation without displacing the TypeScript CLI.
-   - When `install.sh` detects an existing `ua` binary from another toolchain, it preserves the existing binary and informs the operator:
-     ```text
-     Existing ua command detected; managed rpi alias installed for side-by-side execution.
-     ```
-2. **Subagent & Child Process Delegation**:
-   - UnionAgent Rust subagent delegation inspects `UA_SUBAGENT_PI_BINARY` or defaults to the current executable path, ensuring child processes invoke the matching Rust binary regardless of canonical PATH priority.
-
-### Optional Canonical Migration Procedure
-
-When an operator intentionally chooses UnionAgent Rust as their canonical `ua` command:
-1. **Preserve Legacy Binary**:
-   ```bash
-   # Move legacy TypeScript binary to an explicit compatibility name
-   if [ -f "$HOME/.bun/bin/pi" ]; then
-       mv "$HOME/.bun/bin/pi" "$HOME/.bun/bin/pi-legacy-ts"
-   fi
-   ```
-2. **Promote Rust Pi to Canonical**:
-   ```bash
-   # Re-run installer targeting the primary user bin directory
-   ./install.sh --force --dest "$HOME/.local/bin"
-   ```
-3. **Verify Resolution**:
-   ```bash
-   which ua        # Resolves to $HOME/.local/bin/ua
-   ua --version    # Reports ua 0.3.x (Rust)
-   pi-legacy-ts --version # Confirms legacy fallback remains operational
-   ```
+Child processes read `UA_SUBAGENT_PI_BINARY` or the current executable path.
 
 ### Upgrade Path for Installed v0.1.x Binaries
 

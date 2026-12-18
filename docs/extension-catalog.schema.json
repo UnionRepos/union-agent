@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "pi.ext.catalog.v1",
-  "title": "UnionAgent Extension Catalog (Official Upstream)",
-  "description": "Schema for docs/extension-catalog.json (enriched metadata for the official upstream corpus).",
+  "title": "UnionAgent Extension Catalog",
+  "description": "Schema for extension catalog metadata.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "generated_at", "total_extensions", "items"],

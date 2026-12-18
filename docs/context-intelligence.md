@@ -4,8 +4,7 @@ Context intelligence is UnionAgent's advisory semantic workspace graph and bundl
 planner. It indexes code, tests, docs, evidence, Beads, provider surfaces, and
 validation commands so an agent turn can receive focused navigation context. It
 does not replace Beads for work state, Agent Mail for coordination, Doctor or
-runpacks for operator posture, RCH for validation, README freshness checks, or
-drop-in certification gates.
+runpacks for operator posture, RCH for validation, or README freshness checks.
 
 ## Configuration
 

@@ -79,7 +79,7 @@ pub enum CandidateSource {
 
 /// Popularity evidence schema.
 ///
-/// This is the machine-joinable surface used by scoring (see `docs/EXTENSION_POPULARITY_CRITERIA.md`).
+/// This is the machine-joinable surface used by scoring.
 /// When a metric is unknown/unavailable, it should be persisted as explicit `null`.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct PopularityEvidence {

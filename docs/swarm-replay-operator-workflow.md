@@ -23,7 +23,7 @@ It cannot:
 - Cancel, start, or prioritize RCH jobs.
 - Stage, commit, push, stash, reset, clean, or edit git state.
 - Replace `ua doctor --only swarm`, Beads, Agent Mail, RCH, CI, or release evidence gates.
-- Prove release-facing performance, strict drop-in certification, or live swarm readiness.
+- Prove release-facing performance or live swarm readiness.
 
 Treat replay output as reproducible operator evidence. Use source systems for authority.
 

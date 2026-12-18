@@ -170,8 +170,7 @@ Non-deterministic extension runtimes cause:
 
 ### 4.2 UnionJS event loop: formal state machine
 
-The UnionJS event loop is specified as a deterministic state machine
-(EXTENSIONS.md §1A.4.5):
+The UnionJS event loop is a deterministic state machine:
 
 - **One macrotask per tick** (no interleaving)
 - **Microtask drain to fixpoint** after each macrotask
@@ -320,7 +319,7 @@ cargo test --test perf_budgets --features ext-conformance -- --nocapture
 | Perf baseline | `tests/perf/reports/ext_bench_baseline.json` |
 | Perf report | `tests/perf/reports/BASELINE_REPORT.md` |
 | Budget summary | `tests/perf/reports/budget_summary.json` |
-| Extension catalog | `docs/extension-catalog.json` |
+| Extension catalog | removed |
 
 ---
 
@@ -335,8 +334,3 @@ cargo test --test perf_budgets --features ext-conformance -- --nocapture
 
 3. **wasmtime** — Bytecode Alliance. https://wasmtime.dev/
    - Component model for WASM extensions (Tier A runtime).
-
-4. **EXTENSIONS.md** — UnionAgent extension system architecture.
-   - §1A.4: UnionJS Runtime Contract (event loop state machine).
-   - §2A: Extc Compatibility Contract (rewrite rules, forbidden APIs).
-   - §3.2A: Unified capability model.

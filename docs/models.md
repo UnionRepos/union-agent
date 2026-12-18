@@ -195,7 +195,7 @@ The root object contains a `providers` map.
 
 If `models` is provided, built-in models for that provider are replaced with the list in `models.json`.
 
-`modelOverrides` is the way to tune one model of a bundled provider without redefining the provider. The common case is pinning OpenRouter routing for an account with an upstream-provider allow-list (same spelling as upstream pi, so a shared `models.json` works for both):
+`modelOverrides` is the way to tune one model of a bundled provider without redefining the provider. The common case is pinning OpenRouter routing for an account with a provider allow-list:
 
 ```json
 {

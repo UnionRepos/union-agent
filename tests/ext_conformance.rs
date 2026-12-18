@@ -1,7 +1,6 @@
 //! Extension conformance harness utilities (normalization + diff triage).
 //!
-//! This is the first building block for the planned `tests/ext_conformance/` suite
-//! described in `docs/planning/CONFORMANCE.md` and `docs/planning/EXTENSIONS.md`.
+//! Normalization and diff triage for extension conformance logs.
 //!
 //! The core idea:
 //! - Extension logs (JSONL) must be comparable across runs.

@@ -462,19 +462,11 @@ print("GO candidate: all required PERF-3X final gates are pass")
 PY
 ```
 
-### Drop-in certification contract gate (bd-35t7i)
+### Retired certification fixtures (bd-35t7i)
 
-Before release messaging can claim strict drop-in parity, evaluate
-`docs/contracts/dropin-certification-contract.json` and emit
-`docs/evidence/dropin-certification-verdict.json` (`pi.dropin.certification_verdict.v1`).
-
-Blocking rule:
-- if `overall_verdict != CERTIFIED`, release language must not claim strict drop-in replacement.
-
-Parity incident handling for this gate is defined in
-`docs/ci-operator-runbook.md` under
-**Parity Incident Response (DROPIN-162)**. Treat `overall_verdict != CERTIFIED`
-or a missing verdict artifact on release paths as a parity incident, not a docs-only warning.
+`docs/contracts/dropin-certification-contract.json` and
+`docs/evidence/dropin-certification-verdict.json` (`pi.dropin.certification_verdict.v1`)
+are historical records. They do not authorize release wording.
 
 ### Gate reproduce commands
 

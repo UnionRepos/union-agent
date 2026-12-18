@@ -5,7 +5,6 @@ what users see, what they can decide, how decisions are persisted, and how the
 flow works in both the interactive TUI and headless RPC mode.
 
 This spec is intended to be consistent with:
-- `EXTENSIONS.md` (capability taxonomy + policy modes + hostcall ABI)
 - `src/permissions.rs` (current persistence shape; will need extension for scopes)
 - `docs/rpc.md` (JSONL RPC request/response/event framing)
 
@@ -24,7 +23,7 @@ This spec is intended to be consistent with:
 ## Terms
 
 - **Capability**: a policy key such as `read`, `write`, `exec`, `http`, `session`, `ui`, `tool`.
-  The key MUST match core-derived capability for a hostcall (see `EXTENSIONS.md` §3.2).
+  The key MUST match the core-derived capability for a hostcall.
 - **Scope**: the concrete resource being accessed (path/host/command/etc).
 - **Hostcall**: an extension-to-core privileged request (`host_call` / `host_result`).
 - **Prompt**: a user-visible question asking for a capability decision.
@@ -198,7 +197,7 @@ Where:
 ### Scope Pattern Semantics
 
 - Paths: glob-like patterns relative to project root/cwd (same semantics as
-  `EXTENSIONS.md` capability manifests).
+  capability manifests).
 - Hosts: exact host or suffix match (`api.github.com`, `*.github.com`).
 - Exec: optional command prefix glob (`git *`, `rg *`).
 

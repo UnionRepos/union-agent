@@ -85,8 +85,3 @@ Minimal example:
 - `syntax.*`: colors used for code/markup rendering
 - `ui.*`: frame/selection/cursor colors
 
-## Current gaps vs legacy pi-mono
-
-Legacy pi-mono supports additional theme discovery mechanisms (packages, `themes[]` settings paths, CLI `--theme`, hot reload, many more tokens). The Rust port is intentionally smaller right now.
-
-Track progress in `bd-22p`.

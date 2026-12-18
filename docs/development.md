@@ -101,7 +101,7 @@ fix.
 
 ### Conformance Tests
 
-Conformance suites validate built-in tool fixtures, extension policy enforcement, and historical compatibility diagnostics. Legacy TypeScript parity is historical context, not a release gate. Public CI on `main` is the quality run. See [CONTRIBUTING.md](../CONTRIBUTING.md). A full local `cargo test` is optional and heavy.
+Conformance suites validate built-in tool fixtures, extension policy enforcement, and compatibility diagnostics. Public CI on `main` is the quality run. See [CONTRIBUTING.md](../CONTRIBUTING.md). A full local `cargo test` is optional and heavy.
 
 #### Quick: Policy + Tool Conformance (targeted remote diagnostic runs via RCH)
 
@@ -118,49 +118,6 @@ rch exec -- cargo test --test ext_conformance_fixture_schema
 # Artifact checksum validation
 rch exec -- cargo test --test ext_conformance_artifacts
 ```
-
-#### Full: Differential TS-Rust Oracle (historical diagnostic; requires Bun + pi-mono)
-
-These diagnostic tests run an extension in both the legacy TypeScript runtime and the Rust QuickJS runtime and compare registration snapshots.
-
-**Prerequisites:**
-- Bun 1.3.8 at `/home/ubuntu/.bun/bin/bun` (or on PATH)
-- pi-mono npm deps installed: `cd legacy_pi_mono_code/pi-mono && npm ci`
-
-```bash
-# Official extensions (60) - differential conformance
-rch exec -- cargo test --test ext_conformance_diff --features ext-conformance -- --nocapture
-
-# Limit to first N official extensions (faster iteration)
-rch exec -- env UA_OFFICIAL_MAX=5 cargo test --test ext_conformance_diff --features ext-conformance -- --nocapture
-
-# Scenario execution (tool calls, commands, events)
-rch exec -- cargo test --test ext_conformance_scenarios --features ext-conformance -- --nocapture
-
-# Auto-generated per-extension tests
-rch exec -- cargo test --test ext_conformance_generated --features ext-conformance -- --nocapture
-
-# Community + npm + third-party (opt-in ignored lane)
-rch exec -- cargo test --test ext_conformance_diff --features ext-conformance -- --ignored --nocapture
-
-# Npm-registry differential lane (ignored opt-in, bounded to 5 by default)
-rch exec -- env UA_NPM_FILTER=aliou-pi-extension-dev UA_NPM_MAX=1 \
-  cargo test --test ext_conformance_diff --features ext-conformance diff_npm_manifest -- \
-  --include-ignored --nocapture
-```
-
-**Environment variables:**
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `UA_OFFICIAL_MAX` | (all) | Limit official extensions tested |
-| `UA_NPM_FILTER` | (none) | Filter npm-registry extensions by `dir/entry` substring |
-| `UA_NPM_MAX` | 5 | Limit the ignored npm-registry differential lane to a deterministic bounded sample |
-| `UA_TS_ORACLE_TIMEOUT_SECS` | 30 | TS oracle process timeout |
-| `UA_DETERMINISTIC_TIME_MS` | 1700000000000 | Fixed wall-clock for determinism |
-| `UA_DETERMINISTIC_RANDOM_SEED` | 1337 | Fixed random seed |
-
-**Reports:** Test results are written to `tests/ext_conformance/reports/` in JSONL and JSON formats.
 
 #### Generating the Conformance Report
 
@@ -204,4 +161,3 @@ The check that matters is the GitHub Actions run for the push. Workflows are lis
 - `src/`: Core Rust source
 - `tests/`: Integration and conformance tests
 - `docs/`: User and developer documentation
-- `legacy_pi_mono_code/`: Reference code from the original TypeScript implementation

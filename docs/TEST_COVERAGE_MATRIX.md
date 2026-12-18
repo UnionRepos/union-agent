@@ -3,7 +3,7 @@
 > Last regenerated: 2026-11-21
 > Owner bead: `bd-8t27h.1`
 
-This document is the current source-file coverage inventory for `src/**/*.rs`. It is not a drop-in certification artifact and does not override `docs/evidence/dropin-certification-verdict.json`.
+This document is the current source-file coverage inventory for `src/**/*.rs`.
 
 ### Regeneration Evidence
 
@@ -883,7 +883,7 @@ cargo test --test ext_conformance_generated --features ext-conformance
 # Owner-tracked opt-in lane for generated tier 3-5 extension tests.
 cargo test --test ext_conformance_generated --features ext-conformance -- --include-ignored
 
-# Differential TypeScript/Rust oracle.
+# Extension differential oracle.
 cargo test --test ext_conformance_diff --features ext-conformance
 
 # Official extensions only, bounded.

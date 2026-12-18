@@ -166,6 +166,15 @@ UnionAgent is this repository's product. Describe the behavior the binary actual
 - Do not create or prioritize work to satisfy old parity, differential, or certification artifacts.
 - Files under `docs/contracts/` and `docs/evidence/` that tests still open are fixtures. They do not authorize claims, block releases, or define completeness.
 
+## New features mount as plugins
+
+A new capability is a plugin. Do not implement it by editing the agent loop, `src/tools.rs`, `src/rpc.rs`, `src/extensions_js.rs`, or the CLI `Commands` match.
+
+- Use an existing slot in `src/plugins.rs`: `Tool`, `Provider`, `Command`, `Shortcut`, `EventHook`, `McpServer`, `Flag`, `Renderer`.
+- Prefer an extension (`Origin::Extension`). A built-in registers its id on the existing catalog and keeps the body in the module that already owns that slot (`src/tools/builtin_plugins.rs` for tools).
+- `plugins.rs` stays a leaf. Dispatch stays the current route tables. Do not add a second dispatcher or a one-off match arm.
+- A bugfix, or a change to behavior that already ships, still edits that implementation. A feature that fits no slot is the exception; say why in the change.
+
 ## Build and CI
 
 Public CI is GitHub Actions on `main`: `.github/workflows/ci.yml` (format, Clippy `-D warnings`, tests), plus `semver.yml`, `bench.yml`, and `fuzz.yml`. That is the compile for this repository. Cite a workflow run, not an absent local full build.

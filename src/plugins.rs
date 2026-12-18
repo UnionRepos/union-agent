@@ -28,8 +28,9 @@ pub enum Origin {
     Builtin,
     /// Loaded from an extension (JS, native, or WASM).
     Extension,
-    /// Mounted from an MCP server. Wrappers still report
-    /// [`crate::tools::ToolOrigin::BuiltIn`] until that provenance is split.
+    /// Mounted from an MCP server. Wrappers still answer
+    /// [`crate::tools::ToolOrigin::BuiltIn`], so `setActiveTools` leaves them
+    /// mounted, and report this origin from [`crate::tools::Tool::plugin`].
     Mcp,
 }
 
@@ -72,6 +73,19 @@ impl MountedPlugin {
         Self {
             slot,
             origin: Origin::Extension,
+            id: id.into(),
+        }
+    }
+
+    /// A tool or command supplied by an MCP server.
+    ///
+    /// The id is the mounted name (`mcp__...` or `mcp_context_...`), not the
+    /// server's original tool name.
+    #[must_use]
+    pub fn mcp(slot: Slot, id: impl Into<String>) -> Self {
+        Self {
+            slot,
+            origin: Origin::Mcp,
             id: id.into(),
         }
     }
@@ -222,4 +236,22 @@ pub fn builtin_command(id: &'static str) -> Manifest {
         "command plugin `{id}` is not in the builtin catalog"
     );
     Manifest::builtin(Slot::Command, id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MountedPlugin, Origin, Slot};
+
+    #[test]
+    fn mcp_and_extension_mounts_keep_their_origin() {
+        let mcp = MountedPlugin::mcp(Slot::Tool, "mcp__docs_search");
+        assert_eq!(mcp.slot, Slot::Tool);
+        assert_eq!(mcp.origin, Origin::Mcp);
+        assert_eq!(mcp.id, "mcp__docs_search");
+
+        let command = MountedPlugin::extension(Slot::Command, "plan");
+        assert_eq!(command.slot, Slot::Command);
+        assert_eq!(command.origin, Origin::Extension);
+        assert_eq!(command.id, "plan");
+    }
 }

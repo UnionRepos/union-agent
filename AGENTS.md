@@ -277,7 +277,7 @@ Session persistence + index (JSONL, default-enabled SQLite backend support)
 | `src/providers/gitlab.rs` | GitLab Duo backend implementation |
 | `src/providers/cursor.rs` | Cursor backend implementation |
 | `src/providers/mod.rs` | Provider factory and extension stream-simple bridge |
-| `src/plugins.rs` | Plugin contract. Tools, providers, and CLI subcommands share one slot and origin. Built-in tool names, provider route ids, and command names live here |
+| `src/plugins.rs` | Plugin contract. Tools, providers, and commands share one slot and origin. Built-in catalogs live here. MCP wrappers report `Origin::Mcp` from `Tool::plugin` while `ToolOrigin` stays `BuiltIn`. Extension slash commands mount as command plugins when indexed |
 | `src/tools.rs` | Tool trait, registry, and the core file/shell/search tools. Built-ins mount from `src/tools/builtin_plugins.rs` (36 total, tiered in `src/xdev.rs`; `subagent` is opt-in) |
 | `src/interactive_ftui.rs` | Default FrankenTUI interactive stack (feature `ftui`, on by default) |
 | `src/interactive.rs` | Classic charmed_rust TUI application state and event loop (`--classic`) |

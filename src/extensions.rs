@@ -12100,6 +12100,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerCommand: command name collision",
             )?;
+            mount_extension_command(name);
         }
         Ok(())
     }
@@ -26693,6 +26694,15 @@ fn build_compat_registration_hints(
             .or_insert(hints);
     }
     out
+}
+
+fn mount_extension_command(name: &str) {
+    let plugin = crate::plugins::MountedPlugin::extension(crate::plugins::Slot::Command, name);
+    tracing::debug!(
+        event = "ua.command.plugin",
+        id = %plugin.id,
+        origin = ?plugin.origin,
+    );
 }
 
 fn extract_slash_command_name(value: &Value) -> Option<String> {

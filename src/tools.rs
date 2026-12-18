@@ -640,6 +640,20 @@ pub trait Tool: Send + Sync {
         ToolOrigin::BuiltIn
     }
 
+    /// Catalog record for this tool.
+    ///
+    /// [`ToolOrigin`] stays the `setActiveTools` boundary. MCP wrappers still
+    /// answer [`ToolOrigin::BuiltIn`] there, and report
+    /// [`crate::plugins::Origin::Mcp`] from this method.
+    #[must_use]
+    fn plugin(&self) -> crate::plugins::MountedPlugin {
+        crate::plugins::MountedPlugin {
+            slot: crate::plugins::Slot::Tool,
+            origin: self.origin().plugin_origin(),
+            id: self.name().to_string(),
+        }
+    }
+
     /// Exact owner of a mounted MCP wrapper. Names alone cannot establish
     /// ownership: an extension or caller may deliberately use the same name.
     fn mcp_manager(&self) -> Option<&Arc<crate::mcp::McpManager>> {
@@ -657,8 +671,11 @@ pub enum ToolOrigin {
 }
 
 impl ToolOrigin {
-    /// Plugin-catalog origin. MCP wrappers still report [`Self::BuiltIn`], so
-    /// `setActiveTools` keeps them mounted.
+    /// Plugin-catalog origin for this enum.
+    ///
+    /// MCP wrappers stay [`Self::BuiltIn`] so `setActiveTools` keeps them
+    /// mounted. [`Tool::plugin`] is the record that says
+    /// [`crate::plugins::Origin::Mcp`].
     #[must_use]
     pub const fn plugin_origin(self) -> crate::plugins::Origin {
         match self {
@@ -6911,6 +6928,12 @@ impl ToolRegistry {
             {
                 continue;
             }
+            let plugin = next.plugin();
+            tracing::debug!(
+                event = "ua.tool.plugin",
+                id = %plugin.id,
+                origin = ?plugin.origin,
+            );
             next.bind_job_session_scope(self.job_session_scope.clone());
             next.bind_model_scope(self.model_scope.clone());
             next.bind_cost_scope(self.cost_scope.clone());

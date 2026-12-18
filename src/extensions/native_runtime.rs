@@ -126,10 +126,12 @@ impl NativeRustRuntimeState {
             }
 
             for command in &extension.snapshot.slash_commands {
-                if let Some(name) = extract_slash_command_name(command) {
-                    self.command_extension_index
-                        .entry(name)
-                        .or_insert(extension_index);
+                if let Some(name) = extract_slash_command_name(command)
+                    && let std::collections::hash_map::Entry::Vacant(entry) =
+                        self.command_extension_index.entry(name)
+                {
+                    super::mount_extension_command(entry.key());
+                    entry.insert(extension_index);
                 }
             }
 

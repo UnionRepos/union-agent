@@ -138,6 +138,10 @@ impl Tool for McpTool {
         Some(&self.manager)
     }
 
+    fn plugin(&self) -> crate::plugins::MountedPlugin {
+        crate::plugins::MountedPlugin::mcp(crate::plugins::Slot::Tool, self.name())
+    }
+
     fn effects(&self) -> ToolEffects {
         // MCP servers are external processes/network endpoints; calls may
         // mutate remote state, so they are scheduling barriers.
@@ -451,6 +455,10 @@ fn context_updates_output(result: Value) -> ToolOutput {
 impl Tool for McpContextTool {
     fn mcp_manager(&self) -> Option<&std::sync::Arc<McpManager>> {
         Some(&self.manager)
+    }
+
+    fn plugin(&self) -> crate::plugins::MountedPlugin {
+        crate::plugins::MountedPlugin::mcp(crate::plugins::Slot::Tool, self.name())
     }
 
     fn name(&self) -> &str {
@@ -819,6 +827,32 @@ mod tests {
             panic!("discovery must return one text result");
         };
         text.text.clone()
+    }
+
+    #[test]
+    fn mcp_wrappers_keep_builtin_tool_origin_and_report_mcp_plugins() {
+        let dir = tempfile::tempdir().expect("mcp plugin workspace");
+        let manager = std::sync::Arc::new(McpManager::new(
+            dir.path(),
+            dir.path(),
+            McpDiscovery {
+                servers: Vec::new(),
+                warnings: Vec::new(),
+            },
+        ));
+        let tool = catalog_publication_tool(&manager, "echo", 1);
+        assert_eq!(tool.origin(), crate::tools::ToolOrigin::BuiltIn);
+        let plugin = tool.plugin();
+        assert_eq!(plugin.slot, crate::plugins::Slot::Tool);
+        assert_eq!(plugin.origin, crate::plugins::Origin::Mcp);
+        assert!(plugin.id.contains("echo"), "{}", plugin.id);
+
+        let context = McpContextTool::new("docs", manager);
+        assert_eq!(context.origin(), crate::tools::ToolOrigin::BuiltIn);
+        let plugin = context.plugin();
+        assert_eq!(plugin.slot, crate::plugins::Slot::Tool);
+        assert_eq!(plugin.origin, crate::plugins::Origin::Mcp);
+        assert!(plugin.id.starts_with("mcp_context_"), "{}", plugin.id);
     }
 
     #[test]

@@ -1685,7 +1685,9 @@ mod tests {
                 "foreign boundary was granted: {path}"
             );
         }
-        assert!(!registry.is_registered(Path::new(r"C:\Users\Alice\.union-agent\context-mode-peer\db")));
+        assert!(!registry.is_registered(Path::new(
+            r"C:\Users\Alice\.union-agent\context-mode-peer\db"
+        )));
     }
 
     #[cfg(windows)]

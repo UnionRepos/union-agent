@@ -270,8 +270,14 @@ fn torn_tail_policy_omits_only_an_incomplete_final_object() {
     assert_eq!(json["tornTail"]["byteOffset"], original.len());
     assert_eq!(json["sourceBytes"], bytes.len());
     let mut text = Vec::new();
-    report.write_selected_text(RecoverySelection::Active, &mut text).unwrap();
-    assert!(String::from_utf8(text).unwrap().contains(&omitted.to_string()));
+    report
+        .write_selected_text(RecoverySelection::Active, &mut text)
+        .unwrap();
+    assert!(
+        String::from_utf8(text)
+            .unwrap()
+            .contains(&omitted.to_string())
+    );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
 
     // A short byte write can split any UTF-8 scalar inside a JSON string.
@@ -282,23 +288,26 @@ fn torn_tail_policy_omits_only_an_incomplete_final_object() {
         bytes.extend_from_slice(&"🦀".as_bytes()[..complete_bytes]);
         std::fs::write(&path, &bytes).unwrap();
         let report = recover_session_text_with_policy(&path, AllowTornTail).unwrap();
-        assert_eq!(report.torn_tail().unwrap().byte_offset, original.len() as u64);
+        assert_eq!(
+            report.torn_tail().unwrap().byte_offset,
+            original.len() as u64
+        );
         assert_eq!(report.selected_leaf(), Some("one"));
     }
     for invalid in [
-        b"{\"type\":\n".as_slice(),             // fully delimited damaged row
-        b"{\"type\":!",                         // illegal JSON token
-        b"{\"a\":0,\"a\":",                     // duplicate key before EOF
-        b"{\"text\":\"\xff",                    // invalid UTF-8
-        b"{\"text\":\"\xf0\x80",                // invalid scalar prefix inside a string
-        b"{\"text\":\xf0\x9f",                  // partial scalar outside a string
-        b"{\"text\":\"ok\"}\xf0\x9f",           // partial scalar after a complete record
-        b"{\"text\":\"\\\xf0\x9f",              // partial scalar after a JSON escape
-        b"{\"text\":\"\\uD800\xf0\x9f",         // unpaired surrogate before partial scalar
-        b"{\"text\":\"\\q",                     // invalid escape
-        b" [ {",                                // not an entry object
+        b"{\"type\":\n".as_slice(),              // fully delimited damaged row
+        b"{\"type\":!",                          // illegal JSON token
+        b"{\"a\":0,\"a\":",                      // duplicate key before EOF
+        b"{\"text\":\"\xff",                     // invalid UTF-8
+        b"{\"text\":\"\xf0\x80",                 // invalid scalar prefix inside a string
+        b"{\"text\":\xf0\x9f",                   // partial scalar outside a string
+        b"{\"text\":\"ok\"}\xf0\x9f",            // partial scalar after a complete record
+        b"{\"text\":\"\\\xf0\x9f",               // partial scalar after a JSON escape
+        b"{\"text\":\"\\uD800\xf0\x9f",          // unpaired surrogate before partial scalar
+        b"{\"text\":\"\\q",                      // invalid escape
+        b" [ {",                                 // not an entry object
         b"{\"id\":\"bad\",\"type\":\"future\"}", // valid JSON, invalid native record
-        b"{\"type\":\n{\"id\":",                // earlier corrupt row
+        b"{\"type\":\n{\"id\":",                 // earlier corrupt row
     ] {
         let mut bytes = original.clone();
         bytes.extend_from_slice(invalid);
@@ -365,7 +374,10 @@ fn torn_tail_recovery_keeps_graph_limits_and_whole_file_verification() {
     let path = dir.path().join("partial.jsonl");
     for (head, rows) in [
         (header(Some("cut")), vec![user("one", None, json!("saved"))]),
-        (header(None), vec![user("one", Some("cut"), json!("orphan"))]),
+        (
+            header(None),
+            vec![user("one", Some("cut"), json!("orphan"))],
+        ),
     ] {
         let mut bytes = transcript(&path, &head, &rows);
         bytes.extend_from_slice(br#"{"id":"cut","#);
@@ -414,7 +426,16 @@ fn source_row_retained_entry_and_node_limits_are_independent() {
         },
         Limits { nodes: 2, ..LIMITS },
     ] {
-        assert!(recover(&path, limits, &AgentCx::for_request(), RequireComplete, || {}).is_err());
+        assert!(
+            recover(
+                &path,
+                limits,
+                &AgentCx::for_request(),
+                RequireComplete,
+                || {}
+            )
+            .is_err()
+        );
     }
     assert!(recover_session_text(&path).is_ok());
 }
@@ -428,17 +449,29 @@ fn same_length_rewrite_and_same_name_replacement_are_refused() {
         .unwrap()
         .replace("before", "after!");
     assert_eq!(changed.len(), original.len());
-    let result = recover(&path, LIMITS, &AgentCx::for_request(), RequireComplete, || {
-        std::fs::write(&path, &changed).unwrap();
-    });
+    let result = recover(
+        &path,
+        LIMITS,
+        &AgentCx::for_request(),
+        RequireComplete,
+        || {
+            std::fs::write(&path, &changed).unwrap();
+        },
+    );
     assert!(result.is_err());
     assert_eq!(std::fs::read_to_string(&path).unwrap(), changed);
     std::fs::write(&path, &original).unwrap();
     let retained = dir.path().join("original.retained");
-    let result = recover(&path, LIMITS, &AgentCx::for_request(), RequireComplete, || {
-        std::fs::rename(&path, &retained).unwrap();
-        std::fs::write(&path, &original).unwrap();
-    });
+    let result = recover(
+        &path,
+        LIMITS,
+        &AgentCx::for_request(),
+        RequireComplete,
+        || {
+            std::fs::rename(&path, &retained).unwrap();
+            std::fs::write(&path, &original).unwrap();
+        },
+    );
     assert!(result.is_err());
     assert_eq!(std::fs::read(&retained).unwrap(), original);
 }

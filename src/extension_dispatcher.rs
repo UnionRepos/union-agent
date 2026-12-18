@@ -3083,7 +3083,8 @@ impl<C: SchedulerClock + 'static> ExtensionDispatcher<C> {
                     .get("input")
                     .cloned()
                     .unwrap_or_else(|| Value::Object(serde_json::Map::new()));
-                self.dispatch_tool(&payload.call_id, name, input, None).await
+                self.dispatch_tool(&payload.call_id, name, input, None)
+                    .await
             }
             Some(ProtocolHostcallMethod::Exec) => {
                 let Some(cmd) = payload

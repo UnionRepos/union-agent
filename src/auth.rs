@@ -5672,7 +5672,11 @@ fn kimi_device_id_paths() -> Option<(PathBuf, PathBuf)> {
     let primary = kimi_share_dir()?.join("device_id");
     let legacy = home_dir().map_or_else(
         || primary.clone(),
-        |home| home.join(".union-agent").join("agent").join("kimi-device-id"),
+        |home| {
+            home.join(".union-agent")
+                .join("agent")
+                .join("kimi-device-id")
+        },
     );
     Some((primary, legacy))
 }
@@ -7589,7 +7593,9 @@ mod tests {
             .expect("browser response");
         assert!(response.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(response.contains("Authorization successful"));
-        assert!(response.contains("You can close this browser tab and return to UnionAgent Agent."));
+        assert!(
+            response.contains("You can close this browser tab and return to UnionAgent Agent.")
+        );
         assert_oauth_callback_worker_retired(&io);
     }
 

@@ -342,7 +342,9 @@ fn shared_dispatch_external_find_requires_exec_but_inproc_find_remains_available
             );
             let external_ctx = test_host_call_context(&external, &http, &policy);
             let result = dispatch_host_call_shared(&external_ctx, call.clone()).await;
-            let error = result.error.expect("external find process capability denial");
+            let error = result
+                .error
+                .expect("external find process capability denial");
             assert_eq!(error.code, HostCallErrorCode::Denied);
             assert!(error.message.contains("'exec'"), "{error:?}");
 

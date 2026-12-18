@@ -227,7 +227,9 @@ fn worker_candidate(executable: &Path) -> Result<PathBuf> {
         return parent
             .parent()
             .map(|profile| profile.join(name))
-            .ok_or_else(|| invalid("Cannot locate the UnionAgent binary beside the test executable"));
+            .ok_or_else(|| {
+                invalid("Cannot locate the UnionAgent binary beside the test executable")
+            });
     }
     // Cargo's build-dir layout runs tests from `<profile>/build/<package>/<hash>/out/`
     // as `<test>-<hash>`, and uplifts the binary to `<profile>/`.

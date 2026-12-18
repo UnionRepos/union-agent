@@ -2088,7 +2088,8 @@ mod tests {
         let temp = tempfile::tempdir().expect("tempdir");
         let cwd = temp.path().join("proj");
         let global = temp.path().join("global");
-        std::fs::create_dir_all(cwd.join(".union-agent/mcp.json")).expect("non-regular config fixture");
+        std::fs::create_dir_all(cwd.join(".union-agent/mcp.json"))
+            .expect("non-regular config fixture");
         write(
             &global.join("mcp.json"),
             r#"{"mcpServers":{"fallback":{"command":"ok"}}}"#,
@@ -2097,7 +2098,10 @@ mod tests {
         let discovery = discover(&cwd, &global, &[], true);
         assert!(discovery.servers.is_empty());
         assert_eq!(discovery.warnings.len(), 1);
-        assert_eq!(discovery.warnings[0].source_file, cwd.join(".union-agent/mcp.json"));
+        assert_eq!(
+            discovery.warnings[0].source_file,
+            cwd.join(".union-agent/mcp.json")
+        );
         assert!(
             discovery.warnings[0]
                 .reason

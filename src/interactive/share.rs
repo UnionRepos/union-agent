@@ -460,7 +460,12 @@ fn sanitize_share_label(raw: &str, workspace_cwd: &str) -> String {
 /// Build a gist description from the optional session name and current time.
 pub(super) fn share_gist_description(session_name: Option<&str>) -> String {
     session_name.map_or_else(
-        || format!("UnionAgent session {}", Utc::now().format("%Y-%m-%dT%H:%M:%SZ")),
+        || {
+            format!(
+                "UnionAgent session {}",
+                Utc::now().format("%Y-%m-%dT%H:%M:%SZ")
+            )
+        },
         |name| format!("UnionAgent session: {name}"),
     )
 }

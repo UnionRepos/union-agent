@@ -82,7 +82,12 @@ mod unix {
             fs::metadata(&path).unwrap().permissions().mode() & 0o777,
             0o600
         );
-        assert_eq!(fs::read_dir(dir.path().join(".union-agent")).unwrap().count(), 1);
+        assert_eq!(
+            fs::read_dir(dir.path().join(".union-agent"))
+                .unwrap()
+                .count(),
+            1
+        );
     }
 
     #[test]

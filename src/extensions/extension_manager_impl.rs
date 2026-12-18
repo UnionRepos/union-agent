@@ -79,9 +79,8 @@ fn context_usage_for_branch(
                 Ok(None) => {}
             }
         }
-        trailing_tokens = trailing_tokens.and_then(|tail| {
-            tail.checked_add(extension_entry_tokens(entry)?)
-        });
+        trailing_tokens =
+            trailing_tokens.and_then(|tail| tail.checked_add(extension_entry_tokens(entry)?));
     }
     // Without a successful positive measurement, the extension cannot have a
     // persistent calibration anchor. Retain the native first-request estimate.
@@ -174,9 +173,7 @@ fn extension_message_tokens(message: &Value) -> Option<u64> {
             }
             chars
         }
-        Some("user" | "custom" | "toolResult") => {
-            extension_content_chars(message.get("content"))?
-        }
+        Some("user" | "custom" | "toolResult") => extension_content_chars(message.get("content"))?,
         Some("assistant") => {
             let Some(content) = message.get("content").filter(|value| !value.is_null()) else {
                 return Some(0);
@@ -213,7 +210,9 @@ fn extension_entry_tokens(entry: &Value) -> Option<u64> {
         }
         Some("branch_summary") => match entry.get("summary") {
             None | Some(Value::Null) => Some(0),
-            Some(summary) => extension_utf16_chars(summary.as_str()?).map(|chars| chars.div_ceil(4)),
+            Some(summary) => {
+                extension_utf16_chars(summary.as_str()?).map(|chars| chars.div_ceil(4))
+            }
         },
         _ => Some(0),
     }
@@ -6769,8 +6768,14 @@ mod context_usage_tests {
     #[test]
     fn context_usage_refuses_invalidated_foreign_and_ambiguous_measurements() {
         let mut branches = vec![
-            vec![anchor("p", "m"), json!({"type": "compaction", "summary": "changed"})],
-            vec![anchor("p", "m"), json!({"type": "context_edit", "targetId": "response"})],
+            vec![
+                anchor("p", "m"),
+                json!({"type": "compaction", "summary": "changed"}),
+            ],
+            vec![
+                anchor("p", "m"),
+                json!({"type": "context_edit", "targetId": "response"}),
+            ],
             vec![anchor("p", "m"), anchor("other-provider", "m")],
             vec![anchor("p", "m"), anchor("p", "m-alias")],
         ];
@@ -6799,7 +6804,10 @@ mod context_usage_tests {
         let usage = observe(vec![json!({"type": "compaction"}), anchor("p", "m")]);
         assert_eq!(usage["tokens"], 15_000);
         let mut older_message = anchor("p", "m");
-        older_message["message"].as_object_mut().unwrap().remove("api");
+        older_message["message"]
+            .as_object_mut()
+            .unwrap()
+            .remove("api");
         assert_eq!(observe(vec![older_message.clone()])["tokens"], 15_000);
         older_message["message"]["api"] = json!("");
         assert_eq!(observe(vec![older_message])["tokens"], 15_000);
@@ -6851,18 +6859,31 @@ mod context_usage_tests {
         for (message, expected) in [
             (json!({"role": "user", "content": ""}), 0),
             (json!({"role": "assistant", "content": null}), 0),
-            (json!({"role": "bashExecution", "command": "ls", "output": "file"}), 2),
+            (
+                json!({"role": "bashExecution", "command": "ls", "output": "file"}),
+                2,
+            ),
             (json!({"role": "compactionSummary", "summary": "12345"}), 2),
-            (json!({"role": "system", "content": "abcd",
+            (
+                json!({"role": "system", "content": "abcd",
                     "sections": {"identity": "efgh", "rules": "ijkl", "empty": ""},
-                    "toolsAdded": [{"name": "t"}]}), 7),
-            (json!({"role": "assistant", "content": [
-                {"type": "text", "text": "abcd", "textSignature": large},
-                {"type": "thinking", "thinking": "12345678", "thinkingSignature": large},
-                {"type": "toolCall", "name": "read", "arguments": {"q": "x"}}
-            ]}), 7),
+                    "toolsAdded": [{"name": "t"}]}),
+                7,
+            ),
+            (
+                json!({"role": "assistant", "content": [
+                    {"type": "text", "text": "abcd", "textSignature": large},
+                    {"type": "thinking", "thinking": "12345678", "thinkingSignature": large},
+                    {"type": "toolCall", "name": "read", "arguments": {"q": "x"}}
+                ]}),
+                7,
+            ),
         ] {
-            assert_eq!(extension_message_tokens(&message), Some(expected), "{message}");
+            assert_eq!(
+                extension_message_tokens(&message),
+                Some(expected),
+                "{message}"
+            );
         }
     }
 }

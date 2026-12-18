@@ -1134,7 +1134,10 @@ mod tests {
             &dir.path().join(".union-agent/settings.json"),
             r#"{"packages":["npm:left-pad"],"theme":"dark"}"#,
         );
-        write(&dir.path().join(".union-agent/extensions/hook.js"), "export {}\n");
+        write(
+            &dir.path().join(".union-agent/extensions/hook.js"),
+            "export {}\n",
+        );
         write(
             &dir.path().join(".union-agent/extensions/nested/util.ts"),
             "export const x = 1\n",
@@ -1180,7 +1183,10 @@ mod tests {
         assert_ne!(settings_changed.digest, extension_changed.digest);
 
         // A new extension file changes the digest.
-        write(&dir.path().join(".union-agent/extensions/new.js"), "export {}\n");
+        write(
+            &dir.path().join(".union-agent/extensions/new.js"),
+            "export {}\n",
+        );
         let extension_added = WorkspaceTrustSurface::scan(dir.path())
             .expect("scan")
             .expect("surface");
@@ -1249,7 +1255,10 @@ mod tests {
         );
 
         write(&project.join(".union-agent/agents/notes.txt"), "ignored");
-        write(&project.join(".union-agent/agents/nested/ignored.md"), "ignored");
+        write(
+            &project.join(".union-agent/agents/nested/ignored.md"),
+            "ignored",
+        );
         assert_eq!(
             first.digest,
             WorkspaceTrustSurface::scan(&cwd)
@@ -1362,7 +1371,10 @@ mod tests {
             accepted.agent_definition_entries.len(),
             MAX_TRUST_AGENT_DEFINITIONS
         );
-        write(&many.path().join(".union-agent/agents/overflow.md"), "profile");
+        write(
+            &many.path().join(".union-agent/agents/overflow.md"),
+            "profile",
+        );
         let error = WorkspaceTrustSurface::scan(many.path())
             .expect_err("definition count is bounded before file reads");
         assert!(error.to_string().contains("UA_AGENT_DEFINITION_LIMIT"));
@@ -1392,7 +1404,8 @@ mod tests {
         assert!(!displayed.contains('\u{1b}'));
         assert!(displayed.contains("\\n"));
         assert!(displayed.contains("\\u{1b}"));
-        std::fs::rename(&selected, cwd.join(".union-agent/agents.previous")).expect("retain old link");
+        std::fs::rename(&selected, cwd.join(".union-agent/agents.previous"))
+            .expect("retain old link");
         symlink(&second_root, &selected).expect("second origin");
         let second = WorkspaceTrustSurface::scan(&cwd)
             .expect("scan")
@@ -1434,14 +1447,17 @@ mod tests {
 
         let device = tempfile::tempdir().expect("tempdir");
         std::fs::create_dir_all(device.path().join(".union-agent")).expect("create project dir");
-        symlink("/dev/zero", device.path().join(".union-agent/mcp.json")).expect("create device symlink");
+        symlink("/dev/zero", device.path().join(".union-agent/mcp.json"))
+            .expect("create device symlink");
         let err = WorkspaceTrustSurface::scan(device.path())
             .expect_err("device symlinks must be rejected before opening");
         assert!(err.to_string().contains("not a regular file"));
 
         let controls = tempfile::tempdir().expect("tempdir");
         write(
-            &controls.path().join(".union-agent/extensions/evil\n\u{1b}[2J.js"),
+            &controls
+                .path()
+                .join(".union-agent/extensions/evil\n\u{1b}[2J.js"),
             "export {}\n",
         );
         let surface = WorkspaceTrustSurface::scan(controls.path())
@@ -1551,7 +1567,10 @@ mod tests {
             &dir.path().join(".union-agent/settings.json"),
             r#"{"packages":["npm:left-pad"]}"#,
         );
-        write(&dir.path().join(".union-agent/extensions/hook.js"), "export {}\n");
+        write(
+            &dir.path().join(".union-agent/extensions/hook.js"),
+            "export {}\n",
+        );
         dir
     }
 

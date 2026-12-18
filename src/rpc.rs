@@ -19622,7 +19622,10 @@ async fn apply_thinking_level_for_session(
     let admission = guard.provider_admission_gate();
     let _provider_authority = admission.acquire_transition_authority(cx).await?;
     let active_entry = guard.current_model_entry();
-    if active_entry.as_ref().is_some_and(ModelEntry::has_fixed_reasoning) {
+    if active_entry
+        .as_ref()
+        .is_some_and(ModelEntry::has_fixed_reasoning)
+    {
         return Err(Error::validation(
             "This model uses fixed reasoning and does not support an adjustable thinking level",
         ));
@@ -33905,8 +33908,7 @@ export default function init(ua) {
             .expect("runtime build");
         runtime.block_on(async {
             let fixed = fixed_reasoning_morse_entry();
-            let provider =
-                crate::providers::create_provider(&fixed, None).expect("Morse provider");
+            let provider = crate::providers::create_provider(&fixed, None).expect("Morse provider");
             let mut stored = Session::in_memory();
             stored.set_model_header(
                 Some(fixed.model.provider.clone()),
@@ -33916,9 +33918,9 @@ export default function init(ua) {
             stored.append_thinking_level_change("high".to_string());
             let before_entries = serde_json::to_value(&stored.entries).unwrap();
             let mut agent_session = build_test_agent_session_with_provider(stored, provider);
-            agent_session.set_model_registry(
-                crate::models::ModelRegistry::from_entries_for_tests(vec![fixed]),
-            );
+            agent_session.set_model_registry(crate::models::ModelRegistry::from_entries_for_tests(
+                vec![fixed],
+            ));
             agent_session.agent.stream_options_mut().thinking_level = Some(ThinkingLevel::High);
             let admission = agent_session.provider_admission_gate();
             let session = Arc::new(asupersync::sync::Mutex::new(agent_session));
@@ -33945,10 +33947,15 @@ export default function init(ua) {
                 let stored = guard.session.lock(cx.cx()).await.expect("stored session");
                 assert_eq!(stored.header.thinking_level.as_deref(), Some("high"));
                 assert_eq!(
-                    stored.effective_thinking_level_for_current_path().as_deref(),
+                    stored
+                        .effective_thinking_level_for_current_path()
+                        .as_deref(),
                     Some("high")
                 );
-                assert_eq!(serde_json::to_value(&stored.entries).unwrap(), before_entries);
+                assert_eq!(
+                    serde_json::to_value(&stored.entries).unwrap(),
+                    before_entries
+                );
             }
         });
     }
@@ -33962,8 +33969,7 @@ export default function init(ua) {
         runtime.block_on(async move {
             let temp = tempfile::tempdir().expect("tempdir");
             let fixed = fixed_reasoning_morse_entry();
-            let provider =
-                crate::providers::create_provider(&fixed, None).expect("Morse provider");
+            let provider = crate::providers::create_provider(&fixed, None).expect("Morse provider");
             let mut stored = Session::in_memory();
             stored.set_model_header(
                 Some(fixed.model.provider.clone()),
@@ -33972,9 +33978,9 @@ export default function init(ua) {
             );
             stored.append_thinking_level_change("high".to_string());
             let mut agent_session = build_test_agent_session_with_provider(stored, provider);
-            agent_session.set_model_registry(
-                crate::models::ModelRegistry::from_entries_for_tests(vec![fixed.clone()]),
-            );
+            agent_session.set_model_registry(crate::models::ModelRegistry::from_entries_for_tests(
+                vec![fixed.clone()],
+            ));
             agent_session.agent.stream_options_mut().thinking_level = Some(ThinkingLevel::High);
             let store = Arc::clone(&agent_session.session);
             let mut options = build_test_rpc_options(&handle, temp.path().join("auth.json"));
@@ -34032,7 +34038,10 @@ export default function init(ua) {
                 let cx = AgentCx::for_request();
                 let stored = store.lock(cx.cx()).await.expect("stored session");
                 assert_eq!(stored.header.thinking_level.as_deref(), Some("high"));
-                assert_eq!(serde_json::to_value(&stored.entries).unwrap(), before_entries);
+                assert_eq!(
+                    serde_json::to_value(&stored.entries).unwrap(),
+                    before_entries
+                );
             }
             drop(in_tx);
             server.await.expect("RPC shutdown");
@@ -34069,7 +34078,11 @@ export default function init(ua) {
                     advertised.compat = None;
                 }
                 let provider = providers::create_provider(&active, None).expect("provider");
-                let initial = if reasoning { ThinkingLevel::High } else { ThinkingLevel::Off };
+                let initial = if reasoning {
+                    ThinkingLevel::High
+                } else {
+                    ThinkingLevel::Off
+                };
                 let mut stored = Session::in_memory();
                 stored.set_model_header(
                     Some(active.model.provider.clone()),
@@ -34094,27 +34107,48 @@ export default function init(ua) {
                     Box::pin(run(agent_session, options, in_rx, out_tx)).await
                 });
 
-                let state = send_recv(&in_tx, &out_rx, r#"{"type":"get_state"}"#, "active metadata").await;
+                let state = send_recv(
+                    &in_tx,
+                    &out_rx,
+                    r#"{"type":"get_state"}"#,
+                    "active metadata",
+                )
+                .await;
                 assert_ok(&state, "get_state");
                 assert_eq!(state["data"]["model"], rpc_model_from_entry(&active));
                 assert_eq!(state["data"]["contextWindow"], 131_072);
                 let available = send_recv(
-                    &in_tx, &out_rx, r#"{"type":"get_available_models"}"#, "fresh available metadata",
-                ).await;
+                    &in_tx,
+                    &out_rx,
+                    r#"{"type":"get_available_models"}"#,
+                    "fresh available metadata",
+                )
+                .await;
                 assert_ok(&available, "get_available_models");
-                assert_eq!(available["data"]["models"][0], rpc_model_from_entry(&advertised));
+                assert_eq!(
+                    available["data"]["models"][0],
+                    rpc_model_from_entry(&advertised)
+                );
 
                 let changed = send_recv(
-                    &in_tx, &out_rx, r#"{"type":"set_thinking_level","level":"max"}"#, "active effort",
-                ).await;
+                    &in_tx,
+                    &out_rx,
+                    r#"{"type":"set_thinking_level","level":"max"}"#,
+                    "active effort",
+                )
+                .await;
                 if fixed {
                     assert_err(&changed, "set_thinking_level");
                 } else {
                     assert_ok(&changed, "set_thinking_level");
                 }
                 let cycled = send_recv(
-                    &in_tx, &out_rx, r#"{"type":"cycle_thinking_level"}"#, "active effort cycle",
-                ).await;
+                    &in_tx,
+                    &out_rx,
+                    r#"{"type":"cycle_thinking_level"}"#,
+                    "active effort cycle",
+                )
+                .await;
                 assert_ok(&cycled, "cycle_thinking_level");
                 if fixed || !reasoning {
                     assert_eq!(cycled.get("data"), Some(&Value::Null));
@@ -34122,15 +34156,25 @@ export default function init(ua) {
                     assert_eq!(cycled["data"]["level"], "off");
                 }
                 let state = send_recv(
-                    &in_tx, &out_rx, r#"{"type":"get_state"}"#, "unchanged installed configuration",
-                ).await;
+                    &in_tx,
+                    &out_rx,
+                    r#"{"type":"get_state"}"#,
+                    "unchanged installed configuration",
+                )
+                .await;
                 assert_ok(&state, "get_state");
                 assert_eq!(state["data"]["model"], rpc_model_from_entry(&active));
-                assert_eq!(state["data"]["thinkingLevel"], if fixed { "high" } else { "off" });
+                assert_eq!(
+                    state["data"]["thinkingLevel"],
+                    if fixed { "high" } else { "off" }
+                );
                 {
                     let cx = AgentCx::for_request();
                     let stored = store.lock(cx.cx()).await.expect("stored session");
-                    assert_eq!(stored.entries.len(), if !fixed && reasoning { 1 } else { 0 });
+                    assert_eq!(
+                        stored.entries.len(),
+                        if !fixed && reasoning { 1 } else { 0 }
+                    );
                 }
                 drop(in_tx);
                 server.await.expect("RPC shutdown");
@@ -34147,14 +34191,17 @@ export default function init(ua) {
             for reasoning in [false, true] {
                 let mut active = fixed_reasoning_morse_entry();
                 active.model.reasoning = reasoning;
-                active.compat = Some(serde_json::from_value(json!({
-                    "supportsReasoningEffort": true,
-                    "reasoningRequired": true,
-                    "thinkingLevelMap": {
-                        "off": null, "minimal": null, "low": "low", "medium": null,
-                        "high": null, "xhigh": null, "max": null
-                    }
-                })).expect("sparse reasoning capabilities"));
+                active.compat = Some(
+                    serde_json::from_value(json!({
+                        "supportsReasoningEffort": true,
+                        "reasoningRequired": true,
+                        "thinkingLevelMap": {
+                            "off": null, "minimal": null, "low": "low", "medium": null,
+                            "high": null, "xhigh": null, "max": null
+                        }
+                    }))
+                    .expect("sparse reasoning capabilities"),
+                );
                 let mut advertised = active.clone();
                 advertised.model.reasoning = true;
                 advertised.compat = None;
@@ -34179,9 +34226,18 @@ export default function init(ua) {
                 ));
                 let cx = AgentCx::for_request();
                 let effective = apply_thinking_level_for_session(
-                    Arc::clone(&session), shared, ThinkingLevel::Max, &cx,
-                ).await.expect("direct thinking request");
-                let expected = if reasoning { ThinkingLevel::Low } else { ThinkingLevel::Off };
+                    Arc::clone(&session),
+                    shared,
+                    ThinkingLevel::Max,
+                    &cx,
+                )
+                .await
+                .expect("direct thinking request");
+                let expected = if reasoning {
+                    ThinkingLevel::Low
+                } else {
+                    ThinkingLevel::Off
+                };
                 assert_eq!(effective, expected);
                 let guard = session.lock(&cx).await.expect("agent session");
                 assert_eq!(guard.agent.stream_options().thinking_level, Some(expected));
@@ -34213,16 +34269,21 @@ export default function init(ua) {
                 Some("off".to_string()),
             );
             let mut agent_session = build_test_agent_session_with_provider(stored, provider);
-            agent_session.set_model_registry(
-                crate::models::ModelRegistry::from_entries_for_tests(vec![first.clone(), selected.clone()]),
-            );
+            agent_session.set_model_registry(crate::models::ModelRegistry::from_entries_for_tests(
+                vec![first.clone(), selected.clone()],
+            ));
             let options = rpc_options_with_models(vec![first, selected.clone()]);
             let mut shared = RpcSharedState::new(&options.config);
             let admission = agent_session.provider_admission_gate();
             let cx = AgentCx::for_request();
-            let authority = admission.acquire_transition_authority(&cx).await.expect("authority");
+            let authority = admission
+                .acquire_transition_authority(&cx)
+                .await
+                .expect("authority");
             let result = cycle_model_for_rpc(&mut agent_session, &mut shared, &options, &authority)
-                .await.expect("cycle").expect("selected model");
+                .await
+                .expect("cycle")
+                .expect("selected model");
             assert_eq!(result.0.model.id, selected.model.id);
             let installed = agent_session.agent.provider();
             let key = agent_session.agent.stream_options().api_key.clone();
@@ -34231,19 +34292,32 @@ export default function init(ua) {
             advertised.model.context_window = 32_768;
             advertised.model.max_tokens = 2_048;
             advertised.api_key = Some("new-advertised-key".to_string());
-            agent_session.set_model_registry(
-                crate::models::ModelRegistry::from_entries_for_tests(vec![advertised]),
-            );
+            agent_session.set_model_registry(crate::models::ModelRegistry::from_entries_for_tests(
+                vec![advertised],
+            ));
             assert!(Arc::ptr_eq(&installed, &agent_session.agent.provider()));
-            let active = agent_session.current_model_entry().expect("bound selected entry");
+            let active = agent_session
+                .current_model_entry()
+                .expect("bound selected entry");
             assert_eq!(active.model.base_url, selected.model.base_url);
             assert_eq!(active.model.context_window, selected.model.context_window);
             assert_eq!(agent_session.agent.stream_options().api_key, key);
-            assert_eq!(agent_session.agent.stream_options().max_tokens, Some(selected.model.max_tokens));
-            let catalog = rpc_model_catalog(&agent_session, &options).expect("catalog");
-            let stored = agent_session.session.lock(cx.cx()).await.expect("stored session");
             assert_eq!(
-                catalog.active_entry(&agent_session, &stored).expect("active row").model.context_window,
+                agent_session.agent.stream_options().max_tokens,
+                Some(selected.model.max_tokens)
+            );
+            let catalog = rpc_model_catalog(&agent_session, &options).expect("catalog");
+            let stored = agent_session
+                .session
+                .lock(cx.cx())
+                .await
+                .expect("stored session");
+            assert_eq!(
+                catalog
+                    .active_entry(&agent_session, &stored)
+                    .expect("active row")
+                    .model
+                    .context_window,
                 selected.model.context_window,
             );
         });
@@ -34508,8 +34582,7 @@ export default function init(ua) {
                 .await;
                 assert_ok(&state, "get_state");
                 assert_eq!(
-                    state["data"]["model"]["baseUrl"],
-                    "https://extension-1.example.test/v1",
+                    state["data"]["model"]["baseUrl"], "https://extension-1.example.test/v1",
                     "publishing a catalog must not replace the installed provider"
                 );
                 assert_eq!(state["data"]["model"]["name"], "Live 1");
@@ -34543,11 +34616,18 @@ export default function init(ua) {
                 assert_ok(&selected, "set_model");
                 assert_eq!(selected["data"]["baseUrl"], route);
                 let installed = send_recv(
-                    &in_tx, &out_rx, r#"{"type":"get_state"}"#, "selected provider generation",
-                ).await;
+                    &in_tx,
+                    &out_rx,
+                    r#"{"type":"get_state"}"#,
+                    "selected provider generation",
+                )
+                .await;
                 assert_ok(&installed, "get_state");
                 assert_eq!(installed["data"]["model"]["baseUrl"], route);
-                assert_eq!(installed["data"]["model"]["name"], format!("Live {generation}"));
+                assert_eq!(
+                    installed["data"]["model"]["name"],
+                    format!("Live {generation}")
+                );
                 assert_eq!(installed["data"]["contextWindow"], context_window);
                 assert_eq!(
                     installed["data"]["thinkingLevel"],

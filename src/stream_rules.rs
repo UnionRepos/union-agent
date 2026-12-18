@@ -962,7 +962,10 @@ mod tests {
         );
         let mut override_rule = stream_rule("same", "PROJECT");
         override_rule.enabled = false;
-        write_rule_scope(&project.join(".union-agent/stream-rules.json"), vec![override_rule]);
+        write_rule_scope(
+            &project.join(".union-agent/stream-rules.json"),
+            vec![override_rule],
+        );
 
         let untrusted = StreamRuleSource::new(project.clone(), global.clone(), false)
             .load()

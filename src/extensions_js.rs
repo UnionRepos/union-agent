@@ -71,7 +71,9 @@ mod sqlite;
 mod storage;
 mod worktree_metadata;
 
-pub use package_resolution::{ModuleResolutionKind, ModuleResolutionRecord, ModuleResolutionSnapshot};
+pub use package_resolution::{
+    ModuleResolutionKind, ModuleResolutionRecord, ModuleResolutionSnapshot,
+};
 use package_resolution::{PackageError, PackageMode, ResolutionLog};
 
 macro_rules! compressed_js_literal {
@@ -4885,7 +4887,12 @@ fn runtime_disk_cache_dir() -> Option<PathBuf> {
             Some(PathBuf::from(raw))
         };
     }
-    dirs::home_dir().map(|home| home.join(".union-agent").join("agent").join("cache").join("modules"))
+    dirs::home_dir().map(|home| {
+        home.join(".union-agent")
+            .join("agent")
+            .join("cache")
+            .join("modules")
+    })
 }
 
 #[derive(Debug)]
@@ -5962,13 +5969,9 @@ pub(crate) fn inspect_package_resolution(
         .iter()
         .map(|root| crate::extensions::safe_canonicalize(root))
         .collect();
-    package_resolution::resolve(
-        importer,
-        specifier,
-        &roots,
-        PackageMode::Import,
-        &|path| roots.iter().any(|root| path.starts_with(root)),
-    )
+    package_resolution::resolve(importer, specifier, &roots, PackageMode::Import, &|path| {
+        roots.iter().any(|root| path.starts_with(root))
+    })
     .map_err(|error| error.to_string())
 }
 
@@ -6066,7 +6069,10 @@ fn runtime_package_resolution(
 fn npm_proxy_module_key(base: &str, spec: &str, mode: PackageMode) -> String {
     use sha2::Digest as _;
     let digest = sha2::Sha256::digest(format!("{mode:?}\0{base}\0{spec}"));
-    format!("unionjs-compat://npm/{}", crate::package_manager::hex_encode(&digest))
+    format!(
+        "unionjs-compat://npm/{}",
+        crate::package_manager::hex_encode(&digest)
+    )
 }
 
 struct ResolvedPackage {
@@ -6084,7 +6090,9 @@ fn resolve_package_request(
     if is_proxy_blocklisted_package(spec) {
         return Err(PackageError::new(
             "UNIONJS_SYSTEM_MODULE_UNAVAILABLE",
-            format!("system module '{spec}' has no supported implementation; use a supported Pi API"),
+            format!(
+                "system module '{spec}' has no supported implementation; use a supported Pi API"
+            ),
         ));
     }
     if let Some(path) = runtime_package_resolution(state, owner, base, spec, mode)? {
@@ -6098,7 +6106,9 @@ fn resolve_package_request(
         if !state.compat_scan_mode {
             return Err(PackageError::new(
                 "UNIONJS_PACKAGE_NOT_FOUND",
-                format!("dependency '{spec}' is not installed inside the extension source root; install a compatible package or handle the missing optional feature explicitly"),
+                format!(
+                    "dependency '{spec}' is not installed inside the extension source root; install a compatible package or handle the missing optional feature explicitly"
+                ),
             ));
         }
         if !should_auto_stub_package(
@@ -6110,7 +6120,9 @@ fn resolve_package_request(
         ) {
             return Err(PackageError::new(
                 "UNIONJS_PROXY_SOURCE_RESTRICTED",
-                format!("dependency '{spec}' is unavailable and this extension's source policy forbids a compatibility-scan substitute"),
+                format!(
+                    "dependency '{spec}' is unavailable and this extension's source policy forbids a compatibility-scan substitute"
+                ),
             ));
         }
         let canonical = canonical_virtual_module_specifier(spec);
@@ -6146,9 +6158,7 @@ fn resolve_package_request(
                 state.module_cache_counters.invalidations.saturating_add(1);
         }
     }
-    if first
-        && let Ok(mut events) = state.repair_events.lock()
-    {
+    if first && let Ok(mut events) = state.repair_events.lock() {
         events.push(ExtensionRepairEvent {
             extension_id: owner.unwrap_or("<unowned>").to_string(),
             pattern: RepairPattern::MissingNpmDep,
@@ -6175,7 +6185,10 @@ fn require_resolution_json(
     let owner = resolution_owner(ctx, state, base);
     let canonical = canonical_virtual_module_specifier(spec);
     let known_provider = !is_scan_only_virtual_module(canonical)
-        && state.borrow().static_virtual_modules.contains_key(canonical);
+        && state
+            .borrow()
+            .static_virtual_modules
+            .contains_key(canonical);
     let result = if known_provider {
         Ok(ResolvedPackage {
             name: canonical.to_string(),
@@ -6185,8 +6198,10 @@ fn require_resolution_json(
         resolve_package_request(state, owner.as_deref(), base, spec, PackageMode::Require)
     } else {
         let roots = state.borrow().canonical_extension_roots.clone();
-        let base_path = module_path_from_file_url(base)
-            .map_or_else(|| base.to_string(), |path| path.to_string_lossy().into_owned());
+        let base_path = module_path_from_file_url(base).map_or_else(
+            || base.to_string(),
+            |path| path.to_string_lossy().into_owned(),
+        );
         resolve_module_path(&base_path, spec, RepairMode::Off, &roots)
             .ok_or_else(|| {
                 PackageError::new(
@@ -6600,10 +6615,11 @@ impl JsModuleResolver for PiJsResolver {
         _attributes: Option<JsImportAttributes<'js>>,
     ) -> rquickjs::Result<String> {
         let requested = name.trim();
-        let (spec, package_mode) = requested.strip_prefix("unionjs-require:").map_or(
-            (requested, PackageMode::Import),
-            |specifier| (specifier, PackageMode::Require),
-        );
+        let (spec, package_mode) = requested
+            .strip_prefix("unionjs-require:")
+            .map_or((requested, PackageMode::Import), |specifier| {
+                (specifier, PackageMode::Require)
+            });
         if spec.is_empty() {
             return Err(rquickjs::Error::new_resolving(base, name));
         }
@@ -6667,13 +6683,8 @@ impl JsModuleResolver for PiJsResolver {
         // Missing npm packages are never repaired in production. Scan-only
         // substitutes retain provenance even when the virtual module is cached.
         if is_bare_package_specifier(spec) || spec.starts_with("node:") {
-            let result = resolve_package_request(
-                &self.state,
-                owner.as_deref(),
-                base,
-                spec,
-                package_mode,
-            );
+            let result =
+                resolve_package_request(&self.state, owner.as_deref(), base, spec, package_mode);
             return match result {
                 Ok(resolved) => {
                     record_module_resolution(
@@ -8302,11 +8313,12 @@ fn maybe_cjs_to_esm(source: &str) -> String {
 
     // Generate ESM imports for require targets
     for (i, spec) in specifiers.iter().enumerate() {
-        let import_spec = if is_bare_package_specifier(spec) && canonical_node_builtin(spec).is_none() {
-            format!("unionjs-require:{spec}")
-        } else {
-            spec.clone()
-        };
+        let import_spec =
+            if is_bare_package_specifier(spec) && canonical_node_builtin(spec).is_none() {
+                format!("unionjs-require:{spec}")
+            } else {
+                spec.clone()
+            };
         let _ = writeln!(output, "import * as __cjs_req_{i} from {import_spec:?};");
     }
 
@@ -24219,7 +24231,9 @@ impl<C: SchedulerClock + 'static> PiJsRuntime<C> {
             owner_extension_id,
             sqlite_state: Rc::new(RefCell::new(sqlite::SqliteRuntime::default())),
             compression_state: Rc::new(RefCell::new(compression::CompressionRuntime::default())),
-            crypto_state: Rc::new(RefCell::new(crate::crypto_shim::AsyncCryptoRuntime::default())),
+            crypto_state: Rc::new(RefCell::new(
+                crate::crypto_shim::AsyncCryptoRuntime::default(),
+            )),
             process_sessions,
         };
 
@@ -37228,10 +37242,7 @@ mod tests {
             // Role-aware costs use UTF-16 text length and 1,200 tokens per image.
             // The assistant costs 4 text + 8 thinking + 4 tool-name + 9 argument
             // characters. Its identifiers, signatures and usage have no weight.
-            assert_eq!(
-                probe["counts"],
-                json!([0, 2, 2, 0, 7, 1, 1, 2, 2, 2, 7, 0])
-            );
+            assert_eq!(probe["counts"], json!([0, 2, 2, 0, 7, 1, 1, 2, 2, 2, 7, 0]));
             assert_eq!(probe["imageCosts"], json!(vec![1201; 9]));
             assert_eq!(probe["textCosts"], json!([0, 1, 1, 2, 2, 3]));
             assert_eq!(probe["emptyEntryCosts"], json!([0, 0, 0, 0, 0]));
@@ -38768,12 +38779,18 @@ import { isIPv4 as netIsIpv4 } from "node:net";
     fn module_cache_key_changes_when_virtual_module_changes() {
         let static_modules = HashMap::new();
         let mut dynamic_modules = HashMap::new();
-        dynamic_modules.insert("unionjs://virt".to_string(), "export const x = 1;".to_string());
+        dynamic_modules.insert(
+            "unionjs://virt".to_string(),
+            "export const x = 1;".to_string(),
+        );
 
         let key_before = module_cache_key(&static_modules, &dynamic_modules, "unionjs://virt")
             .expect("virtual key should exist");
 
-        dynamic_modules.insert("unionjs://virt".to_string(), "export const x = 2;".to_string());
+        dynamic_modules.insert(
+            "unionjs://virt".to_string(),
+            "export const x = 2;".to_string(),
+        );
         let key_after = module_cache_key(&static_modules, &dynamic_modules, "unionjs://virt")
             .expect("virtual key should exist");
 
@@ -42287,7 +42304,10 @@ return checks;
                 .await
                 .expect_err("expected budget exceed");
 
-            assert!(err.to_string().contains("UnionJS execution budget exceeded"));
+            assert!(
+                err.to_string()
+                    .contains("UnionJS execution budget exceeded")
+            );
         });
     }
 
@@ -46201,13 +46221,10 @@ import("node:fs").then(fs => {
                 env: HashMap::from([("UA_EXT_COMPAT_SCAN".to_string(), "1".to_string())]),
                 ..PiJsRuntimeConfig::default()
             };
-            let runtime = PiJsRuntime::with_clock_and_config_with_policy(
-                Arc::clone(&clock),
-                config,
-                None,
-            )
-            .await
-            .expect("create runtime");
+            let runtime =
+                PiJsRuntime::with_clock_and_config_with_policy(Arc::clone(&clock), config, None)
+                    .await
+                    .expect("create runtime");
             runtime.add_extension_root(temp.path().to_path_buf());
             runtime
                 .eval(&format!(
@@ -50540,7 +50557,11 @@ globalThis.globHostDiscovery = { done: false };
             drain_until_idle(&runtime, &clock).await;
             let result = get_global_json(&runtime, "globHostDiscovery").await;
             assert_eq!(result["done"], json!(true), "{result}");
-            assert_eq!(result["checks"].as_array().map(Vec::len), Some(10), "{result}");
+            assert_eq!(
+                result["checks"].as_array().map(Vec::len),
+                Some(10),
+                "{result}"
+            );
             assert_eq!(
                 std::fs::read_to_string(root.join("src/main.rs")).expect("read host source"),
                 "native main",
@@ -56833,7 +56854,8 @@ return checks;
         futures::executor::block_on(async {
             let workspace = tempfile::tempdir().expect("workspace");
             let root = crate::extensions::safe_canonicalize(workspace.path());
-            std::fs::create_dir_all(root.join("scan/nested/empty")).expect("nested host directories");
+            std::fs::create_dir_all(root.join("scan/nested/empty"))
+                .expect("nested host directories");
             std::fs::create_dir_all(root.join("scan/private")).expect("foreign directory");
             std::fs::write(root.join("scan/alpha"), b"alpha").expect("host root file");
             std::fs::write(root.join("scan/nested/data"), [0_u8, 255, 65])
@@ -56899,7 +56921,13 @@ globalThis.hostEnumeration = { done: false };
             let result = get_global_json(&runtime, "hostEnumeration").await;
             assert_eq!(result["done"], json!(true), "{result}");
             let names = result["names"].as_array().expect("enumeration names");
-            for name in ["alpha", "nested", "nested/data", "nested/empty", "overlay-only"] {
+            for name in [
+                "alpha",
+                "nested",
+                "nested/data",
+                "nested/empty",
+                "overlay-only",
+            ] {
                 assert!(names.contains(&json!(name)), "missing {name}: {result}");
             }
             assert!(
@@ -56922,7 +56950,11 @@ globalThis.hostEnumeration = { done: false };
             {
                 assert!(names.contains(&json!("alias")));
                 assert!(names.contains(&json!("nested/back")));
-                assert_eq!(names.len(), 7, "directory symlink children are not traversed");
+                assert_eq!(
+                    names.len(),
+                    7,
+                    "directory symlink children are not traversed"
+                );
                 runtime
                     .eval(
                         r"
@@ -57318,8 +57350,11 @@ globalThis.persistentRecursiveCopy = { done: false };
             #[cfg(unix)]
             {
                 std::fs::create_dir_all(root.join("linked-source")).expect("linked source");
-                std::fs::write(root.join("linked-source/a-before-link"), b"must not be copied")
-                    .expect("earlier regular source");
+                std::fs::write(
+                    root.join("linked-source/a-before-link"),
+                    b"must not be copied",
+                )
+                .expect("earlier regular source");
                 std::os::unix::fs::symlink(
                     "../source/nested/payload.bin",
                     root.join("linked-source/z-link"),
@@ -57360,13 +57395,19 @@ globalThis.persistentLinkCopy = { done: false };
             let bytes = [0_u8, 255, 10, 128, 65];
             std::fs::write(root.join("source.bin"), bytes).expect("write source");
             for api in ["sync", "callback", "embedded", "module"] {
-                std::fs::write(root.join(format!("{api}-existing")), b"retained caller data")
-                    .expect("write existing destination");
+                std::fs::write(
+                    root.join(format!("{api}-existing")),
+                    b"retained caller data",
+                )
+                .expect("write existing destination");
                 std::fs::write(root.join(format!("{api}-overwrite")), b"replace this data")
                     .expect("write overwrite destination");
                 if matches!(api, "embedded" | "module") {
-                    std::fs::write(root.join(format!("{api}-cp-overwrite")), b"replace this data")
-                        .expect("write cp destination");
+                    std::fs::write(
+                        root.join(format!("{api}-cp-overwrite")),
+                        b"replace this data",
+                    )
+                    .expect("write cp destination");
                 }
             }
             let clock = Arc::new(DeterministicClock::new(0));
@@ -57437,12 +57478,14 @@ globalThis.persistentCopy = { done: false };
                     "{result}"
                 );
                 assert_eq!(
-                    std::fs::read(root.join(format!("{api}-existing"))).expect("read retained data"),
+                    std::fs::read(root.join(format!("{api}-existing")))
+                        .expect("read retained data"),
                     b"retained caller data"
                 );
                 for suffix in ["new", "overwrite"] {
                     assert_eq!(
-                        std::fs::read(root.join(format!("{api}-{suffix}"))).expect("read copied data"),
+                        std::fs::read(root.join(format!("{api}-{suffix}")))
+                            .expect("read copied data"),
                         bytes
                     );
                 }

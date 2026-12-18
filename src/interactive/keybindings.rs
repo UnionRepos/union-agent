@@ -2122,7 +2122,10 @@ mod tests {
             let command = format!("/thinking {level}");
             app.input.set_value(&command);
             let _ = app.handle_slash_command(SlashCommand::Thinking, level);
-            assert!(app.model_selection.is_none(), "fixed effort must not start a save");
+            assert!(
+                app.model_selection.is_none(),
+                "fixed effort must not start a save"
+            );
             assert_eq!(app.input.value(), command);
             assert_eq!(
                 app.status_message.as_deref(),
@@ -2138,14 +2141,21 @@ mod tests {
             Some("This model uses fixed reasoning (always on); its effort cannot be changed")
         );
         assert_eq!(
-            app.agent.try_lock().expect("agent").stream_options().thinking_level,
+            app.agent
+                .try_lock()
+                .expect("agent")
+                .stream_options()
+                .thinking_level,
             Some(crate::model::ThinkingLevel::Off)
         );
         {
             let session = app.session.try_lock().expect("session");
             assert_eq!(session.entries.len(), before_entries);
             assert_eq!(session.header.thinking_level.as_deref(), Some("off"));
-            assert!(app.format_session_info(&session).contains("thinking: fixed (always on)"));
+            assert!(
+                app.format_session_info(&session)
+                    .contains("thinking: fixed (always on)")
+            );
             // A busy session must not turn the mandatory-reasoning badge into Off.
             let input = app.render_input();
             assert!(input.contains("[thinking: fixed]"), "{input}");
@@ -2155,14 +2165,19 @@ mod tests {
         app.input.set_value("/new");
         let _ = app.handle_slash_command(SlashCommand::New, "");
         assert!(
-            app.status_message.as_deref().is_some_and(|status| {
-                status.contains("Thinking level: fixed (always on)")
-            }),
+            app.status_message
+                .as_deref()
+                .is_some_and(|status| { status.contains("Thinking level: fixed (always on)") }),
             "{:?}",
             app.status_message
         );
         assert_eq!(
-            app.session.try_lock().expect("new session").header.thinking_level.as_deref(),
+            app.session
+                .try_lock()
+                .expect("new session")
+                .header
+                .thinking_level
+                .as_deref(),
             Some("off"),
             "the internal no-effort sentinel must not be presented as disabled reasoning"
         );

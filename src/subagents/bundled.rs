@@ -122,7 +122,11 @@ mod tests {
         std::fs::create_dir_all(&cwd).expect("create workspace");
         write_definition(&global.join("agents"), "scout", "user scout");
         write_definition(&global.join("agents"), "custom", "custom user");
-        write_definition(&project.join(".union-agent/agents"), "scout", "project scout");
+        write_definition(
+            &project.join(".union-agent/agents"),
+            "scout",
+            "project scout",
+        );
         for (scope, expected) in [
             (AgentScope::Both, "project scout"),
             (AgentScope::Project, "project scout"),
@@ -136,7 +140,11 @@ mod tests {
                 !matches!(scope, AgentScope::Project)
             );
         }
-        write_definition(&cwd.join(".union-agent/agents"), "reviewer", "nearest reviewer");
+        write_definition(
+            &cwd.join(".union-agent/agents"),
+            "reviewer",
+            "nearest reviewer",
+        );
         let agents =
             discover_agents_with_roots(&cwd, &global, AgentScope::Both, true).expect("nearest");
         assert_eq!(agents["scout"].description, "user scout");

@@ -10,8 +10,8 @@
 
 use super::{
     KDF_MAX_OUTPUT_BYTES, KDF_MAX_PBKDF2_ITERATIONS, KDF_MAX_SCRYPT_LOG_N,
-    KDF_MAX_SCRYPT_MEM_BYTES, KDF_MAX_SCRYPT_P, KDF_MAX_SCRYPT_R, ScryptParams, Sha256,
-    hex_lower, pbkdf2_hmac, scrypt,
+    KDF_MAX_SCRYPT_MEM_BYTES, KDF_MAX_SCRYPT_P, KDF_MAX_SCRYPT_R, ScryptParams, Sha256, hex_lower,
+    pbkdf2_hmac, scrypt,
 };
 use rquickjs::prelude::Func;
 use std::cell::RefCell;
@@ -551,7 +551,9 @@ mod tests {
         assert!(runtime.poll(pbkdf2_id).is_err());
 
         let scrypt_id = runtime
-            .submit(Box::new(|| derive_scrypt(b"password", b"salt", 16, 4, 8, 1)))
+            .submit(Box::new(|| {
+                derive_scrypt(b"password", b"salt", 16, 4, 8, 1)
+            }))
             .expect("admit scrypt");
         assert_eq!(
             complete(&mut runtime, scrypt_id)["value"],
@@ -699,7 +701,10 @@ mod tests {
         while counts.workers.load(Ordering::Acquire) != 0
             || counts.jobs.load(Ordering::Acquire) != 0
         {
-            assert!(Instant::now() < deadline, "worker permits were not released");
+            assert!(
+                Instant::now() < deadline,
+                "worker permits were not released"
+            );
             std::thread::yield_now();
         }
     }

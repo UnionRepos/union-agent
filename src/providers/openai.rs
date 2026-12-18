@@ -1618,8 +1618,7 @@ where
             // failure to a later EOF or waiting indefinitely for more data.
             // Usage above is observed first, and Error withholds staged tools.
             // Other gateways may still send usage after their error frame.
-            if !response_complete
-                && canonical_provider_id(&self.partial.provider) == Some("morse")
+            if !response_complete && canonical_provider_id(&self.partial.provider) == Some("morse")
             {
                 self.finish_response();
                 return Ok(());
@@ -4537,7 +4536,13 @@ mod tests {
                 ..Default::default()
             }));
         for (api, source_provider, source_model, signature, expected) in [
-            ("openai-completions", "morse", model, None, "native-reasoning"),
+            (
+                "openai-completions",
+                "morse",
+                model,
+                None,
+                "native-reasoning",
+            ),
             ("openai-responses", "morse", model, None, ""),
             ("openai-completions", "other-provider", model, None, ""),
             ("openai-completions", "morse", "other-model", None, ""),
@@ -6105,9 +6110,8 @@ mod tests {
             } else {
                 partial["usage"] = usage;
             }
-            let body = format!(
-                "data: {partial}\n\ndata: {failure}\n\ndata: {{unread invalid tail}}\n\n"
-            );
+            let body =
+                format!("data: {partial}\n\ndata: {failure}\n\ndata: {{unread invalid tail}}\n\n");
             // Never provide EOF: the documented error event itself must end
             // the response, release the source, and ignore any buffered tail.
             let source = stream::iter([Ok(body.into_bytes())]).chain(stream::pending());
@@ -6149,10 +6153,11 @@ mod tests {
             assert!(message.content.iter().any(|block| {
                 matches!(block, ContentBlock::Text(text) if text.text == "Partial answer")
             }));
-            assert!(!events.iter().any(|event| matches!(
-                event,
-                StreamEvent::ToolCallEnd { .. }
-            )));
+            assert!(
+                !events
+                    .iter()
+                    .any(|event| matches!(event, StreamEvent::ToolCallEnd { .. }))
+            );
             assert_eq!(message.usage.input, 7);
             assert_eq!(message.usage.cache_read, 5);
             assert_eq!(message.usage.output, 3);

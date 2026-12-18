@@ -254,7 +254,11 @@ fn kimi_device_id_paths() -> Option<(std::path::PathBuf, std::path::PathBuf)> {
     let primary = kimi_share_dir()?.join("device_id");
     let legacy = home_dir().map_or_else(
         || primary.clone(),
-        |home| home.join(".union-agent").join("agent").join("kimi-device-id"),
+        |home| {
+            home.join(".union-agent")
+                .join("agent")
+                .join("kimi-device-id")
+        },
     );
     Some((primary, legacy))
 }
@@ -746,10 +750,7 @@ impl Provider for AnthropicProvider {
                 .header("x-app", "cli")
                 .header(
                     "user-agent",
-                    format!(
-                        "union_agent/{} (external, cli)",
-                        env!("CARGO_PKG_VERSION")
-                    ),
+                    format!("union_agent/{} (external, cli)", env!("CARGO_PKG_VERSION")),
                 );
         } else if kimi_oauth_token {
             request = request.header(

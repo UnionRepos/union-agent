@@ -9917,11 +9917,8 @@ mod tests {
         let route = resolve_model_catalog_provider_config("openai", &models_path)
             .expect("resolve OpenAI route")
             .expect("built-in OpenAI route");
-        let mut provider = fetched_provider_json(
-            "openai",
-            &route,
-            &["gpt-5.6", "gpt-4o", "new-live-model"],
-        );
+        let mut provider =
+            fetched_provider_json("openai", &route, &["gpt-5.6", "gpt-4o", "new-live-model"]);
         let advertised = serde_json::json!({
             "input": ["text"],
             "contextWindow": 32768,
@@ -9947,7 +9944,10 @@ mod tests {
             assert_eq!(entry.model.context_window, 32768);
             assert_eq!(entry.model.max_tokens, 8192);
             assert_eq!(
-                entry.compat.as_ref().and_then(|compat| compat.supports_tools),
+                entry
+                    .compat
+                    .as_ref()
+                    .and_then(|compat| compat.supports_tools),
                 Some(false)
             );
         }
@@ -10001,7 +10001,9 @@ mod tests {
         let narrowed = registry.find("openai", "gpt-5.6").expect("narrowed model");
         assert_eq!(narrowed.model.context_window, 4096);
         assert_eq!(narrowed.model.max_tokens, 4096);
-        let output_only = registry.find("openai", "gpt-4o").expect("output-only model");
+        let output_only = registry
+            .find("openai", "gpt-4o")
+            .expect("output-only model");
         let existing = baseline.find("openai", "gpt-4o").expect("baseline model");
         assert_eq!(
             output_only.model.context_window,
@@ -10049,7 +10051,9 @@ mod tests {
 
         let registry = ModelRegistry::load(&auth, Some(models_path.clone()));
         assert_eq!(registry.error(), None);
-        let model = registry.find("morse", "manual-model").expect("model override");
+        let model = registry
+            .find("morse", "manual-model")
+            .expect("model override");
         assert_eq!(model.model.input, vec![InputType::Text]);
         assert_eq!(model.model.context_window, 64000);
         assert_eq!(model.model.max_tokens, 32768);
@@ -10060,7 +10064,10 @@ mod tests {
         let provider = registry
             .find("morse", "provider-override-model")
             .expect("provider override");
-        assert_eq!(provider.model.input, vec![InputType::Text, InputType::Image]);
+        assert_eq!(
+            provider.model.input,
+            vec![InputType::Text, InputType::Image]
+        );
         assert_eq!(provider.model.context_window, 262144);
         assert_eq!(
             provider.model.max_tokens, 16384,
@@ -10556,16 +10563,26 @@ mod tests {
         let mut generic = entry.clone();
         generic.model.provider = "anthropic".to_string();
         assert!(!generic.has_fixed_reasoning());
-        assert_eq!(generic.available_thinking_levels(), vec![ThinkingLevel::Off]);
+        assert_eq!(
+            generic.available_thinking_levels(),
+            vec![ThinkingLevel::Off]
+        );
         let mut nonreasoning = entry.clone();
         nonreasoning.model.reasoning = false;
         assert!(!nonreasoning.has_fixed_reasoning());
-        assert_eq!(nonreasoning.available_thinking_levels(), vec![ThinkingLevel::Off]);
+        assert_eq!(
+            nonreasoning.available_thinking_levels(),
+            vec![ThinkingLevel::Off]
+        );
         let mut optional = entry.clone();
         optional.compat.as_mut().expect("compat").reasoning_required = Some(false);
         assert!(!optional.has_fixed_reasoning());
         let mut enabled = entry.clone();
-        enabled.compat.as_mut().expect("compat").supports_reasoning_effort = Some(true);
+        enabled
+            .compat
+            .as_mut()
+            .expect("compat")
+            .supports_reasoning_effort = Some(true);
         assert!(!enabled.has_fixed_reasoning());
         let mut partial = entry.clone();
         partial

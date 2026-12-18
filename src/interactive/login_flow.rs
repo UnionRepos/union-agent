@@ -225,7 +225,9 @@ result in account suspension/ban. Prefer using an Anthropic API key (ANTHROPIC_A
             message.push_str(&instructions);
             message.push('\n');
         }
-        message.push_str("\nPaste the callback URL or authorization code into UnionAgent to continue.");
+        message.push_str(
+            "\nPaste the callback URL or authorization code into UnionAgent to continue.",
+        );
     }
 
     Ok(LoginStart::Pending {

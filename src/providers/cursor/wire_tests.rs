@@ -1159,7 +1159,10 @@ fn cursor_refuses_invalid_headers_and_oversized_context_before_transport() {
             vec![("X-Route", "one"), ("x-route", "two")],
             "Conflicting values",
         ),
-        (vec![("Content-Type", "application/json")], "Connect framing"),
+        (
+            vec![("Content-Type", "application/json")],
+            "Connect framing",
+        ),
         (vec![("HOST", "different-authority")], "configured endpoint"),
         (
             vec![("Connect-Content-Encoding", "gzip")],

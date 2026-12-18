@@ -30,19 +30,6 @@
 
 use super::logging::{LogLevel, TestLogger};
 use futures::{FutureExt, StreamExt, pin_mut};
-use union_agent::auth::AuthStorage;
-use union_agent::config::Config;
-use union_agent::http::client::Client;
-use union_agent::model::{Message, StreamEvent, ThinkingLevel, Usage, UserContent, UserMessage};
-use union_agent::models::{ModelEntry, ModelRegistry, default_models_path};
-use union_agent::provider::{Context, Provider, StreamOptions};
-use union_agent::provider_metadata::provider_auth_env_keys;
-use union_agent::providers::anthropic::AnthropicProvider;
-use union_agent::providers::gemini::GeminiProvider;
-use union_agent::providers::openai::OpenAIProvider;
-use union_agent::providers::openai_responses::OpenAIResponsesProvider;
-use union_agent::providers::{normalize_openai_base, normalize_openai_responses_base};
-use union_agent::vcr::{Cassette, VcrMode, VcrRecorder};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -57,6 +44,19 @@ use std::sync::{Mutex, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 use tempfile::TempDir;
+use union_agent::auth::AuthStorage;
+use union_agent::config::Config;
+use union_agent::http::client::Client;
+use union_agent::model::{Message, StreamEvent, ThinkingLevel, Usage, UserContent, UserMessage};
+use union_agent::models::{ModelEntry, ModelRegistry, default_models_path};
+use union_agent::provider::{Context, Provider, StreamOptions};
+use union_agent::provider_metadata::provider_auth_env_keys;
+use union_agent::providers::anthropic::AnthropicProvider;
+use union_agent::providers::gemini::GeminiProvider;
+use union_agent::providers::openai::OpenAIProvider;
+use union_agent::providers::openai_responses::OpenAIResponsesProvider;
+use union_agent::providers::{normalize_openai_base, normalize_openai_responses_base};
+use union_agent::vcr::{Cassette, VcrMode, VcrRecorder};
 
 /// Test harness providing temp directories, logging, and cleanup.
 pub struct TestHarness {
@@ -1378,7 +1378,10 @@ pub fn create_openrouter_provider(
     create_openai_provider(entry, client)
 }
 
-pub fn create_xai_provider(entry: &ModelEntry, client: Client) -> union_agent::PiResult<Arc<dyn Provider>> {
+pub fn create_xai_provider(
+    entry: &ModelEntry,
+    client: Client,
+) -> union_agent::PiResult<Arc<dyn Provider>> {
     create_openai_provider(entry, client)
 }
 
@@ -1389,7 +1392,10 @@ pub fn create_deepseek_provider(
     create_openai_provider(entry, client)
 }
 
-pub fn create_live_provider(entry: &ModelEntry, client: Client) -> union_agent::PiResult<Arc<dyn Provider>> {
+pub fn create_live_provider(
+    entry: &ModelEntry,
+    client: Client,
+) -> union_agent::PiResult<Arc<dyn Provider>> {
     match entry.model.provider.as_str() {
         "anthropic" => Ok(create_anthropic_provider(entry, client)),
         "openai" => create_openai_provider(entry, client),

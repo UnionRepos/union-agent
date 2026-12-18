@@ -1589,11 +1589,10 @@ mod tests {
     fn generated_ed25519_der_matches_rfc8032_key_and_signature() {
         // RFC 8032 section 7.1, test 1. These are published disposable bytes,
         // independently pinning key derivation and RFC 8410 serialization.
-        let seed: [u8; 32] = hex_decode(
-            "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
-        )
-        .try_into()
-        .expect("RFC seed length");
+        let seed: [u8; 32] =
+            hex_decode("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+                .try_into()
+                .expect("RFC seed length");
         let encoded = ed25519_keypair_from_seed(&seed).expect("derive RFC key pair");
         assert_eq!(
             hex_lower(&encoded.public_key),
@@ -1665,7 +1664,11 @@ mod tests {
                     &ring::signature::ED25519,
                     ed25519_public_key_from_spki(&public)?,
                 );
-                assert!(verifier.verify(b"fresh key pair", signature.as_ref()).is_ok());
+                assert!(
+                    verifier
+                        .verify(b"fresh key pair", signature.as_ref())
+                        .is_ok()
+                );
                 let other_public =
                     hex_decode(second["publicKey"].as_str().expect("second public hex"));
                 let other_verifier = UnparsedPublicKey::new(

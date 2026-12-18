@@ -570,7 +570,9 @@ fn package_resolution_finding(
         ),
         Ok(None) => (
             FindingSeverity::Warning,
-            format!("Package `{specifier}` is not installed within the extension source root; production will refuse a required import"),
+            format!(
+                "Package `{specifier}` is not installed within the extension source root; production will refuse a required import"
+            ),
             "Install or bundle the real dependency under the extension root, or explicitly handle the feature as optional. Repair mode does not supply working package code.",
         ),
         Err(error) => (
@@ -579,7 +581,9 @@ fn package_resolution_finding(
             "Correct the package entry or exports declaration and keep the resolved file inside the extension source root. An export restriction cannot be bypassed with a scan proxy.",
         ),
     };
-    let (file, line) = location.map_or((None, None), |(file, line)| (Some(file.clone()), Some(*line)));
+    let (file, line) = location.map_or((None, None), |(file, line)| {
+        (Some(file.clone()), Some(*line))
+    });
     PreflightFinding {
         severity,
         category: FindingCategory::ModuleCompat,
@@ -830,10 +834,8 @@ impl<'a> PreflightAnalyzer<'a> {
                 // Extract the module specifier from the message
                 if let Some(spec) = extract_specifier_from_message(&fl.message) {
                     for evidence in &fl.evidence {
-                        seen_modules.insert((
-                            spec.clone(),
-                            Some((evidence.file.clone(), evidence.line)),
-                        ));
+                        seen_modules
+                            .insert((spec.clone(), Some((evidence.file.clone(), evidence.line))));
                     }
                     if fl.evidence.is_empty() {
                         seen_modules.insert((spec, None));

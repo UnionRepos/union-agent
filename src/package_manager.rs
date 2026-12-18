@@ -5504,7 +5504,8 @@ mod tests {
         run_async(async {
             let temp_dir = tempfile::tempdir().expect("tempdir");
             let project_root = temp_dir.path().join("project");
-            fs::create_dir_all(project_root.join(".union-agent")).expect("create project settings dir");
+            fs::create_dir_all(project_root.join(".union-agent"))
+                .expect("create project settings dir");
 
             let package_root = temp_dir.path().join("pkg");
             fs::create_dir_all(package_root.join("extensions")).expect("create extensions dir");
@@ -5688,7 +5689,8 @@ mod tests {
         run_async(async {
             let temp_dir = tempfile::tempdir().expect("tempdir");
             let project_root = temp_dir.path().join("project");
-            fs::create_dir_all(project_root.join(".union-agent")).expect("create project settings dir");
+            fs::create_dir_all(project_root.join(".union-agent"))
+                .expect("create project settings dir");
             fs::create_dir_all(project_root.join(".union-agent/extensions"))
                 .expect("create project extension dir");
 
@@ -8493,7 +8495,8 @@ mod tests {
         run_async(async {
             let temp_dir = tempfile::tempdir().expect("tempdir");
             let project_root = temp_dir.path().join("project");
-            fs::create_dir_all(project_root.join(".union-agent")).expect("create project settings dir");
+            fs::create_dir_all(project_root.join(".union-agent"))
+                .expect("create project settings dir");
 
             // Pre-install a project-scoped npm package satisfying its range.
             let installed = project_root

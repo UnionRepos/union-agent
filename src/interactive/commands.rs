@@ -4628,16 +4628,21 @@ result in account suspension/ban. Prefer using an Anthropic API key (ANTHROPIC_A
         let event_tx = self.event_tx.clone();
         let task_cx = Cx::current().unwrap_or_else(Cx::for_request);
         let display_work = work.clone();
-        runtime.spawn(union_agent::agent_hub::with_registry(Arc::clone(&hub), async move {
-            let event = match tool.run_background_tan(&work).await {
-                Ok(completion) => Self::completed_tan_event(owner_session_id, &completion, &hub),
-                Err(err) => PiMsg::SessionSystemNote {
-                    owner_session_id,
-                    message: format!("(/tan failed)\n{err}"),
-                },
-            };
-            let _ = crate::interactive::enqueue_pi_event(&event_tx, &task_cx, event).await;
-        }));
+        runtime.spawn(union_agent::agent_hub::with_registry(
+            Arc::clone(&hub),
+            async move {
+                let event = match tool.run_background_tan(&work).await {
+                    Ok(completion) => {
+                        Self::completed_tan_event(owner_session_id, &completion, &hub)
+                    }
+                    Err(err) => PiMsg::SessionSystemNote {
+                        owner_session_id,
+                        message: format!("(/tan failed)\n{err}"),
+                    },
+                };
+                let _ = crate::interactive::enqueue_pi_event(&event_tx, &task_cx, event).await;
+            },
+        ));
 
         self.messages.push(ConversationMessage {
             role: MessageRole::System,
@@ -6687,9 +6692,10 @@ mod tests {
                 .is_empty(),
             "another live handle of the saved session must not consume this follow-up"
         );
-        let origin_notices = runtime().block_on(union_agent::agent_hub::with_registry(origin_hub, async {
-            union_agent::jobs::take_completion_notices(&origin_session_id)
-        }));
+        let origin_notices = runtime()
+            .block_on(union_agent::agent_hub::with_registry(origin_hub, async {
+                union_agent::jobs::take_completion_notices(&origin_session_id)
+            }));
         assert_eq!(
             origin_notices.len(),
             1,

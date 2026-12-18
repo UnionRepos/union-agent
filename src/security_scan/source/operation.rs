@@ -266,7 +266,11 @@ mod tests {
                 b"previous complete report"
             );
             assert!(!dir.path().join("late.sarif").exists());
-            assert!(!dir.path().join(".union-agent/security-dispositions.json").exists());
+            assert!(
+                !dir.path()
+                    .join(".union-agent/security-dispositions.json")
+                    .exists()
+            );
         }
     }
 

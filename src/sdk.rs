@@ -1623,7 +1623,9 @@ pub enum SessionTransport {
     RpcSubprocess(RpcTransportClient),
     /// Shutdown has started and the live handle is no longer accessible.
     /// A failure is retained when cleanup failed or its future was abandoned.
-    Closed { failure: Option<String> },
+    Closed {
+        failure: Option<String>,
+    },
 }
 
 impl SessionTransport {
@@ -3490,12 +3492,8 @@ impl AgentSessionHandle {
             {
                 let save = async {
                     let cx = crate::agent_cx::AgentCx::for_current_or_request();
-                    let mut session = self
-                        .session
-                        .session
-                        .lock(cx.cx())
-                        .await
-                        .map_err(|error| {
+                    let mut session =
+                        self.session.session.lock(cx.cx()).await.map_err(|error| {
                             Error::session(format!("final shutdown session lock failed: {error}"))
                         })?;
                     session.flush_autosave_on_shutdown().await
@@ -6231,7 +6229,10 @@ printf '{"type":"response","id":"rpc-5","command":"probe","success":true,"data":
                 release.send(()).expect("pipe cleanup still pending");
                 shutdown.await.unwrap_err().to_string()
             });
-            assert!(error.contains("graceful shutdown was interrupted"), "{error}");
+            assert!(
+                error.contains("graceful shutdown was interrupted"),
+                "{error}"
+            );
             let repeated = run_async(transport.shutdown()).unwrap_err();
             assert_eq!(repeated.to_string(), error);
         }
@@ -9208,7 +9209,8 @@ printf '{"type":"response","id":"rpc-5","command":"probe","success":true,"data":
             (false, Some(all_optional), true, false),
         ] {
             let tmp = tempdir().expect("tempdir");
-            std::fs::create_dir_all(tmp.path().join(".union-agent")).expect("project settings directory");
+            std::fs::create_dir_all(tmp.path().join(".union-agent"))
+                .expect("project settings directory");
             std::fs::write(
                 tmp.path().join(".union-agent/settings.json"),
                 serde_json::json!({
@@ -10549,7 +10551,8 @@ printf sdk-owned-command-key
         std::fs::create_dir_all(cwd.join(".union-agent/extensions")).expect("project resources");
         std::fs::create_dir_all(&global_dir).expect("global directory");
         std::fs::write(global_dir.join("settings.json"), global_settings).expect("global settings");
-        std::fs::write(cwd.join(".union-agent/settings.json"), project_settings).expect("project settings");
+        std::fs::write(cwd.join(".union-agent/settings.json"), project_settings)
+            .expect("project settings");
         std::fs::write(
             cwd.join(".union-agent/extensions/trust_guard.js"),
             "export default function init() {}\n",
@@ -10904,7 +10907,8 @@ printf sdk-owned-command-key
     fn sessions_apply_the_configured_secrets_settings() {
         let session_with = |settings: &str| {
             let tmp = tempdir().expect("tempdir");
-            std::fs::create_dir_all(tmp.path().join(".union-agent")).expect("create project config dir");
+            std::fs::create_dir_all(tmp.path().join(".union-agent"))
+                .expect("create project config dir");
             std::fs::write(tmp.path().join(".union-agent/settings.json"), settings)
                 .expect("write project settings");
             let mut options = hermetic_session_options(tmp.path());
@@ -10990,7 +10994,8 @@ printf sdk-owned-command-key
     fn sessions_use_the_configured_queue_modes() {
         let modes_for = |mode: &str| {
             let tmp = tempdir().expect("tempdir");
-            std::fs::create_dir_all(tmp.path().join(".union-agent")).expect("create project config dir");
+            std::fs::create_dir_all(tmp.path().join(".union-agent"))
+                .expect("create project config dir");
             std::fs::write(
                 tmp.path().join(".union-agent/settings.json"),
                 format!(r#"{{"steeringMode":"{mode}","followUpMode":"{mode}"}}"#),
@@ -13082,7 +13087,9 @@ done
 
             run_async(async {
                 manager.trust("sdk-peer").await.expect("start owned server");
-                peer.trust("sdk-peer").await.expect("start independent peer");
+                peer.trust("sdk-peer")
+                    .await
+                    .expect("start independent peer");
                 assert!(Arc::ptr_eq(
                     &manager,
                     &handle.mcp_manager().expect("prebuilt MCP owner")
@@ -13120,7 +13127,10 @@ done
                     .call_tool("sdk-peer", "probe", serde_json::json!({}))
                     .await
                     .expect_err("retained manager is terminal");
-                assert!(error.to_string().contains("MCP_MANAGER_SHUTDOWN"), "{error}");
+                assert!(
+                    error.to_string().contains("MCP_MANAGER_SHUTDOWN"),
+                    "{error}"
+                );
                 let result = peer
                     .call_tool("sdk-peer", "probe", serde_json::json!({}))
                     .await
@@ -13145,7 +13155,9 @@ done
 
         run_async(async {
             manager.trust("sdk-peer").await.expect("start owned server");
-            peer.trust("sdk-peer").await.expect("start independent peer");
+            peer.trust("sdk-peer")
+                .await
+                .expect("start independent peer");
             // Merely constructing an unpolled future must not retire anything.
             drop(transport.shutdown());
             manager
@@ -13168,7 +13180,10 @@ done
                 .call_tool("sdk-peer", "probe", serde_json::json!({}))
                 .await
                 .expect_err("shutdown revokes retained MCP callers before its first await");
-            assert!(error.to_string().contains("MCP_MANAGER_SHUTDOWN"), "{error}");
+            assert!(
+                error.to_string().contains("MCP_MANAGER_SHUTDOWN"),
+                "{error}"
+            );
             assert!(transport.as_in_process_mut().is_none());
             let error = transport
                 .shutdown()
@@ -13779,16 +13794,26 @@ done
                 transport.shutdown().await.expect("complete native cleanup");
 
                 let reopened = Session::open(path.to_str().unwrap()).await.unwrap();
-                assert_eq!(reopened.get_name().as_deref(), Some("pending at driver exit"));
                 assert_eq!(
-                    store.try_lock().unwrap().autosave_metrics().pending_mutations,
+                    reopened.get_name().as_deref(),
+                    Some("pending at driver exit")
+                );
+                assert_eq!(
+                    store
+                        .try_lock()
+                        .unwrap()
+                        .autosave_metrics()
+                        .pending_mutations,
                     0
                 );
                 assert!(transport.as_in_process_mut().is_none());
                 assert!(transport.as_rpc_mut().is_none());
                 for error in [
                     transport.state().await.err(),
-                    transport.set_model("test-provider", "test-model").await.err(),
+                    transport
+                        .set_model("test-provider", "test-model")
+                        .await
+                        .err(),
                     transport.prompt("must not restart", |_| {}).await.err(),
                     transport
                         .prompt_with_images("must not restart", Vec::new(), |_| {})
@@ -14252,15 +14277,18 @@ done
                 let blocked = directory.path().join("unwritable-session.jsonl");
                 std::fs::create_dir(&blocked).expect("block later save");
                 session.path = Some(blocked);
-                session.set_autosave_durability_mode(
-                    crate::session::AutosaveDurabilityMode::Strict,
-                );
+                session
+                    .set_autosave_durability_mode(crate::session::AutosaveDurabilityMode::Strict);
                 session.append_session_info(Some("unsaved final mutation".to_string()));
                 path
             };
             let before = std::fs::read(&path).unwrap();
             let failure = transport.shutdown().await.expect_err("save must fail");
-            assert!(failure.to_string().contains("failed to flush session autosave"));
+            assert!(
+                failure
+                    .to_string()
+                    .contains("failed to flush session autosave")
+            );
             assert!(transport.as_in_process_mut().is_none());
             assert!(transport.state().await.is_err());
             assert_eq!(std::fs::read(&path).unwrap(), before);

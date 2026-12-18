@@ -65,8 +65,8 @@ use crate::model::ThinkingLevel;
 #[cfg(test)]
 use crate::models::FETCHED_MODELS_SCHEMA;
 use crate::models::{
-    MAX_FETCHED_CATALOG_BYTES, MAX_FETCHED_MODEL_BYTES_PER_PROVIDER, MAX_FETCHED_MODEL_ID_BYTES,
-    MAX_FETCHED_MODELS_PER_PROVIDER, MAX_FETCHED_PROVIDER_ID_BYTES, FetchedModelCapabilities,
+    FetchedModelCapabilities, MAX_FETCHED_CATALOG_BYTES, MAX_FETCHED_MODEL_BYTES_PER_PROVIDER,
+    MAX_FETCHED_MODEL_ID_BYTES, MAX_FETCHED_MODELS_PER_PROVIDER, MAX_FETCHED_PROVIDER_ID_BYTES,
     ModelCatalogProviderConfig, ModelRegistry, NativeModelCatalog, PersistedFetchedCatalog,
     PersistedFetchedModel, PersistedFetchedProvider, PreparedModelCatalogProviderConfig,
     canonicalize_model_id_for_provider, default_models_path, effective_model_catalog_api_key,
@@ -467,14 +467,16 @@ fn catalog_bytes(
                     .saturating_mul(std::mem::size_of::<ServiceTier>()),
             )
         });
-    capabilities.iter().fold(tier_bytes, |total, (id, metadata)| {
-        total
-            .saturating_add(id.len())
-            .saturating_add(std::mem::size_of::<FetchedModelCapabilities>())
-            .saturating_add(metadata.input.as_ref().map_or(0, |input| {
-                input.len().saturating_mul(std::mem::size_of::<InputType>())
-            }))
-    })
+    capabilities
+        .iter()
+        .fold(tier_bytes, |total, (id, metadata)| {
+            total
+                .saturating_add(id.len())
+                .saturating_add(std::mem::size_of::<FetchedModelCapabilities>())
+                .saturating_add(metadata.input.as_ref().map_or(0, |input| {
+                    input.len().saturating_mul(std::mem::size_of::<InputType>())
+                }))
+        })
 }
 
 fn cache_store(key: String, catalog: impl Into<DiscoveredModels>, fetched_at_unix_ms: u64) {
@@ -2251,9 +2253,8 @@ impl OpenAiModelRow {
             }
             (!input.is_empty()).then_some(input)
         });
-        let context_window = tiers.and_then(|tiers| {
-            morse_token_limit(&self.context_length, tiers, "context_tokens")
-        });
+        let context_window = tiers
+            .and_then(|tiers| morse_token_limit(&self.context_length, tiers, "context_tokens"));
         let mut max_tokens = tiers.and_then(|tiers| {
             morse_token_limit(&self.max_output_tokens, tiers, "max_output_tokens")
         });
@@ -2438,12 +2439,17 @@ fn morse_input_types(value: &serde_json::Value) -> Option<Vec<InputType>> {
     }
     let advertised = value.as_array()?;
     if advertised.len() > MAX_ADVERTISED_INPUT_MODALITIES
-        || !advertised.iter().any(|value| value.as_str() == Some("text"))
+        || !advertised
+            .iter()
+            .any(|value| value.as_str() == Some("text"))
     {
         return None;
     }
     let mut input = vec![InputType::Text];
-    if advertised.iter().any(|value| value.as_str() == Some("image")) {
+    if advertised
+        .iter()
+        .any(|value| value.as_str() == Some("image"))
+    {
         input.push(InputType::Image);
     }
     Some(input)
@@ -3298,7 +3304,10 @@ mod tests {
                 assert!(body.get("parallel_tool_calls").is_none());
             }
         }
-        assert_eq!(std::fs::read_to_string(path).expect("manual config"), manual);
+        assert_eq!(
+            std::fs::read_to_string(path).expect("manual config"),
+            manual
+        );
     }
 
     #[test]
@@ -4580,15 +4589,23 @@ mod tests {
             assert_eq!(parsed.reasoning_levels[id].required, None);
         }
         for id in [
-            "missing", "missing-efforts", "malformed-efforts", "malformed-fixed",
-            "unknown-efforts", "contradictory", "nonchat",
+            "missing",
+            "missing-efforts",
+            "malformed-efforts",
+            "malformed-fixed",
+            "unknown-efforts",
+            "contradictory",
+            "nonchat",
         ] {
             assert!(!parsed.reasoning_levels.contains_key(id), "{id}");
         }
 
         let generic = parse_openai_model_catalog("relay", body).expect("generic catalog");
         assert_eq!(generic.reasoning_levels.len(), 1);
-        assert_eq!(generic.reasoning_levels["generic"].levels, vec![ThinkingLevel::High]);
+        assert_eq!(
+            generic.reasoning_levels["generic"].levels,
+            vec![ThinkingLevel::High]
+        );
         assert_eq!(generic.reasoning_levels["generic"].required, None);
 
         let mut conflicting = vec![
@@ -4624,19 +4641,33 @@ mod tests {
             .build()
             .expect("runtime");
         let live = runtime
-            .block_on(refresh_provider_model_catalog_with_route("morse", "", route.clone()))
+            .block_on(refresh_provider_model_catalog_with_route(
+                "morse",
+                "",
+                route.clone(),
+            ))
             .expect("local fixture catalog");
         server.join().expect("catalog server");
         assert_eq!(live.source(), ModelCatalogSource::Live);
-        assert_eq!(live.reasoning_levels("AMAZON/ERGO-1.0"), Some([].as_slice()));
-        assert_eq!(live.reasoning_levels["amazon/ergo-1.0"].required, Some(true));
+        assert_eq!(
+            live.reasoning_levels("AMAZON/ERGO-1.0"),
+            Some([].as_slice())
+        );
+        assert_eq!(
+            live.reasoning_levels["amazon/ergo-1.0"].required,
+            Some(true)
+        );
         assert_eq!(
             live.reasoning_levels("qwen/qwen3-coder"),
             Some([ThinkingLevel::Off].as_slice())
         );
         assert_eq!(live.reasoning_levels("unknown-chat"), None);
         let warm = runtime
-            .block_on(fetch_provider_model_catalog_with_route("morse", "", Some(route)))
+            .block_on(fetch_provider_model_catalog_with_route(
+                "morse",
+                "",
+                Some(route),
+            ))
             .expect("cache after fixture server closed");
         assert_eq!(warm.source(), ModelCatalogSource::Cache);
         assert_eq!(warm.reasoning_levels, live.reasoning_levels);
@@ -4647,21 +4678,35 @@ mod tests {
             "api":"openai-completions", "baseUrl":base_url, "authHeader":false
         }}});
         std::fs::write(&models_path, manual.to_string()).expect("write local route");
-        let persisted_path = persist_provider_model_catalog(&models_path, &warm)
-            .expect("persist fixed reasoning");
+        let persisted_path =
+            persist_provider_model_catalog(&models_path, &warm).expect("persist fixed reasoning");
         let saved: serde_json::Value =
             serde_json::from_slice(&std::fs::read(persisted_path).expect("read generated catalog"))
                 .expect("generated JSON");
-        let rows = saved["providers"]["morse"]["models"].as_array().expect("models");
-        let fixed = rows.iter().find(|row| row["id"] == "amazon/ergo-1.0").expect("fixed row");
+        let rows = saved["providers"]["morse"]["models"]
+            .as_array()
+            .expect("models");
+        let fixed = rows
+            .iter()
+            .find(|row| row["id"] == "amazon/ergo-1.0")
+            .expect("fixed row");
         assert_eq!(fixed["reasoningLevels"], serde_json::json!([]));
         assert_eq!(fixed["reasoningRequired"], true);
         assert!(fixed.get("reasoningEffortMap").is_none());
-        let plain = rows.iter().find(|row| row["id"] == "qwen/qwen3-coder").expect("plain row");
+        let plain = rows
+            .iter()
+            .find(|row| row["id"] == "qwen/qwen3-coder")
+            .expect("plain row");
         assert_eq!(plain["reasoningLevels"], serde_json::json!(["off"]));
-        let unknown = rows.iter().find(|row| row["id"] == "unknown-chat").expect("unknown row");
+        let unknown = rows
+            .iter()
+            .find(|row| row["id"] == "unknown-chat")
+            .expect("unknown row");
         assert!(unknown.get("reasoningLevels").is_none());
-        assert_eq!(std::fs::read_to_string(&models_path).expect("manual route"), manual.to_string());
+        assert_eq!(
+            std::fs::read_to_string(&models_path).expect("manual route"),
+            manual.to_string()
+        );
 
         clear_model_cache();
         let load = || {
@@ -4671,7 +4716,9 @@ mod tests {
             registry
         };
         let registry = load();
-        let fixed = registry.find("morse", "amazon/ergo-1.0").expect("restored fixed model");
+        let fixed = registry
+            .find("morse", "amazon/ergo-1.0")
+            .expect("restored fixed model");
         assert!(fixed.model.reasoning);
         assert!(fixed.has_fixed_reasoning());
         assert!(fixed.available_thinking_levels().is_empty());
@@ -4682,13 +4729,24 @@ mod tests {
             assert!(request.get("thinking").is_none());
             assert!(request.get("reasoning").is_none());
         }
-        let plain = registry.find("morse", "qwen/qwen3-coder").expect("restored plain model");
+        let plain = registry
+            .find("morse", "qwen/qwen3-coder")
+            .expect("restored plain model");
         assert!(!plain.model.reasoning);
         assert!(!plain.has_fixed_reasoning());
         assert_eq!(plain.available_thinking_levels(), vec![ThinkingLevel::Off]);
-        assert!(reasoning_request(&plain, ThinkingLevel::High).get("reasoning_effort").is_none());
-        let unknown = registry.find("morse", "unknown-chat").expect("model without capability evidence");
-        assert!(unknown.model.reasoning, "missing metadata preserves the Morse preset");
+        assert!(
+            reasoning_request(&plain, ThinkingLevel::High)
+                .get("reasoning_effort")
+                .is_none()
+        );
+        let unknown = registry
+            .find("morse", "unknown-chat")
+            .expect("model without capability evidence");
+        assert!(
+            unknown.model.reasoning,
+            "missing metadata preserves the Morse preset"
+        );
         assert!(!unknown.has_fixed_reasoning());
 
         let provider = crate::providers::openai::OpenAIProvider::new(&fixed.model.id)
@@ -4696,19 +4754,22 @@ mod tests {
             .with_reasoning(true)
             .with_compat(fixed.compat.clone());
         let context = crate::provider::Context {
-            messages: vec![crate::model::Message::assistant(crate::model::AssistantMessage {
-                api: "openai-completions".to_string(),
-                provider: "morse".to_string(),
-                model: fixed.model.id.clone(),
-                content: vec![
-                    crate::model::ContentBlock::Thinking(crate::model::ThinkingContent {
-                        thinking: "fixed reasoning survives continuation".to_string(),
-                        thinking_signature: None,
-                    }),
-                    crate::model::ContentBlock::Text(crate::model::TextContent::new("answer")),
-                ],
-                ..crate::model::AssistantMessage::default()
-            })].into(),
+            messages: vec![crate::model::Message::assistant(
+                crate::model::AssistantMessage {
+                    api: "openai-completions".to_string(),
+                    provider: "morse".to_string(),
+                    model: fixed.model.id.clone(),
+                    content: vec![
+                        crate::model::ContentBlock::Thinking(crate::model::ThinkingContent {
+                            thinking: "fixed reasoning survives continuation".to_string(),
+                            thinking_signature: None,
+                        }),
+                        crate::model::ContentBlock::Text(crate::model::TextContent::new("answer")),
+                    ],
+                    ..crate::model::AssistantMessage::default()
+                },
+            )]
+            .into(),
             ..crate::provider::Context::default()
         };
         let continuation = serde_json::to_value(provider.build_request(
@@ -4717,31 +4778,80 @@ mod tests {
                 thinking_level: Some(ThinkingLevel::Off),
                 ..crate::provider::StreamOptions::default()
             },
-        )).expect("fixed reasoning continuation");
-        assert_eq!(continuation["messages"][0]["reasoning_content"], "fixed reasoning survives continuation");
+        ))
+        .expect("fixed reasoning continuation");
+        assert_eq!(
+            continuation["messages"][0]["reasoning_content"],
+            "fixed reasoning survives continuation"
+        );
         assert!(continuation.get("reasoning_effort").is_none());
 
         for (patch, expected_fixed, expected_effort) in [
-            (serde_json::json!({"compat":{"supportsTools":false}}), true, None),
-            (serde_json::json!({"compat":{"thinkingLevelMap":{"high":"high"}}}), false, Some("high")),
-            (serde_json::json!({"compat":{"thinkingLevelMap":{"high":"high"},"supportsReasoningEffort":false}}), false, None),
-            (serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"}}}}), false, Some("high")),
-            (serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"compat":{"thinkingLevelMap":{"high":"high"}}}}}), false, Some("high")),
-            (serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"},"compat":{"supportsReasoningEffort":false}}}}), false, None),
-            (serde_json::json!({"compat":{"supportsReasoningEffort":false},"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"}}}}), false, None),
-            (serde_json::json!({"compat":{"supportsReasoningEffort":false},"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"},"compat":{"supportsReasoningEffort":true}}}}), false, Some("high")),
-            (serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"reasoning":false}}}), false, None),
-            (serde_json::json!({"models":[{"id":"amazon/ergo-1.0","reasoning":true,"thinkingLevelMap":{"high":"high"}}]}), false, Some("high")),
+            (
+                serde_json::json!({"compat":{"supportsTools":false}}),
+                true,
+                None,
+            ),
+            (
+                serde_json::json!({"compat":{"thinkingLevelMap":{"high":"high"}}}),
+                false,
+                Some("high"),
+            ),
+            (
+                serde_json::json!({"compat":{"thinkingLevelMap":{"high":"high"},"supportsReasoningEffort":false}}),
+                false,
+                None,
+            ),
+            (
+                serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"}}}}),
+                false,
+                Some("high"),
+            ),
+            (
+                serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"compat":{"thinkingLevelMap":{"high":"high"}}}}}),
+                false,
+                Some("high"),
+            ),
+            (
+                serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"},"compat":{"supportsReasoningEffort":false}}}}),
+                false,
+                None,
+            ),
+            (
+                serde_json::json!({"compat":{"supportsReasoningEffort":false},"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"}}}}),
+                false,
+                None,
+            ),
+            (
+                serde_json::json!({"compat":{"supportsReasoningEffort":false},"modelOverrides":{"amazon/ergo-1.0":{"thinkingLevelMap":{"high":"high"},"compat":{"supportsReasoningEffort":true}}}}),
+                false,
+                Some("high"),
+            ),
+            (
+                serde_json::json!({"modelOverrides":{"amazon/ergo-1.0":{"reasoning":false}}}),
+                false,
+                None,
+            ),
+            (
+                serde_json::json!({"models":[{"id":"amazon/ergo-1.0","reasoning":true,"thinkingLevelMap":{"high":"high"}}]}),
+                false,
+                Some("high"),
+            ),
         ] {
             let mut settings = manual.clone();
-            settings["providers"]["morse"].as_object_mut().expect("provider")
+            settings["providers"]["morse"]
+                .as_object_mut()
+                .expect("provider")
                 .extend(patch.as_object().expect("patch").clone());
             std::fs::write(&models_path, settings.to_string()).expect("write manual override");
-            let entry = load().find("morse", "amazon/ergo-1.0").expect("manual model");
+            let entry = load()
+                .find("morse", "amazon/ergo-1.0")
+                .expect("manual model");
             assert_eq!(entry.has_fixed_reasoning(), expected_fixed, "{patch}");
             assert_eq!(
                 reasoning_request(&entry, ThinkingLevel::High)
-                    .get("reasoning_effort").and_then(serde_json::Value::as_str),
+                    .get("reasoning_effort")
+                    .and_then(serde_json::Value::as_str),
                 expected_effort,
                 "{patch}"
             );
@@ -4903,11 +5013,7 @@ mod tests {
                 High,
                 None,
             ),
-            (
-                serde_json::json!({"reasoning":false}),
-                Off,
-                None,
-            ),
+            (serde_json::json!({"reasoning":false}), Off, None),
         ] {
             let mut settings = manual.clone();
             settings["providers"]["morse"]["modelOverrides"] =

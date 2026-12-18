@@ -340,7 +340,10 @@ mod lifecycle {
             let (runtime, exit, mut commands) = pending_exit_runtime();
             let mut first = Box::pin(runtime.shutdown(Duration::from_secs(5)));
             assert!(futures::poll!(first.as_mut()).is_pending());
-            assert!(matches!(commands.try_recv(), Ok(JsRuntimeCommand::Shutdown)));
+            assert!(matches!(
+                commands.try_recv(),
+                Ok(JsRuntimeCommand::Shutdown)
+            ));
             let mut second = Box::pin(runtime.shutdown(Duration::from_secs(5)));
             assert!(
                 futures::poll!(second.as_mut()).is_pending(),
@@ -393,7 +396,8 @@ mod lifecycle {
             assert!(futures::poll!(shutdown.as_mut()).is_pending());
             let replacement = NativeRustExtensionRuntimeHandle::start().await.unwrap();
             manager.set_native_runtime(replacement.clone());
-            exit.send(&Cx::for_request(), ()).expect("ack old actor exit");
+            exit.send(&Cx::for_request(), ())
+                .expect("ack old actor exit");
             assert!(!shutdown.await, "a replacement remains live");
             assert!(manager.native_runtime().is_some());
             assert!(replacement.module_resolution_snapshot().await.is_ok());
@@ -413,7 +417,9 @@ mod lifecycle {
             let session = Arc::new(asupersync::sync::Mutex::new(
                 crate::session::Session::in_memory(),
             ));
-            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(&session))));
+            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(
+                &session,
+            ))));
             let held_store = session.try_lock().expect("hold context preparation");
             let region = ExtensionRegion::with_budget(manager, Duration::from_millis(20));
             let result = timeout(wall_now(), Duration::from_secs(2), region.shutdown())
@@ -422,7 +428,10 @@ mod lifecycle {
             assert!(!result);
             drop(held_store);
             assert!(runtime.shutdown(Duration::from_secs(5)).await);
-            assert!(!region.shutdown().await, "failed hook outcome remains failed");
+            assert!(
+                !region.shutdown().await,
+                "failed hook outcome remains failed"
+            );
         });
     }
 
@@ -438,7 +447,9 @@ mod lifecycle {
             let session = Arc::new(asupersync::sync::Mutex::new(
                 crate::session::Session::in_memory(),
             ));
-            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(&session))));
+            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(
+                &session,
+            ))));
             let held_store = session.try_lock().expect("hold context preparation");
             let region = ExtensionRegion::new(manager);
             let mut shutdown = Box::pin(region.shutdown());
@@ -468,7 +479,9 @@ mod lifecycle {
             let session = Arc::new(asupersync::sync::Mutex::new(
                 crate::session::Session::in_memory(),
             ));
-            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(&session))));
+            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(
+                &session,
+            ))));
             let held_store = session.try_lock().expect("hold context preparation");
             let region = ExtensionRegion::new(manager);
             let mut shutdown = Box::pin(region.shutdown());
@@ -531,7 +544,9 @@ mod lifecycle {
             let session = Arc::new(asupersync::sync::Mutex::new(
                 crate::session::Session::in_memory(),
             ));
-            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(&session))));
+            manager.set_session(Arc::new(crate::session::SessionHandle(Arc::clone(
+                &session,
+            ))));
             let region = ExtensionRegion::new(manager);
             assert!(!region.shutdown().await);
             assert!(region.runtime_shutdown_confirmed());

@@ -812,7 +812,9 @@ fn extract_pi_capabilities(line: &str) -> Vec<(String, String, usize)> {
 fn forbidden_builtin_reason(module_root: &str) -> Option<&'static str> {
     match module_root {
         "vm" => Some("Arbitrary code execution; use hostcalls only."),
-        "worker_threads" | "cluster" => Some("Unsupported concurrency model; use UnionJS scheduler."),
+        "worker_threads" | "cluster" => {
+            Some("Unsupported concurrency model; use UnionJS scheduler.")
+        }
         "dgram" => Some("Raw UDP sockets are not supported."),
         "net" | "tls" => Some("Raw sockets bypass HTTP policy; use fetch/ua.http."),
         "inspector" => Some("Debugger access is not allowed."),

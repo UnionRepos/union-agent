@@ -2415,7 +2415,12 @@ fn module_cache_dir() -> Option<PathBuf> {
             Some(PathBuf::from(raw))
         };
     }
-    dirs::home_dir().map(|home| home.join(".union-agent").join("agent").join("cache").join("modules"))
+    dirs::home_dir().map(|home| {
+        home.join(".union-agent")
+            .join("agent")
+            .join("cache")
+            .join("modules")
+    })
 }
 
 /// Warn when a non-empty legacy `~/.union-agent/skills` directory exists (bd-3znxm):

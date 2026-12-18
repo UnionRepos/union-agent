@@ -1922,7 +1922,11 @@ struct TurnCancellation<'a> {
 
 impl<'a> TurnCancellation<'a> {
     const fn new(owner: &'a crate::agent_cx::AgentCx, abort: Option<&'a AbortSignal>) -> Self {
-        Self { owner, abort, queue_deadline: None }
+        Self {
+            owner,
+            abort,
+            queue_deadline: None,
+        }
     }
 
     const fn for_owner(owner: &'a crate::agent_cx::AgentCx) -> Self {
@@ -1930,7 +1934,8 @@ impl<'a> TurnCancellation<'a> {
     }
 
     fn queue_time_expired(self) -> bool {
-        self.queue_deadline.is_some_and(|deadline| Instant::now() >= deadline)
+        self.queue_deadline
+            .is_some_and(|deadline| Instant::now() >= deadline)
     }
 
     fn reason(self) -> Option<&'static str> {
@@ -5536,7 +5541,10 @@ impl Agent {
         }
     }
 
-    async fn refresh_follow_up_session_ownership(&mut self, cancellation: TurnCancellation<'_>) -> bool {
+    async fn refresh_follow_up_session_ownership(
+        &mut self,
+        cancellation: TurnCancellation<'_>,
+    ) -> bool {
         if !self.message_queue.has_job_follow_up() {
             return cancellation.reason().is_none() && !cancellation.queue_time_expired();
         }
@@ -5785,7 +5793,8 @@ impl Agent {
         on_event(AgentEvent::MessageStart {
             message: Message::Assistant(Arc::clone(&abort_arc)),
         });
-        self.messages.push(Message::Assistant(Arc::clone(&abort_arc)));
+        self.messages
+            .push(Message::Assistant(Arc::clone(&abort_arc)));
         on_event(AgentEvent::MessageUpdate {
             message: Message::Assistant(Arc::clone(&abort_arc)),
             assistant_message_event: AssistantMessageEvent::Error {
@@ -12204,13 +12213,12 @@ mod extensions_integration_tests {
                             .lock()
                             .expect("approvals")
                             .push(request.tool_call_id.clone());
-                        let pending = if request.tool_call_id == "replaced"
-                            && request.tool_name == "read"
-                        {
-                            pending_approval.lock().expect("pending approval").take()
-                        } else {
-                            None
-                        };
+                        let pending =
+                            if request.tool_call_id == "replaced" && request.tool_name == "read" {
+                                pending_approval.lock().expect("pending approval").take()
+                            } else {
+                                None
+                            };
                         let registry = registry.clone();
                         let cwd = cwd.clone();
                         let entered = Arc::clone(&entered);
@@ -13087,7 +13095,10 @@ mod extensions_integration_tests {
                                 ToolApprovalDecision::Allow
                             } else {
                                 assert_eq!(request.tool_name, "read");
-                                observed.lock().expect("approvals").push(request.tool_call_id);
+                                observed
+                                    .lock()
+                                    .expect("approvals")
+                                    .push(request.tool_call_id);
                                 ToolApprovalDecision::deny("transport denied by test")
                             };
                             Box::pin(async move { decision })
@@ -13278,10 +13289,8 @@ mod extensions_integration_tests {
                             ..AgentConfig::default()
                         },
                     );
-                    let call = native_read_policy_call(
-                        via_dispatcher,
-                        json!({"path": "changing.txt"}),
-                    );
+                    let call =
+                        native_read_policy_call(via_dispatcher, json!({"path": "changing.txt"}));
                     assert_eq!(agent.effects_for_call(&call), ToolEffects::read());
                     let (output, failed) = agent
                         .execute_tool(call, Arc::new(|_| {}), test_turn_latency())
@@ -13342,7 +13351,10 @@ mod extensions_integration_tests {
                     test_turn_latency(),
                 )
                 .await;
-            assert!(failed, "target approval cannot disappear after a weaker re-probe");
+            assert!(
+                failed,
+                "target approval cannot disappear after a weaker re-probe"
+            );
             assert!(
                 nested_parallel_output_text(&output).contains("target process permission denied")
             );
@@ -16247,7 +16259,10 @@ mod extensions_integration_tests {
                         .compact_after_context_overflow(&AbortHandle::new().1, |_| {})
                         .await
                         .expect_err("paging vetoes overflow compaction");
-                    assert!(error.to_string().contains("Compaction cancelled"), "{error}");
+                    assert!(
+                        error.to_string().contains("Compaction cancelled"),
+                        "{error}"
+                    );
                 } else {
                     agent_session
                         .maybe_compact(Arc::new(|_| {}), None)
@@ -16958,7 +16973,9 @@ mod extensions_integration_tests {
                     .await
                     .expect_err("fixed reasoning must reject an explicit level");
                 assert!(
-                    error.to_string().contains("does not support an adjustable thinking level")
+                    error
+                        .to_string()
+                        .contains("does not support an adjustable thinking level")
                 );
                 assert!(Arc::ptr_eq(&installed, &session.agent.provider()));
                 assert_eq!(
@@ -16971,7 +16988,10 @@ mod extensions_integration_tests {
                     before_header,
                 );
                 assert!(stored.entries.is_empty());
-                assert!(!path.exists(), "rejected settings must not persist a session");
+                assert!(
+                    !path.exists(),
+                    "rejected settings must not persist a session"
+                );
             }
         });
     }
@@ -17026,8 +17046,7 @@ mod extensions_integration_tests {
                     Err(error) => panic!("fixture read: {error}"),
                 }
                 assert!(bytes.len() <= 65_536, "unexpectedly large fixture request");
-                if let Some(header_end) =
-                    bytes.windows(4).position(|window| window == b"\r\n\r\n")
+                if let Some(header_end) = bytes.windows(4).position(|window| window == b"\r\n\r\n")
                 {
                     let headers = String::from_utf8_lossy(&bytes[..header_end]);
                     let content_length = headers
@@ -17053,9 +17072,7 @@ mod extensions_integration_tests {
                     .lines()
                     .skip(1)
                     .filter_map(|line| line.split_once(':'))
-                    .map(|(name, value)| {
-                        (name.to_ascii_lowercase(), value.trim().to_string())
-                    })
+                    .map(|(name, value)| (name.to_ascii_lowercase(), value.trim().to_string()))
                     .collect(),
                 body: serde_json::from_slice(
                     &bytes[header_end + 4..header_end + 4 + content_length],
@@ -17072,7 +17089,9 @@ mod extensions_integration_tests {
                 "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
                 body.len(),
             );
-            socket.write_all(response.as_bytes()).expect("fixture response");
+            socket
+                .write_all(response.as_bytes())
+                .expect("fixture response");
         });
         (format!("http://{address}"), receiver, server)
     }
@@ -17128,7 +17147,10 @@ mod extensions_integration_tests {
             provider,
             ToolRegistry::without_builtins(None),
             AgentConfig {
-                model_accepts_images: entry.model.input.contains(&crate::provider::InputType::Image),
+                model_accepts_images: entry
+                    .model
+                    .input
+                    .contains(&crate::provider::InputType::Image),
                 stream_options: StreamOptions {
                     api_key: entry.api_key.clone(),
                     headers: entry.headers.clone(),
@@ -17157,12 +17179,9 @@ mod extensions_integration_tests {
     fn same_model_catalog_refresh_keeps_routes_credentials_and_capabilities_together() {
         let runtime = RuntimeBuilder::current_thread().build().expect("runtime");
         runtime.block_on(async {
-            for (nested_completion, change_route) in [
-                (false, true),
-                (false, false),
-                (true, true),
-                (true, false),
-            ] {
+            for (nested_completion, change_route) in
+                [(false, true), (false, false), (true, true), (true, false)]
+            {
                 let (base_url, received, server) = model_refresh_endpoint();
                 let current = model_refresh_entry(&base_url);
                 let replacement = if change_route {
@@ -17181,8 +17200,7 @@ mod extensions_integration_tests {
                 let provider = crate::providers::create_provider(&current, None).expect("provider");
                 let directory = tempfile::tempdir().expect("session directory");
                 let path = directory.path().join("model-refresh.jsonl");
-                let mut session =
-                    model_refresh_session(&current, provider, Some(path.clone()));
+                let mut session = model_refresh_session(&current, provider, Some(path.clone()));
                 let installed = session.agent.provider();
                 session.set_model_registry(ModelRegistry::from_entries_for_tests(vec![
                     replacement.clone(),
@@ -17201,7 +17219,11 @@ mod extensions_integration_tests {
                 );
 
                 let (provider, options) = if nested_completion {
-                    let state = session.extension_ai_completion.lock().expect("host state").clone();
+                    let state = session
+                        .extension_ai_completion
+                        .lock()
+                        .expect("host state")
+                        .clone();
                     let resolved = state
                         .compaction_models
                         .resolve_model(
@@ -17213,7 +17235,10 @@ mod extensions_integration_tests {
                         .expect("nested model refresh");
                     assert!(Arc::ptr_eq(&installed, &session.agent.provider()));
                     assert_eq!(session.agent.stream_options().api_key, current.api_key);
-                    assert!(!path.exists(), "nested requests do not select the session model");
+                    assert!(
+                        !path.exists(),
+                        "nested requests do not select the session model"
+                    );
                     resolved
                 } else {
                     session
@@ -17223,13 +17248,19 @@ mod extensions_integration_tests {
                     assert!(path.is_file(), "selection must persist before installation");
                     assert_eq!(
                         session.agent.model_accepts_images(),
-                        replacement.model.input.contains(&crate::provider::InputType::Image),
+                        replacement
+                            .model
+                            .input
+                            .contains(&crate::provider::InputType::Image),
                     );
                     assert_eq!(
                         session.compaction_settings().context_window_tokens,
                         replacement.model.context_window,
                     );
-                    (session.agent.provider(), session.agent.stream_options().clone())
+                    (
+                        session.agent.provider(),
+                        session.agent.stream_options().clone(),
+                    )
                 };
                 assert!(!Arc::ptr_eq(&installed, &provider));
                 assert_eq!(options.api_key, replacement.api_key);
@@ -17248,7 +17279,10 @@ mod extensions_integration_tests {
                         parameters: json!({"type": "object", "properties": {}}),
                     }],
                 );
-                let mut stream = provider.stream(&context, &options).await.expect("local stream");
+                let mut stream = provider
+                    .stream(&context, &options)
+                    .await
+                    .expect("local stream");
                 while let Some(event) = stream.next().await {
                     event.expect("local response");
                 }
@@ -17258,11 +17292,18 @@ mod extensions_integration_tests {
                 server.join().expect("fixture server");
                 assert_eq!(
                     request.path,
-                    if change_route { "/new/v1/chat/completions" } else { "/old/v1/chat/completions" },
+                    if change_route {
+                        "/new/v1/chat/completions"
+                    } else {
+                        "/old/v1/chat/completions"
+                    },
                 );
                 assert_eq!(
                     request.headers["authorization"],
-                    format!("Bearer {}", replacement.api_key.as_deref().expect("fixture key")),
+                    format!(
+                        "Bearer {}",
+                        replacement.api_key.as_deref().expect("fixture key")
+                    ),
                 );
                 assert_eq!(request.headers["x-route"], replacement.headers["x-route"]);
                 assert_eq!(request.body["max_tokens"], replacement.model.max_tokens);
@@ -17279,8 +17320,7 @@ mod extensions_integration_tests {
             let provider: Arc<dyn Provider> = Arc::new(PiAiCaptureProvider {
                 calls: Arc::new(StdMutex::new(Vec::new())),
             });
-            let mut entry =
-                compaction_override_entry("capturing-provider", "capture-model", false);
+            let mut entry = compaction_override_entry("capturing-provider", "capture-model", false);
             entry.model.api = "test-api".to_string();
             let mut session = model_refresh_session(&entry, provider, None);
             let installed = session.agent.provider();
@@ -17294,10 +17334,19 @@ mod extensions_integration_tests {
                 .await
                 .expect("unchanged injected model");
             assert!(Arc::ptr_eq(&installed, &session.agent.provider()));
-            let state = session.extension_ai_completion.lock().expect("host state").clone();
+            let state = session
+                .extension_ai_completion
+                .lock()
+                .expect("host state")
+                .clone();
             let (nested, _) = state
                 .compaction_models
-                .resolve_model(state.provider, state.stream_options, None, "pi-ai completion")
+                .resolve_model(
+                    state.provider,
+                    state.stream_options,
+                    None,
+                    "pi-ai completion",
+                )
                 .expect("unchanged nested model");
             assert!(Arc::ptr_eq(&installed, &nested));
         });
@@ -17313,8 +17362,7 @@ mod extensions_integration_tests {
             let directory = tempfile::tempdir().expect("session directory");
             let blocked_path = directory.path().join("blocked.jsonl");
             std::fs::create_dir(&blocked_path).expect("unwritable session destination");
-            let mut session =
-                model_refresh_session(&current, provider, Some(blocked_path.clone()));
+            let mut session = model_refresh_session(&current, provider, Some(blocked_path.clone()));
             let installed = session.agent.provider();
             let before_header = {
                 let stored = session.session.try_lock().expect("session");
@@ -17328,7 +17376,11 @@ mod extensions_integration_tests {
             assert!(error.is_session_persistence(), "{error}");
             assert!(Arc::ptr_eq(&installed, &session.agent.provider()));
             assert_eq!(
-                session.current_model_entry().expect("installed entry").model.base_url,
+                session
+                    .current_model_entry()
+                    .expect("installed entry")
+                    .model
+                    .base_url,
                 current.model.base_url,
             );
             assert_eq!(session.agent.stream_options().api_key, current.api_key);
@@ -17347,7 +17399,10 @@ mod extensions_integration_tests {
                 current.model.context_window,
             );
             let stored = session.session.try_lock().expect("session");
-            assert_eq!(serde_json::to_value(&stored.header).expect("header"), before_header);
+            assert_eq!(
+                serde_json::to_value(&stored.header).expect("header"),
+                before_header
+            );
             assert!(stored.entries.is_empty());
             assert!(blocked_path.is_dir());
             assert!(session.ensure_provider_reentry_allowed().is_err());
@@ -17372,14 +17427,22 @@ mod extensions_integration_tests {
                 .expect("reselect an omitted native model");
             assert!(Arc::ptr_eq(&installed, &session.agent.provider()));
             assert_eq!(
-                session.current_model_entry().expect("retained entry").model.base_url,
+                session
+                    .current_model_entry()
+                    .expect("retained entry")
+                    .model
+                    .base_url,
                 current.model.base_url,
             );
             session.set_model_registry(ModelRegistry::from_entries_for_tests(vec![
                 replacement.clone(),
             ]));
             assert_eq!(
-                session.current_model_entry().expect("still installed").model.base_url,
+                session
+                    .current_model_entry()
+                    .expect("still installed")
+                    .model
+                    .base_url,
                 current.model.base_url,
             );
             session
@@ -17405,11 +17468,18 @@ mod extensions_integration_tests {
                 .expect("captured request");
             server.join().expect("fixture server");
             assert_eq!(request.path, "/new/v1/chat/completions");
-            assert_eq!(request.headers["authorization"], "Bearer new-catalog-test-key");
+            assert_eq!(
+                request.headers["authorization"],
+                "Bearer new-catalog-test-key"
+            );
             assert_eq!(request.headers["x-route"], "new");
             assert_eq!(request.body["max_tokens"], replacement.model.max_tokens);
             assert_eq!(
-                session.current_model_entry().expect("replacement entry").model.base_url,
+                session
+                    .current_model_entry()
+                    .expect("replacement entry")
+                    .model
+                    .base_url,
                 replacement.model.base_url,
             );
         });
@@ -17460,10 +17530,19 @@ mod extensions_integration_tests {
                     .await
                     .expect("selection must preserve the explicitly injected implementation");
                 assert!(Arc::ptr_eq(&injected, &session.agent.provider()));
-                let state = session.extension_ai_completion.lock().expect("host state").clone();
+                let state = session
+                    .extension_ai_completion
+                    .lock()
+                    .expect("host state")
+                    .clone();
                 let (nested, options) = state
                     .compaction_models
-                    .resolve_model(state.provider, state.stream_options, None, "pi-ai completion")
+                    .resolve_model(
+                        state.provider,
+                        state.stream_options,
+                        None,
+                        "pi-ai completion",
+                    )
                     .expect("nested completion uses the attached configuration");
                 assert!(Arc::ptr_eq(&injected, &nested));
                 assert_eq!(options.max_tokens, Some(512));
@@ -17528,7 +17607,11 @@ mod extensions_integration_tests {
                 Some(expected),
             );
             assert_eq!(
-                session.current_model_entry().expect("installed entry").model.base_url,
+                session
+                    .current_model_entry()
+                    .expect("installed entry")
+                    .model
+                    .base_url,
                 current.model.base_url,
             );
         }
@@ -17557,7 +17640,9 @@ mod extensions_integration_tests {
         let mut session = model_refresh_session(&current, provider, None);
         session.set_auth_storage(previous);
         session.set_model_registry(ModelRegistry::from_entries_for_tests(vec![replacement]));
-        session.adopt_auth_storage(AuthStorage::empty_at(directory.path().join("logged-out.json")));
+        session.adopt_auth_storage(AuthStorage::empty_at(
+            directory.path().join("logged-out.json"),
+        ));
         let retained = session.current_model_entry().expect("installed entry");
         assert_eq!(retained.model.base_url, current.model.base_url);
         assert!(retained.api_key.is_none());
@@ -17616,7 +17701,14 @@ mod extensions_integration_tests {
                         session.agent.stream_options().thinking_level,
                         Some(crate::model::ThinkingLevel::High),
                     );
-                    assert!(session.session.try_lock().expect("session").entries.is_empty());
+                    assert!(
+                        session
+                            .session
+                            .try_lock()
+                            .expect("session")
+                            .entries
+                            .is_empty()
+                    );
                 } else {
                     result.expect("installed adjustable reasoning remains adjustable");
                     assert_eq!(
@@ -17764,8 +17856,7 @@ mod extensions_integration_tests {
                     "type": "compaction", "id": "bound-window", "encrypted_content": "opaque-data"
                 }]}))),
             });
-            let mut current =
-                compaction_override_entry("native-privacy", "native-model", false);
+            let mut current = compaction_override_entry("native-privacy", "native-model", false);
             current.model.api = "openai-responses".to_string();
             current.api_key = Some("auth-kept".to_string());
             let mut replacement = current.clone();
@@ -17795,8 +17886,8 @@ mod extensions_integration_tests {
                 provider_admission: session.provider_admission_gate(),
                 session_action_admission: session.session_action_admission_gate(),
             };
-            let preparation = compaction::compaction_preparation_to_value(
-                &compaction::CompactionPreparation {
+            let preparation =
+                compaction::compaction_preparation_to_value(&compaction::CompactionPreparation {
                     first_kept_entry_id: "bound-anchor".to_string(),
                     messages_to_summarize: Vec::new(),
                     turn_prefix_messages: Vec::new(),
@@ -17806,8 +17897,7 @@ mod extensions_integration_tests {
                     previous_summary: None,
                     file_ops: compaction::FileOperations::default(),
                     settings: ResolvedCompactionSettings::default(),
-                },
-            );
+                });
             let request = json!({"model": "native-model", "input": []});
             let result = actions
                 .compact_session_native(preparation.clone(), request.clone())
@@ -17830,7 +17920,10 @@ mod extensions_integration_tests {
                 .expect("register extension row");
             session.set_model_registry(registry.clone());
             assert_eq!(
-                session.current_model_entry().expect("still registered").api_key,
+                session
+                    .current_model_entry()
+                    .expect("still registered")
+                    .api_key,
                 current.api_key,
                 "live replacement credentials stay with the pending provider configuration",
             );
@@ -17845,7 +17938,8 @@ mod extensions_integration_tests {
                     .current_model_entry()
                     .expect("display snapshot")
                     .expect("installed display metadata")
-                    .model.base_url,
+                    .model
+                    .base_url,
                 current.model.base_url,
             );
             assert!(
@@ -17872,8 +17966,7 @@ mod extensions_integration_tests {
             let mut restored = current.clone();
             restored.model.base_url = "https://restored-host.example.invalid/v1".to_string();
             restored.api_key = Some("restored-host-key".to_string());
-            let mut registry =
-                ModelRegistry::from_entries_for_tests(vec![restored.clone()]);
+            let mut registry = ModelRegistry::from_entries_for_tests(vec![restored.clone()]);
             registry
                 .merge_extension_registry(
                     &[crate::models::ExtensionProviderBinding {
@@ -17888,7 +17981,10 @@ mod extensions_integration_tests {
                 .merge_extension_registry(&[], Vec::new())
                 .expect("retire overlay and restore host row");
             assert_eq!(
-                registry.find("native-privacy", "native-model").expect("restored host").api_key,
+                registry
+                    .find("native-privacy", "native-model")
+                    .expect("restored host")
+                    .api_key,
                 restored.api_key,
             );
             session.set_model_registry(registry);
@@ -22928,7 +23024,10 @@ mod abort_tests {
                 .enable_extensions(&["read"], directory.path(), None, &[entry])
                 .await
                 .expect("load budget hook");
-            let message = session.run_text("check budget".into(), |_| {}).await.unwrap();
+            let message = session
+                .run_text("check budget".into(), |_| {})
+                .await
+                .unwrap();
             assert_eq!(calls.load(Ordering::SeqCst), 0);
             assert_eq!(message.stop_reason, StopReason::Aborted);
             let manager = session.agent.extensions.as_ref().unwrap();
@@ -26148,7 +26247,9 @@ impl AgentSession {
             && self
                 .extension_ai_completion
                 .lock()
-                .map_err(|_| Error::session("setModel: the live model configuration is unavailable"))?
+                .map_err(|_| {
+                    Error::session("setModel: the live model configuration is unavailable")
+                })?
                 .compaction_models
                 .active_model_binding
                 .as_ref()
@@ -26875,7 +26976,9 @@ impl AgentSession {
             .extension_ai_completion
             .lock()
             .map_err(|_| Error::session("the live model configuration is unavailable"))?;
-        state.compaction_models.current_entry(&self.agent.provider())
+        state
+            .compaction_models
+            .current_entry(&self.agent.provider())
     }
 
     fn model_entry_for_runtime_identity(
@@ -28588,7 +28691,8 @@ impl AgentSession {
             .map(ExtensionRegion::manager)
             .ok_or_else(|| Error::extension("Extensions are disabled"))?
             .clone();
-        self.initialize_cost_journal_with_abort(abort.as_ref()).await?;
+        self.initialize_cost_journal_with_abort(abort.as_ref())
+            .await?;
         let on_event: AgentEventHandler = Arc::new(on_event);
 
         self.run_pending_idle_actions_with_abort(abort.clone(), Arc::clone(&on_event))
@@ -30809,7 +30913,8 @@ impl AgentSession {
         handoff_input: impl FnOnce(&mut Agent) + Send,
     ) -> Result<AssistantMessage> {
         self.ensure_provider_reentry_allowed()?;
-        self.initialize_cost_journal_with_abort(abort.as_ref()).await?;
+        self.initialize_cost_journal_with_abort(abort.as_ref())
+            .await?;
         let _turn_active = AtomicBoolGuard::activate(&self.extensions_turn_active);
         async {
             handoff_input(&mut self.agent);
@@ -30923,7 +31028,8 @@ impl AgentSession {
                 self.agent.set_magic_keyword_scan_override(None);
                 return Err(error);
             }
-            self.initialize_cost_journal_with_abort(abort.as_ref()).await?;
+            self.initialize_cost_journal_with_abort(abort.as_ref())
+                .await?;
             handoff_input(&mut self.agent);
             // See the text path above: provenance is one-shot even when an
             // input extension blocks before the Agent loop starts.
@@ -31910,7 +32016,8 @@ impl AgentSession {
     /// until the existing durable follow-up boundary accepts them.
     pub async fn stage_pending_job_follow_up(&mut self) -> bool {
         let owner = crate::agent_cx::AgentCx::for_current_or_request();
-        self.stage_owned_job_follow_up(TurnCancellation::for_owner(&owner)).await
+        self.stage_owned_job_follow_up(TurnCancellation::for_owner(&owner))
+            .await
     }
 
     async fn stage_owned_job_follow_up(&mut self, cancellation: TurnCancellation<'_>) -> bool {
@@ -32089,7 +32196,8 @@ impl AgentSession {
         attempt_admitted: &mut bool,
     ) -> Result<AssistantMessage> {
         self.ensure_provider_reentry_allowed()?;
-        self.initialize_cost_journal_with_abort(abort.as_ref()).await?;
+        self.initialize_cost_journal_with_abort(abort.as_ref())
+            .await?;
         self.sync_runtime_selection_from_session_header_with_abort(abort.as_ref())
             .await?;
 

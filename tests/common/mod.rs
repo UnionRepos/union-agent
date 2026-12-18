@@ -93,7 +93,9 @@ pub fn apply_prompt_cache_wire_shape(body: &mut serde_json::Value) {
 /// `Config::default()` do not want to mutate the real user config, so we mark the current version
 /// as already seen unless a test intentionally overrides it.
 #[allow(dead_code)]
-pub fn hermetic_interactive_config(mut config: union_agent::config::Config) -> union_agent::config::Config {
+pub fn hermetic_interactive_config(
+    mut config: union_agent::config::Config,
+) -> union_agent::config::Config {
     if config.last_changelog_version.is_none() {
         config.last_changelog_version = Some(union_agent::platform::VERSION.to_string());
     }

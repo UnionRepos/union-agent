@@ -1258,7 +1258,9 @@ impl ExtensionRuntimeEngineSelection {
 
 #[cfg(test)]
 mod module_resolution_tests {
-    use super::{ExtensionRuntimeHandle, ModuleResolutionSnapshot, NativeRustExtensionRuntimeHandle};
+    use super::{
+        ExtensionRuntimeHandle, ModuleResolutionSnapshot, NativeRustExtensionRuntimeHandle,
+    };
     use futures::executor::block_on;
     use std::time::Duration;
 

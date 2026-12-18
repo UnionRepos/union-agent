@@ -5667,7 +5667,10 @@ mod tests {
                 }
             }"#,
         );
-        write_file(&cwd.join(".union-agent/settings.json"), r#"{ "extensionRisk": {} }"#);
+        write_file(
+            &cwd.join(".union-agent/settings.json"),
+            r#"{ "extensionRisk": {} }"#,
+        );
 
         let config = Config::load_with_roots(None, &global_dir, &cwd).expect("load");
         let risk = config.extension_risk.expect("merged extension risk");

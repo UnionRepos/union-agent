@@ -9,18 +9,18 @@
 //! - **Recording**: [`HostcallLog`] — unified interaction recording for all types
 
 use async_trait::async_trait;
-use union_agent::error::Result;
-use union_agent::extension_dispatcher::ExtensionUiHandler;
-use union_agent::extensions::{
-    ExtensionSession, ExtensionUiRequest, ExtensionUiResponse, SessionActionOrigin,
-};
-use union_agent::session::SessionMessage;
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
+use union_agent::error::Result;
+use union_agent::extension_dispatcher::ExtensionUiHandler;
+use union_agent::extensions::{
+    ExtensionSession, ExtensionUiRequest, ExtensionUiResponse, SessionActionOrigin,
+};
+use union_agent::session::SessionMessage;
 
 // ─── Hostcall Log (unified recording) ──────────────────────────────────────
 

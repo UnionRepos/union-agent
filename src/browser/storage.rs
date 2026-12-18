@@ -577,7 +577,8 @@ mod tests {
 
     #[test]
     fn only_explicit_scoped_state_requests_are_admitted() {
-        let valid = json!({"action":"save_state", "tab":"app", "state_path":".union-agent/auth/site.json"});
+        let valid =
+            json!({"action":"save_state", "tab":"app", "state_path":".union-agent/auth/site.json"});
         if cfg!(all(
             unix,
             not(any(target_os = "espidf", target_os = "redox"))
@@ -785,9 +786,12 @@ mod tests {
     fn state_publication_is_private_create_only_and_symlink_confined() {
         use std::os::unix::fs::{PermissionsExt, symlink};
         let root = tempfile::tempdir().unwrap();
-        let target =
-            crate::artifact_output::resolve_new(root.path(), ".union-agent/auth/state.json", "browser")
-                .unwrap();
+        let target = crate::artifact_output::resolve_new(
+            root.path(),
+            ".union-agent/auth/state.json",
+            "browser",
+        )
+        .unwrap();
         let bytes = state().encode().unwrap();
         crate::artifact_output::publish(&target, &bytes, "browser").unwrap();
         let mode = std::fs::metadata(target.path())
@@ -797,8 +801,12 @@ mod tests {
         assert_eq!(mode & 0o077, 0);
         assert_eq!(std::fs::read(target.path()).unwrap(), bytes);
         assert!(
-            crate::artifact_output::resolve_new(root.path(), ".union-agent/auth/state.json", "browser")
-                .is_err()
+            crate::artifact_output::resolve_new(
+                root.path(),
+                ".union-agent/auth/state.json",
+                "browser"
+            )
+            .is_err()
         );
         let outside = tempfile::tempdir().unwrap();
         symlink(outside.path(), root.path().join("linked")).unwrap();

@@ -314,9 +314,9 @@ impl PackageManager {
             Self::Apt => Some("sudo apt update && sudo apt install --only-upgrade union-agent"),
             Self::Pacman => Some("sudo pacman -Syu union-agent"),
             Self::Nix => Some("nix-channel --update && nix-env -u ua"),
-            Self::Cargo => {
-                Some("cargo install --git https://github.com/Dicklesworthstone/union_agent --bin ua")
-            }
+            Self::Cargo => Some(
+                "cargo install --git https://github.com/Dicklesworthstone/union_agent --bin ua",
+            ),
             Self::Manual => None,
         }
     }
@@ -372,7 +372,10 @@ impl PlatformInfo {
             "union-agent-{version}-{}{}",
             self.target_triple, self.exe_ext
         ));
-        candidates.push(format!("union-agent-{}{}", self.target_triple, self.exe_ext));
+        candidates.push(format!(
+            "union-agent-{}{}",
+            self.target_triple, self.exe_ext
+        ));
 
         // Archives (union-agent-<platform>.tar.xz/.zip) are deliberately NOT
         // candidates: nothing here extracts them, so an archive "install"
@@ -997,7 +1000,10 @@ ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad *pi_darwin_arm6
 
         // Verify bytes for "abc" -> ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
         assert!(map.verify_bytes("union-agent_darwin_arm64", b"abc").is_ok());
-        assert!(map.verify_bytes("union-agent_darwin_arm64", b"corrupted").is_err());
+        assert!(
+            map.verify_bytes("union-agent_darwin_arm64", b"corrupted")
+                .is_err()
+        );
         assert!(map.verify_bytes("unknown_asset", b"abc").is_err());
     }
 

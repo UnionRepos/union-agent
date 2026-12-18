@@ -20020,8 +20020,8 @@ mod tests {
             .expect("runtime");
         let directory = tempfile::tempdir().expect("tempdir");
         runtime.block_on(async {
-            let mut entry = crate::models::ad_hoc_model_entry("morse", "amazon/ergo-1.0")
-                .expect("Morse entry");
+            let mut entry =
+                crate::models::ad_hoc_model_entry("morse", "amazon/ergo-1.0").expect("Morse entry");
             entry.model.reasoning = true;
             entry.compat = Some(
                 serde_json::from_value(serde_json::json!({
@@ -20059,9 +20059,9 @@ mod tests {
                 false,
                 crate::compaction::ResolvedCompactionSettings::default(),
             );
-            session.set_model_registry(
-                crate::models::ModelRegistry::from_entries_for_tests(vec![entry]),
-            );
+            session.set_model_registry(crate::models::ModelRegistry::from_entries_for_tests(vec![
+                entry,
+            ]));
             let mut handle = crate::sdk::AgentSessionHandle::from_session_with_listeners(
                 session,
                 crate::sdk::EventListeners::default(),
@@ -20072,12 +20072,14 @@ mod tests {
                 receiver.try_recv().unwrap(),
                 PiMsg::System(text) if text == "Thinking level: fixed (always on)"
             ));
-            assert!(!run_set_thinking_command(
-                &mut handle,
-                Some(crate::model::ThinkingLevel::High),
-                &sender,
-            )
-            .await);
+            assert!(
+                !run_set_thinking_command(
+                    &mut handle,
+                    Some(crate::model::ThinkingLevel::High),
+                    &sender,
+                )
+                .await
+            );
             assert!(matches!(
                 receiver.try_recv().unwrap(),
                 PiMsg::AgentError(text) if text.contains("fixed reasoning")
@@ -20087,7 +20089,10 @@ mod tests {
                 receiver.try_recv().unwrap(),
                 PiMsg::System(text) if text.contains("fixed (always on)")
             ));
-            assert_eq!(handle.thinking_level(), Some(crate::model::ThinkingLevel::Off));
+            assert_eq!(
+                handle.thinking_level(),
+                Some(crate::model::ThinkingLevel::Off)
+            );
             assert_eq!(
                 handle
                     .with_session(|session| serde_json::to_value(&session.entries).unwrap())

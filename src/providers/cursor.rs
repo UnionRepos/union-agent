@@ -203,7 +203,8 @@ fn validate_request_context(context: &Context<'_>) -> Result<()> {
             parameters: &tool.parameters,
         })
         .collect::<Vec<_>>();
-    serde_json::to_writer(RequestJsonWriter::default(), &catalog).map_err(|_| request_limit_error())?;
+    serde_json::to_writer(RequestJsonWriter::default(), &catalog)
+        .map_err(|_| request_limit_error())?;
     Ok(())
 }
 
@@ -238,7 +239,8 @@ fn request_json(value: &impl serde::Serialize) -> Result<String> {
         written: 0,
     };
     serde_json::to_writer(&mut writer, value).map_err(|_| request_limit_error())?;
-    String::from_utf8(writer.output.ok_or_else(request_limit_error)?).map_err(|_| request_limit_error())
+    String::from_utf8(writer.output.ok_or_else(request_limit_error)?)
+        .map_err(|_| request_limit_error())
 }
 
 // ============================================================================
@@ -590,20 +592,19 @@ fn render_user_content(content: &UserContent) -> String {
 /// multi-turn conversation history, tool schemas, and `ToolResult` continuations.
 fn build_cursor_turn_context(context: &Context<'_>) -> Result<(Option<String>, String)> {
     validate_request_context(context)?;
-    let (last_user_idx, latest_user) =
-        context
-            .messages
-            .iter()
-            .enumerate()
-            .rev()
-            .find_map(|(idx, msg)| match msg {
-                Message::User(user) => Some((idx, render_user_content(&user.content))),
-                Message::Custom(custom) if !custom.content.trim().is_empty() => {
-                    Some((idx, custom.content.clone()))
-                }
-                _ => None,
-            })
-            .ok_or_else(|| Error::provider("cursor", "No user message to send to Cursor"))?;
+    let (last_user_idx, latest_user) = context
+        .messages
+        .iter()
+        .enumerate()
+        .rev()
+        .find_map(|(idx, msg)| match msg {
+            Message::User(user) => Some((idx, render_user_content(&user.content))),
+            Message::Custom(custom) if !custom.content.trim().is_empty() => {
+                Some((idx, custom.content.clone()))
+            }
+            _ => None,
+        })
+        .ok_or_else(|| Error::provider("cursor", "No user message to send to Cursor"))?;
     let has_trailing_tool_turns = context.messages[last_user_idx + 1..]
         .iter()
         .any(|msg| matches!(msg, Message::Assistant(_) | Message::ToolResult(_)));
@@ -1519,7 +1520,9 @@ impl CursorProvider {
                 "content-type" => value.eq_ignore_ascii_case("application/connect+proto"),
                 "connect-protocol-version" => value == "1",
                 "connect-accept-encoding" => value.eq_ignore_ascii_case(connect::ACCEPT_ENCODING),
-                "content-length" | "transfer-encoding" | "host" | "connect-content-encoding" => false,
+                "content-length" | "transfer-encoding" | "host" | "connect-content-encoding" => {
+                    false
+                }
                 _ => true,
             };
             if !valid {
@@ -1536,7 +1539,10 @@ fn request_diagnostic_secrets(
     token: Option<&str>,
     headers: &std::collections::HashMap<String, String>,
 ) -> Vec<String> {
-    let mut secrets = token.into_iter().map(ToString::to_string).collect::<Vec<_>>();
+    let mut secrets = token
+        .into_iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>();
     for (name, value) in headers {
         let value = value.trim();
         if value.is_empty() {
@@ -2337,8 +2343,8 @@ mod tests {
         );
         let (effective_sys, cont_prompt) =
             build_cursor_turn_context(&ctx2).expect("turn 2 context");
-        let bytes = build_run_request("model", effective_sys.as_deref(), &cont_prompt, "c2", "m2")
-            .unwrap();
+        let bytes =
+            build_run_request("model", effective_sys.as_deref(), &cont_prompt, "c2", "m2").unwrap();
         let run = descend(&bytes, 1).expect("run request");
         let system = read_string(run, 8).expect("system prompt");
         assert_eq!(

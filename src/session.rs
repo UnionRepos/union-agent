@@ -2883,11 +2883,10 @@ fn extension_session_entry(entry: &SessionEntry) -> Value {
 impl ExtensionSession for SessionHandle {
     async fn prepare_history(&self) -> Result<()> {
         let cx = AgentCx::for_current_or_request();
-        let mut session = self
-            .0
-            .lock(cx.cx())
-            .await
-            .map_err(|error| Error::session(format!("Failed to lock session history: {error}")))?;
+        let mut session =
+            self.0.lock(cx.cx()).await.map_err(|error| {
+                Error::session(format!("Failed to lock session history: {error}"))
+            })?;
         session.ensure_source_integrity("read extension history")?;
         // Recovery tools need the complete active ancestry after fast resume.
         // Hydrate once in memory, preserving the selected leaf and pending
@@ -12136,8 +12135,7 @@ mod tests {
             ] {
                 session.append_message(message);
                 let entry = session.entries.last_mut().expect("appended row");
-                entry.base_mut().timestamp =
-                    "1970-01-01T01:00:02.000+01:00".to_string();
+                entry.base_mut().timestamp = "1970-01-01T01:00:02.000+01:00".to_string();
             }
             let raw_before = serde_json::to_value(&session.entries).expect("raw rows");
             let replayed = serde_json::to_value(session.to_messages_for_current_path())
@@ -12150,8 +12148,12 @@ mod tests {
             let entries = handle.get_entries().await;
             let branch = handle.get_branch().await;
             assert_eq!(entries, branch);
-            let exposed =
-                Value::Array(branch.iter().map(|entry| entry["message"].clone()).collect());
+            let exposed = Value::Array(
+                branch
+                    .iter()
+                    .map(|entry| entry["message"].clone())
+                    .collect(),
+            );
             assert_eq!(
                 exposed, replayed,
                 "paging must recognize the native request messages"
@@ -12161,7 +12163,11 @@ mod tests {
             assert_eq!(exposed[2]["timestamp"], 2_000);
             assert_eq!(exposed[3]["timestamp"], 0);
             assert_eq!(exposed[4]["timestamp"], -12);
-            assert_eq!(handle.get_branch().await, branch, "reads must remain stable");
+            assert_eq!(
+                handle.get_branch().await,
+                branch,
+                "reads must remain stable"
+            );
 
             let cx = AgentCx::for_request();
             let stored = handle.0.lock(cx.cx()).await.expect("stored history");
@@ -15880,11 +15886,15 @@ mod tests {
                 .expect("complete extension history");
             let entries = handle.get_entries().await;
             let branch = handle.get_branch().await;
-            assert_eq!(entries.len(), 5, "all branches and the pending entry survive");
+            assert_eq!(
+                entries.len(),
+                5,
+                "all branches and the pending entry survive"
+            );
             assert!(
-                entries.iter().any(|entry| {
-                    entry["message"]["content"] == "unselected-private-branch"
-                })
+                entries
+                    .iter()
+                    .any(|entry| { entry["message"]["content"] == "unselected-private-branch" })
             );
             assert_eq!(
                 branch
@@ -15904,7 +15914,10 @@ mod tests {
                 assert!(!session.v2_partial_hydration);
                 assert_eq!(session.v2_resume_mode, Some(V2OpenMode::Full));
                 assert_eq!(session.leaf_id(), Some(pending.as_str()));
-                assert_eq!(serde_json::to_value(&session.header).unwrap(), header_before);
+                assert_eq!(
+                    serde_json::to_value(&session.header).unwrap(),
+                    header_before
+                );
                 assert_eq!(format!("{:?}", session.autosave_metrics()), autosave_before);
                 assert_eq!(session.persisted_entry_count.load(Ordering::SeqCst), 4);
 
@@ -15956,7 +15969,10 @@ mod tests {
                 assert_eq!(handle.get_entries().await.len(), 5);
                 let session = handle.0.try_lock().unwrap();
                 assert_eq!(session.leaf_id, leaf_before);
-                assert_eq!(serde_json::to_value(&session.header).unwrap(), header_before);
+                assert_eq!(
+                    serde_json::to_value(&session.header).unwrap(),
+                    header_before
+                );
             });
         }
     }

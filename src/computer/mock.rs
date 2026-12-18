@@ -70,7 +70,8 @@ pub(super) fn execute(tool: &ComputerTool, args: &Value) -> Result<ToolOutput> {
                 },
             ];
             Ok(output(
-                "Found 2 window(s): UnionAgent Agent Terminal; Cargo.toml - union_agent (mock)".into(),
+                "Found 2 window(s): UnionAgent Agent Terminal; Cargo.toml - union_agent (mock)"
+                    .into(),
                 json!({"windows":windows}),
                 true,
             ))

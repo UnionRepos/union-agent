@@ -491,8 +491,8 @@ fn starts_unicode_escape(bytes: &[u8], at: usize) -> bool {
 // a completion. A high surrogate must be followed by a low surrogate;
 // a low surrogate cannot stand alone. Completed escapes were parsed already.
 fn can_complete_final_escape(row: &[u8]) -> bool {
-    let Some(at) = (row.len().saturating_sub(5)..row.len())
-        .find(|&offset| starts_unicode_escape(row, offset))
+    let Some(at) =
+        (row.len().saturating_sub(5)..row.len()).find(|&offset| starts_unicode_escape(row, offset))
     else {
         return true;
     };
@@ -623,7 +623,11 @@ fn recover(
                 });
                 break;
             }
-            Err(_) => return Err(invalid(format!("invalid or over-limit JSON at line {line}"))),
+            Err(_) => {
+                return Err(invalid(format!(
+                    "invalid or over-limit JSON at line {line}"
+                )));
+            }
         };
         let id = identifier(&record["id"])?.to_string();
         let parent_id = match record.get("parentId") {

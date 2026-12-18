@@ -10,8 +10,8 @@ use crate::connectors::http::HttpConnector;
 use crate::error::{Error, Result};
 use crate::extension_events::{ToolCallEventResult, ToolResultEventResult};
 use crate::extensions_js::{
-    ExtensionRepairEvent, ExtensionToolDef, HostcallKind, HostcallRequest, ModuleResolutionSnapshot,
-    PiJsRuntime, PiJsRuntimeConfig, js_to_json, json_to_js,
+    ExtensionRepairEvent, ExtensionToolDef, HostcallKind, HostcallRequest,
+    ModuleResolutionSnapshot, PiJsRuntime, PiJsRuntimeConfig, js_to_json, json_to_js,
 };
 use crate::hostcall_amac::AmacBatchExecutor;
 #[cfg(test)]
@@ -20943,7 +20943,8 @@ pub async fn dispatch_host_call_shared(
         PolicyDecision::Deny => (PolicyDecision::Deny, policy_check.reason),
         PolicyDecision::Prompt => {
             // Check prompt cache, then prompt the user.
-            resolve_extension_policy_prompt(ctx.manager.as_ref(), ctx.extension_id, capability).await
+            resolve_extension_policy_prompt(ctx.manager.as_ref(), ctx.extension_id, capability)
+                .await
         }
     };
 
@@ -23147,12 +23148,17 @@ pub(crate) async fn dispatch_hostcall_tool<C: crate::scheduler::Clock + 'static>
     // The native tool owns rebasing and option validation. Capture effects
     // only after those transformations, then retain this exact handle and
     // ceiling across capability prompts. Custom tools keep their own contract.
-    let admitted_effects = match tool.native_read_admission(&input, admission_cwd, admission_options) {
+    let admitted_effects = match tool.native_read_admission(
+        &input,
+        admission_cwd,
+        admission_options,
+    ) {
         Some(Ok(effects)) => {
             if let Some(denied) = native_read_capability_denial(policy, name, effects).await {
                 return denied;
             }
-            let current = match tool.native_read_admission(&input, admission_cwd, admission_options) {
+            let current = match tool.native_read_admission(&input, admission_cwd, admission_options)
+            {
                 Some(Ok(current)) => current,
                 Some(Err(error)) => {
                     return HostcallOutcome::Error {
@@ -23163,8 +23169,9 @@ pub(crate) async fn dispatch_hostcall_tool<C: crate::scheduler::Clock + 'static>
                 None => {
                     return HostcallOutcome::Error {
                         code: "denied".to_string(),
-                        message: "READ_EFFECTS_CHANGED: native read admission changed during approval"
-                            .to_string(),
+                        message:
+                            "READ_EFFECTS_CHANGED: native read admission changed during approval"
+                                .to_string(),
                     };
                 }
             };
@@ -24480,7 +24487,9 @@ async fn dispatch_hostcall_session_ref(
 
     if matches!(
         op_kind,
-        SessionHostcallOp::GetMessages | SessionHostcallOp::GetEntries | SessionHostcallOp::GetBranch
+        SessionHostcallOp::GetMessages
+            | SessionHostcallOp::GetEntries
+            | SessionHostcallOp::GetBranch
     ) && let Err(err) = session.prepare_history().await
     {
         return HostcallOutcome::Error {
@@ -26113,7 +26122,9 @@ struct ExtensionRegionShutdownGuard {
 
 impl Drop for ExtensionRegionShutdownGuard {
     fn drop(&mut self) {
-        if !self.completed && let Some(runtime) = &self.runtime {
+        if !self.completed
+            && let Some(runtime) = &self.runtime
+        {
             runtime.request_shutdown();
         }
     }

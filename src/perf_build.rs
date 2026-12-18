@@ -1464,7 +1464,8 @@ mod tests {
         let binary_path = temp.path().join("release").join("ua");
         std::fs::create_dir_all(binary_path.parent().expect("release dir"))
             .expect("create release dir");
-        std::fs::write(&binary_path, b"measured ua executable").expect("write UnionAgent executable");
+        std::fs::write(&binary_path, b"measured ua executable")
+            .expect("write UnionAgent executable");
         let binary_path = std::fs::canonicalize(binary_path).expect("canonical UnionAgent path");
         let binary_sha256 = super::sha256_file(&binary_path).expect("hash UnionAgent executable");
         let control_path = temp.path().join("idle-rss.json");

@@ -360,7 +360,10 @@ fn read_manifest(
     }
     let mut source = String::new();
     std::fs::File::open(&manifest)
-        .and_then(|file| file.take(MAX_PACKAGE_JSON_BYTES + 1).read_to_string(&mut source))
+        .and_then(|file| {
+            file.take(MAX_PACKAGE_JSON_BYTES + 1)
+                .read_to_string(&mut source)
+        })
         .map_err(|error| {
             PackageError::new(
                 "UNIONJS_PACKAGE_MANIFEST_INVALID",
@@ -407,10 +410,9 @@ fn select_condition(
             "use exact string or conditional package exports; export arrays and non-string targets are unsupported",
         )),
         ExportTarget::Object(entries) => {
-            if entries
-                .iter()
-                .any(|(condition, _)| condition.starts_with('.') || condition.parse::<u32>().is_ok())
-            {
+            if entries.iter().any(|(condition, _)| {
+                condition.starts_with('.') || condition.parse::<u32>().is_ok()
+            }) {
                 return Err(PackageError::new(
                     "UNIONJS_PACKAGE_EXPORTS_INVALID",
                     "conditional export keys must be named conditions",
@@ -526,7 +528,8 @@ fn legacy_entry(
     }
     if path_metadata(&path)?.is_some_and(|metadata| metadata.is_dir()) {
         for extension in EXTENSIONS {
-            let candidate = checked_path(&path.join(format!("index.{extension}")), package, allowed)?;
+            let candidate =
+                checked_path(&path.join(format!("index.{extension}")), package, allowed)?;
             if let Some(file) = supported_file(candidate)? {
                 return Ok(Some(file));
             }
@@ -562,7 +565,10 @@ pub(super) fn resolve(
     checked_path(&importer, root, allowed)?;
     let mut directory = importer.parent();
     while let Some(current) = directory.filter(|path| path.starts_with(root)) {
-        if current.file_name().is_none_or(|name| name != "node_modules") {
+        if current
+            .file_name()
+            .is_none_or(|name| name != "node_modules")
+        {
             let package = checked_path(&current.join("node_modules").join(name), root, allowed)?;
             if let Some(metadata) = path_metadata(&package)? {
                 if !metadata.is_dir() {
@@ -651,13 +657,23 @@ mod tests {
             Some(package.join("first.js"))
         );
         assert_eq!(
-            lookup(&root, &importer, "@fixture/ordered/mode", PackageMode::Import)
-                .expect("import branch"),
+            lookup(
+                &root,
+                &importer,
+                "@fixture/ordered/mode",
+                PackageMode::Import
+            )
+            .expect("import branch"),
             Some(package.join("import.mjs"))
         );
         assert_eq!(
-            lookup(&root, &importer, "@fixture/ordered/mode", PackageMode::Require)
-                .expect("require branch"),
+            lookup(
+                &root,
+                &importer,
+                "@fixture/ordered/mode",
+                PackageMode::Require
+            )
+            .expect("require branch"),
             Some(package.join("require.cjs"))
         );
     }
@@ -764,19 +780,34 @@ mod tests {
         let parent = install(&root, "utility", "{}", &["index.js"]);
         let nearest = install(&nested, "utility", "{}", &["index.js"]);
         assert_eq!(
-            lookup(&root, &nested.join("entry.mjs"), "utility", PackageMode::Import)
-                .expect("nested lookup"),
+            lookup(
+                &root,
+                &nested.join("entry.mjs"),
+                "utility",
+                PackageMode::Import
+            )
+            .expect("nested lookup"),
             Some(nearest.join("index.js"))
         );
         assert_eq!(
-            lookup(&root, &root.join("entry.mjs"), "utility", PackageMode::Import)
-                .expect("parent lookup"),
+            lookup(
+                &root,
+                &root.join("entry.mjs"),
+                "utility",
+                PackageMode::Import
+            )
+            .expect("parent lookup"),
             Some(parent.join("index.js"))
         );
         assert!(
-            lookup(&root, &root.join("entry.mjs"), "outside", PackageMode::Import)
-                .expect("no global lookup")
-                .is_none()
+            lookup(
+                &root,
+                &root.join("entry.mjs"),
+                "outside",
+                PackageMode::Import
+            )
+            .expect("no global lookup")
+            .is_none()
         );
     }
 
@@ -822,11 +853,17 @@ mod tests {
         let root = outer.join("extension");
         let outside = install(&outer, "outside", "{}", &["index.js"]);
         std::fs::create_dir_all(root.join("node_modules")).expect("owned modules");
-        std::os::unix::fs::symlink(outside, root.join("node_modules/escape")).expect("package symlink");
+        std::os::unix::fs::symlink(outside, root.join("node_modules/escape"))
+            .expect("package symlink");
         assert_eq!(
-            lookup(&root, &root.join("entry.mjs"), "escape", PackageMode::Import)
-                .expect_err("symlink escape denied")
-                .code,
+            lookup(
+                &root,
+                &root.join("entry.mjs"),
+                "escape",
+                PackageMode::Import
+            )
+            .expect_err("symlink escape denied")
+            .code,
             "UNIONJS_PACKAGE_PATH_DENIED"
         );
     }
@@ -843,9 +880,14 @@ mod tests {
             &["index.js", "private.js"],
         );
         assert_eq!(
-            lookup(&root, &importer, "encapsulated/private", PackageMode::Import)
-                .expect_err("pattern unsupported")
-                .code,
+            lookup(
+                &root,
+                &importer,
+                "encapsulated/private",
+                PackageMode::Import
+            )
+            .expect_err("pattern unsupported")
+            .code,
             "UNIONJS_PACKAGE_EXPORTS_UNSUPPORTED"
         );
         install(
@@ -855,9 +897,14 @@ mod tests {
             &["index.js", "private.js"],
         );
         assert_eq!(
-            lookup(&root, &importer, "exact-only/private.js", PackageMode::Import)
-                .expect_err("private file not exported")
-                .code,
+            lookup(
+                &root,
+                &importer,
+                "exact-only/private.js",
+                PackageMode::Import
+            )
+            .expect_err("private file not exported")
+            .code,
             "ERR_PACKAGE_PATH_NOT_EXPORTED"
         );
         install(&root, "oversized", &" ".repeat(65 * 1024), &["index.js"]);

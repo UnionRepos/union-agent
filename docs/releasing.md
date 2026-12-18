@@ -4080,7 +4080,7 @@ For branches opened before this gate was introduced:
 - Feature PRs merged since the previous tag satisfy the DoD evidence checklist (unit + e2e + extension + repro commands).
 - `CHANGELOG.md` updated for the version you’re tagging.
 - Benchmarks run if this release is performance-sensitive (see the
-  [benchmark guide](planning/BENCHMARKS.md)).
+  benchmark guide).
 - Distribution compatibility matrix (above) passes for all required paths.
 
 ## Canonical Binary Adoption and `rpi` Coexistence Policy

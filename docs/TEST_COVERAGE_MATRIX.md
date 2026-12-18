@@ -508,6 +508,7 @@ This document is the current source-file coverage inventory for `src/**/*.rs`.
 | `src/model_routing.rs` | Model-routing policy and evidence | Unit; model-routing tests in this module plus `tests/model_selector_cycling.rs`. |
 | `src/model_selector.rs` | Model selector | Unit; `tests/model_selector_cycling.rs`. |
 | `src/models.rs` | Model registry | Unit; `tests/model_registry.rs`. |
+| `src/outbound_budget.rs` | Outbound tool-result shrinking and path-disjoint file-write batches | Unit (7 in-module tests). |
 | `src/overlay_system.rs` | Unified overlay and set-piece surfaces (OMP-ADOPT / bd-cv653.9.8) | Unit (3 tests); `tests/overlay_system.rs`, `tests/chrome_tui_integration.rs`. |
 | `src/package_manager.rs` | Package manager | Unit; `tests/package_manager.rs`, `tests/e2e_cli.rs`. |
 | `src/perf_build.rs` | Perf build metadata | Unit; `tests/perf_bench_harness.rs`, `tests/perf_budgets.rs`, `tests/perf_regression.rs`. |

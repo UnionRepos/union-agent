@@ -3427,22 +3427,28 @@ impl Agent {
         });
         let needs_image_filter = (self.config.block_images || !self.config.model_accepts_images)
             && messages.iter().any(message_has_images);
-        if !has_excluded && !needs_image_filter {
+        let needs_shrink = crate::outbound_budget::outbound_tool_results_need_shrink(messages);
+        if !has_excluded && !needs_image_filter && !needs_shrink {
             return Cow::Borrowed(messages);
         }
         let mut messages = messages.to_vec();
-        messages.retain(|message| match message {
-            Message::Custom(custom) => !context_excluded_custom_message(custom),
-            Message::Assistant(_) => {
-                !crate::turn_recovery::context_excludes_empty_response(message)
-            }
-            _ => true,
-        });
-        apply_image_input_policy(
-            &mut messages,
-            self.config.block_images,
-            self.config.model_accepts_images,
-        );
+        if has_excluded {
+            messages.retain(|message| match message {
+                Message::Custom(custom) => !context_excluded_custom_message(custom),
+                Message::Assistant(_) => {
+                    !crate::turn_recovery::context_excludes_empty_response(message)
+                }
+                _ => true,
+            });
+        }
+        if has_excluded || needs_image_filter {
+            apply_image_input_policy(
+                &mut messages,
+                self.config.block_images,
+                self.config.model_accepts_images,
+            );
+        }
+        crate::outbound_budget::shrink_outbound_tool_results(&mut messages);
         Cow::Owned(messages)
     }
 
@@ -5852,6 +5858,9 @@ impl Agent {
             self.config.block_images,
             self.config.model_accepts_images,
         );
+        // Hooks may replace the transcript with a full copy. Shrink again so
+        // the provider still sees stubs, then let secret screening run on them.
+        crate::outbound_budget::shrink_outbound_tool_results(&mut messages);
         let context = Context::owned(system_prompt, messages, tools);
         // Secrets vault (bd-cv653.7.9): credential shapes in the outbound
         // context become stable placeholders (obfuscate) or a named refusal
@@ -6775,8 +6784,8 @@ impl Agent {
         parallelism: usize,
     ) -> Vec<(usize, (ToolOutput, bool))> {
         // Classification precedes secret restoration and policy callbacks.
-        // Calls sharing an execution slot with peers must remain read/network
-        // only at admission, even when a callback replaces their tool handle.
+        // Peers in one slot must stay read/network, or stay exclusive file
+        // writes. A callback that widens effects still fails admission.
         let parallel_only = batch.len() > 1 && parallelism > 1;
         let futures = batch.into_iter().map(|(idx, tc)| {
             let on_event = Arc::clone(&on_event);
@@ -6861,12 +6870,23 @@ impl Agent {
             });
         }
 
-        // Phase 2: Execute tools in contiguous compatible-effect batches.
-        let effect_plan = tool_calls
+        // Phase 2: Execute tools in contiguous batches. Reads and network calls
+        // share a batch. File writes share one only when their paths are
+        // lexically proven disjoint.
+        let schedules = tool_calls
             .iter()
-            .map(|tool_call| self.effects_for_call(tool_call))
+            .map(|tool_call| {
+                let effects = self.effects_for_call(tool_call);
+                crate::outbound_budget::ScheduledCall {
+                    effects,
+                    paths: crate::outbound_budget::paths_for_tool_call(tool_call, effects),
+                }
+            })
             .collect::<Vec<_>>();
-        let effect_batches = plan_tool_effect_batches(&effect_plan);
+        let effect_batches = crate::outbound_budget::plan_scheduled_batches(&schedules)
+            .into_iter()
+            .map(|(start, end)| ToolEffectBatch { start, end })
+            .collect::<Vec<_>>();
         let mut recorded_results: Vec<Option<Arc<ToolResultMessage>>> =
             vec![None; tool_calls.len()];
 
@@ -7147,7 +7167,7 @@ impl Agent {
         // auto-approve a transiently weaker file and then run a stronger
         // backend under an older ceiling. The execution seam rechecks both
         // the retained handle and the actual native backend against this value.
-        if parallel_only && !admitted_effects.parallel_safe() {
+        if parallel_only && !crate::outbound_budget::parallel_slot_may_start(admitted_effects) {
             return (
                 Self::parallel_tool_admission_changed(expected_session),
                 true,
@@ -8000,7 +8020,12 @@ impl Agent {
         // is no await between this check and execution; replacing the registry
         // cannot swap in a writer after the check.
         let current_effects = tool.effects_for_input(&tool_call.arguments);
-        if parallel_only && !current_effects.parallel_safe() {
+        if parallel_only
+            && !crate::outbound_budget::parallel_slot_still_admits(
+                admitted_effects,
+                current_effects,
+            )
+        {
             return (
                 Self::parallel_tool_admission_changed(expected_session),
                 true,

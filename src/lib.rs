@@ -309,6 +309,8 @@ pub mod model_selector;
 pub mod models;
 pub(crate) mod notebook;
 #[doc(hidden)]
+pub mod outbound_budget;
+#[doc(hidden)]
 pub mod overlay_system;
 #[doc(hidden)]
 pub mod package_manager;

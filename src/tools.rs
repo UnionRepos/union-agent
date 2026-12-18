@@ -211,6 +211,15 @@ impl ToolEffects {
     pub const fn compatible_with(self, other: Self) -> bool {
         self.parallel_safe() && other.parallel_safe()
     }
+
+    /// A local file replacement with no process, network, append, or order bit.
+    ///
+    /// The scheduler may run these together only after their paths are proven
+    /// disjoint. Any wider effect stays a barrier.
+    #[must_use]
+    pub const fn is_exclusive_write(self) -> bool {
+        self.bits == Self::WRITE
+    }
 }
 
 /// Non-secret identity of the model currently serving the owning agent.

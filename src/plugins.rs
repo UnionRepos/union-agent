@@ -174,7 +174,7 @@ impl Catalog {
             }
             let still_mounted = next
                 .iter()
-                .any(|plugin| plugin.slot == *slot && plugin.id == id && plugin.origin == origin);
+                .any(|plugin| plugin.slot == *slot && plugin.id == *id && plugin.origin == origin);
             if still_mounted {
                 return true;
             }

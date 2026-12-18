@@ -8986,7 +8986,7 @@ fn markov_stationary_distribution(prob: &[[f64; 3]; 3]) -> [f64; 3] {
     for _ in 0..200 {
         let mut next = [0.0f64; 3];
         for (j, next_j) in next.iter_mut().enumerate() {
-            for (i, pi_i) in pi.iter().enumerate() {
+            for (i, pi_i) in ua.iter().enumerate() {
                 *next_j += pi_i * prob[i][j];
             }
         }
@@ -10730,7 +10730,7 @@ pub fn load_extension_manifest(root: &Path) -> Result<Option<ExtensionManifestSo
     }
 
     if let Some(ua) = package_pi
-        && pi.get("schema").and_then(Value::as_str) == Some("pi.ext.manifest.v1")
+        && ua.get("schema").and_then(Value::as_str) == Some("pi.ext.manifest.v1")
     {
         let manifest = parse_extension_manifest_value(ua, package_name, package_version)?;
         let manifest_json = serde_json::to_string(&manifest)

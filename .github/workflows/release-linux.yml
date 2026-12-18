@@ -111,6 +111,7 @@ jobs:
           rm -f ./*.sha256
           tag="${GITHUB_REF_NAME}"
           gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$tag" \
             --notes "$(printf '%s\n' \

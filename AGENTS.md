@@ -177,44 +177,21 @@ details would pull this project away from the product we want to build.
 - User-facing copy must not call UnionAgent Rust a drop-in replacement. Describe the
   actual supported behavior and independently valuable product surface.
 
-## Build, Quality, and Release Authority: DSR Only
+## Build and CI
 
-**NEVER use GitHub Actions for this repository, for any reason.** Do not enable,
-dispatch, rerun, cancel, or cite a GitHub Actions workflow as evidence. Workflow
-files may remain in the tree as historical reference, but they are permanently
-non-authoritative and must stay disabled.
+Public CI is GitHub Actions on `main`: `.github/workflows/ci.yml` (format, Clippy `-D warnings`, tests), plus `semver.yml`, `bench.yml`, and `fuzz.yml`. That is the compile for this repository. Cite a workflow run, not an absent local full build.
 
-- Doodlestein Self-Releaser (`dsr`) is the exclusive quality, cross-platform
-  build, packaging, signing, and release authority.
-- Use `dsr quality --tool union_agent`, `dsr build union_agent`, and
-  `dsr release union_agent <version>` (or the corresponding fail-closed DSR
-  operation) instead of any Actions workflow or ad hoc release upload.
-- RCH is an implementation detail that DSR may use to offload compilation.
-  Agents must not invoke Cargo or RCH directly as an alternate quality path.
-- A tag, local binary, RCH result, or source build is not a release. A release
-  exists only after DSR publishes the expected artifacts and DSR verification
-  succeeds against the public release.
+`.dsr/`, RCH, and `docs/releasing.md` are the previous release toolchain. Do not send contributors there, and do not treat a DSR invocation as the gate.
+
+Do not start a full local `cargo test --all-targets` or `cargo clippy --all-targets` on a memory-constrained machine. One focused test is enough when you can name the failure it would catch.
 
 ---
 
 ## Compiler and Test Checks (CRITICAL)
 
-**After any substantive code changes, use the one authoritative quality entry
-point:**
+Substantive code changes are checked by GitHub Actions on push to `main`. A local full Clippy or test run is not a substitute for that workflow, and it is the wrong default on a small machine.
 
-```bash
-dsr quality --tool union_agent
-```
-
-The registered DSR recipe owns formatting, compiler checks, Clippy, unit,
-conformance, integration, and required feature lanes. Do not run the underlying
-Cargo commands directly, and do not use a direct RCH invocation as a substitute.
-DSR owns target/temp placement and any RCH delegation needed to avoid local
-contention.
-
-If the repository's load-admission rule blocks DSR, record the exact hold and
-leave the relevant Bead open. Static review is useful but does not become a
-compile, test, or quality claim.
+Static reading does not become a compile or test claim. If CI is red, say so.
 
 If you see errors, **carefully understand and resolve each issue**. Read sufficient context to fix them the RIGHT way.
 
@@ -265,7 +242,7 @@ DSR with direct Cargo commands.
 
 ## Pi Agent — This Project
 
-**This is the project you're working on.** UnionAgent is a high-performance AI coding agent CLI, a Rust port of the Pi Agent TypeScript CLI. It provides an interactive terminal interface for AI-assisted coding with streaming responses, tool execution, and session persistence.
+**This is the project you're working on.** UnionAgent (`ua`) is a terminal coding agent in this independent repository, `UnionRepos/union-agent`. Public docs start at `README.md` and `docs/README.md`.
 
 ### Architecture
 
@@ -1022,4 +999,4 @@ NEVER EVER DO THAT AGAIN. The answer is literally ALWAYS the same: those are cha
 
 Also, if I ask you to explicitly use your built-in TODO functionality, don't complain about this and say you need to use beads. You can use built-in TODOs if I tell you specifically to do so. Always comply with such orders.
 
-For any web requests you must make with curl or otherwise, identify yourself honestly: use a User-Agent that names this project, e.g. "union_agent-agent (+https://github.com/Dicklesworthstone/union_agent)". Never borrow another product's or company's crawler or client User-Agent, and never spoof a client to get past a block.
+For any web requests you must make with curl or otherwise, identify yourself honestly: use a User-Agent that names this project, e.g. "union_agent-agent (+https://github.com/UnionRepos/union-agent)". Never borrow another product's or company's crawler or client User-Agent, and never spoof a client to get past a block.

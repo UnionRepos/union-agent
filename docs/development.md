@@ -12,28 +12,9 @@ The pin is included in source packages, but packaging systems that invoke a
 system compiler directly must select nightly explicitly. FreeBSD and NetBSD
 also need a C toolchain and Clang/libclang for `rquickjs/bindgen`; set
 `LIBCLANG_PATH` to the directory containing libclang if automatic discovery
-does not find the pkgsrc installation. See the README's
-[source build requirements](../README.md#source-builds).
+does not find the pkgsrc installation. Install steps: [install.md](install.md).
 
-The one authoritative quality entry point is the registered DSR recipe; it
-owns formatting, compiler checks, Clippy, tests, the installer regression,
-module reachability, README freshness, and DSR contract sync, and it routes
-Cargo through `rch` so a shared host never compiles locally (`AGENTS.md`
-"Build, Quality, and Release Authority: DSR Only"):
-
-```bash
-# Authoritative gate (registry entry in ~/.config/dsr/repos.yaml, or the
-# checked-in copy in .dsr/repos.yaml on a host that has not registered it)
-dsr quality --tool union_agent
-DSR_REPOS_FILE=.dsr/repos.yaml dsr quality --tool union_agent
-
-# Cross-platform release artifacts (release operator's machine only)
-dsr build union_agent
-```
-
-Do not substitute direct `cargo` or `rch exec` invocations for `dsr quality`
-when validating changes, closing a Bead, or making a quality claim; add any
-needed focused lane to `.dsr/repos.yaml` instead.
+Public CI is GitHub Actions on `main` (`.github/workflows/ci.yml`): format, Clippy `-D warnings`, and tests on Linux, macOS, and Windows. See [CONTRIBUTING.md](../CONTRIBUTING.md). `.dsr/` and `docs/releasing.md` describe an older release toolchain. They are not the build for this repository.
 
 ## Sibling Crates (Published vs Local Dev)
 
@@ -63,19 +44,16 @@ We enforce a strict "no mocks" policy for core logic. Tests use real filesystem 
 ### Unit & Integration Tests
 
 ```bash
-# Authoritative: the DSR recipe runs fmt, check, clippy (default + wasm-host),
-# wasm-host tests, full --all-targets tests, installer regression, reachability,
-# fixture patience, README freshness, and DSR contract sync through rch.
-dsr quality --tool union_agent
+# What CI runs on push to main. A full local run is optional and heavy.
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --all-targets
 ```
 
-If a focused test lane is required repeatedly, register it in `.dsr/repos.yaml`
-and sync `~/.config/dsr/repos.yaml` rather than running ad hoc local Cargo or
-direct RCH commands. For headroom inspection before launching DSR on a busy
-host, check `uptime` (1m load `< 10`) or use the read-only admission probe:
+Prefer the GitHub Actions run for a full tree. A focused `cargo test <name>` is for one failing test. For headroom before a large local run:
 
 ```bash
-# Probe host resource posture and DSR sync status
+# Read-only host resource posture
 ua doctor --only swarm --format json
 ```
 

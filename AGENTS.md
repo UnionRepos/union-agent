@@ -106,13 +106,13 @@ We only use **Cargo** in this project, NEVER any other package manager.
 
 ### Release Profile
 
-The default release build optimizes for runtime performance (`opt-level = 3`) with fat LTO and symbol stripping:
+The default release build optimizes for runtime performance (`opt-level = 3`) with thin LTO and symbol stripping:
 
 ```toml
 [profile.release]
 opt-level = 3       # Optimize generated code for runtime speed
-lto = true          # Link-time optimization
-codegen-units = 1   # Single codegen unit for better optimization
+lto = "thin"        # Parallel link-time optimization
+codegen-units = 8   # Keep codegen parallel on release runners
 panic = "abort"     # Smaller binary, no unwinding overhead
 strip = true        # Remove debug symbols
 

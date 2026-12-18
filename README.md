@@ -168,7 +168,9 @@ All tools include automatic truncation for large outputs (2000 lines /
 
 ### Feature defaults
 
-Default builds (`Cargo.toml` `[features].default`) enable `sqlite-sessions`, `tui`, `bpe-tokens`, and `ftui`. JSONL remains the session store unless configuration selects SQLite. `image-resize`, `jemalloc`, `clipboard`, `wasm-host`, `url-pdf`, `profiler`, and `syntax-highlighting` are opt-in.
+Default builds (`Cargo.toml` `[features].default`) enable `sqlite-sessions`, `tui`, `bpe-tokens`, and `ftui`. JSONL remains the session store unless configuration selects SQLite. `image-resize`, `jemalloc`, `clipboard`, `wasm-host`, `url-pdf`, `profiler`, and `syntax-highlighting` are opt-in. jemalloc stays on the opt-in jemalloc benchmark variants.
+
+`[profile.release]` is `opt-level = 3`, `lto = "thin"`, `codegen-units = 8`, `panic = "abort"`, `strip = true`. Shipping builds use `--profile dist`, which inherits that profile and keeps `opt-level = 3`.
 
 ## Checked snapshots
 

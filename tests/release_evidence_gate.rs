@@ -1719,16 +1719,16 @@ fn agent_release_profile_guidance_matches_cargo_and_readme() {
         "shipping release profile must optimize for speed (opt-level = 3)"
     );
     assert_eq!(
-        release.get("lto").and_then(toml::Value::as_bool),
-        Some(true),
-        "release profile must keep LTO enabled"
+        release.get("lto").and_then(toml::Value::as_str),
+        Some("thin"),
+        "release profile must keep thin LTO enabled"
     );
     assert_eq!(
         release
             .get("codegen-units")
             .and_then(toml::Value::as_integer),
-        Some(1),
-        "release profile must keep single-codegen-unit optimization"
+        Some(8),
+        "release profile must keep parallel codegen units"
     );
     assert_eq!(
         release.get("panic").and_then(toml::Value::as_str),
@@ -1746,8 +1746,8 @@ fn agent_release_profile_guidance_matches_cargo_and_readme() {
     let release_profile_tokens = [
         "[profile.release]",
         "opt-level = 3",
-        "lto = true",
-        "codegen-units = 1",
+        "lto = \"thin\"",
+        "codegen-units = 8",
         "panic = \"abort\"",
         "strip = true",
     ];

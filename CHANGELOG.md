@@ -98,6 +98,7 @@ Repository: https://github.com/UnionRepos/union-agent
 
 First GitHub Release of this repository. Linux binaries only:
 `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.
+Release builds use thin LTO and 8 codegen units.
 
 ## [v0.9.0] — 2026-11-21 — Release
 

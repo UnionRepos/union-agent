@@ -257,7 +257,6 @@ This document is the current source-file coverage inventory for `src/**/*.rs`. I
 | `src/extensions/native_runtime.rs` | Active native descriptor runtime | Active native descriptor runtime interpreter. |
 | `src/extensions/native_runtime/shutdown_tests.rs` | Native runtime shutdown admission test suite | Test module; real native runtime entry points and shared shutdown admission. |
 | `src/extensions/native_runtime/streams.rs` | Native provider stream identities and bounded, explicit terminal receipts | Unit (12 in-module tests). |
-| `src/extensions/native_runtime_experimental.rs` | Native runtime (experimental) | In-source runtime-parity tests. |
 | `src/extensions/permission_drift.rs` | Permission drift detection | In-source tests; policy suites. |
 | `src/extensions/policy_snapshot_tests.rs` | Policy snapshot tests | In-source test module (waived glue). |
 | `src/extensions/protocol.rs` | Extension protocol | Extension conformance suites. |

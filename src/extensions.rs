@@ -11203,9 +11203,6 @@ impl NativeRustExtensionLoadSpec {
     }
 }
 
-#[cfg(any())]
-mod native_runtime_experimental;
-
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 struct JsExtensionSnapshot {
     id: String,

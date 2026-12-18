@@ -4,7 +4,8 @@
 //! provider, a command, or another extension registration. Built-ins,
 //! extensions, and MCP servers are plugins with different [`Origin`]s. Their
 //! implementations stay in the historical modules and mount through this
-//! contract.
+//! contract. A [`Catalog`] keeps the mounted set. Replacing one origin drops
+//! the plugins that origin no longer supplies.
 //!
 //! [`BUILTIN_TOOL_NAMES`] is the `--tools` catalog. The registry mounts those
 //! names from [`crate::tools`]'s builtin plugin table. Provider route ids live
@@ -12,7 +13,7 @@
 //! [`BUILTIN_COMMAND_IDS`]; `cli` keeps that slice as its preprocess catalog.
 
 /// What a plugin contributes to the host.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Slot {
     /// A model-callable tool.
     Tool,
@@ -110,6 +111,84 @@ impl MountedPlugin {
             origin: manifest.origin,
             id: manifest.id.to_string(),
         }
+    }
+}
+
+/// Mounted plugins, keyed by slot and id.
+///
+/// Built-in ids live in the constants below. Extension loaders retain one
+/// catalog and replace [`Origin::Extension`] when a runtime reindexes.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Catalog {
+    mounted: std::collections::BTreeMap<(Slot, String), Origin>,
+}
+
+impl Catalog {
+    /// Record a plugin. The same slot and id keep the latest origin.
+    pub fn mount(&mut self, plugin: MountedPlugin) {
+        self.mounted.insert((plugin.slot, plugin.id), plugin.origin);
+    }
+
+    /// Origin currently mounted at this slot and id.
+    #[must_use]
+    pub fn origin(&self, slot: Slot, id: &str) -> Option<Origin> {
+        self.mounted.get(&(slot, id.to_string())).copied()
+    }
+
+    /// How many plugins are mounted.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.mounted.len()
+    }
+
+    /// Whether nothing is mounted.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.mounted.is_empty()
+    }
+
+    /// Every mounted plugin, in slot then id order.
+    pub fn iter(&self) -> impl Iterator<Item = MountedPlugin> + '_ {
+        self.mounted
+            .iter()
+            .map(|((slot, id), origin)| MountedPlugin {
+                slot: *slot,
+                origin: *origin,
+                id: id.clone(),
+            })
+    }
+
+    /// Drop plugins of `origin` that `next` does not still supply.
+    ///
+    /// Plugins of other origins stay. Returns the plugins that were removed.
+    pub fn replace_origin(
+        &mut self,
+        origin: Origin,
+        next: impl IntoIterator<Item = MountedPlugin>,
+    ) -> Vec<MountedPlugin> {
+        let next: Vec<MountedPlugin> = next.into_iter().collect();
+        let mut removed = Vec::new();
+        self.mounted.retain(|(slot, id), kept| {
+            if *kept != origin {
+                return true;
+            }
+            let still_mounted = next
+                .iter()
+                .any(|plugin| plugin.slot == *slot && plugin.id == id && plugin.origin == origin);
+            if still_mounted {
+                return true;
+            }
+            removed.push(MountedPlugin {
+                slot: *slot,
+                origin,
+                id: id.clone(),
+            });
+            false
+        });
+        for plugin in next {
+            self.mount(plugin);
+        }
+        removed
     }
 }
 
@@ -253,7 +332,7 @@ pub fn builtin_command(id: &'static str) -> Manifest {
 
 #[cfg(test)]
 mod tests {
-    use super::{MountedPlugin, Origin, Slot};
+    use super::{Catalog, MountedPlugin, Origin, Slot, builtin_command};
 
     #[test]
     fn mcp_and_extension_mounts_keep_their_origin() {
@@ -270,5 +349,28 @@ mod tests {
         let server = MountedPlugin::extension(Slot::McpServer, "docs");
         assert_eq!(server.slot, Slot::McpServer);
         assert_eq!(server.origin, Origin::Extension);
+    }
+
+    #[test]
+    fn replace_origin_drops_only_that_origin() {
+        let mut catalog = Catalog::default();
+        catalog.mount(MountedPlugin::from_builtin(builtin_command("list")));
+        catalog.mount(MountedPlugin::extension(Slot::Command, "plan"));
+        catalog.mount(MountedPlugin::extension(Slot::Shortcut, "ctrl+k"));
+
+        let removed = catalog.replace_origin(
+            Origin::Extension,
+            [MountedPlugin::extension(Slot::Command, "plan")],
+        );
+
+        assert_eq!(removed.len(), 1);
+        assert_eq!(removed[0].slot, Slot::Shortcut);
+        assert_eq!(catalog.origin(Slot::Command, "list"), Some(Origin::Builtin));
+        assert_eq!(
+            catalog.origin(Slot::Command, "plan"),
+            Some(Origin::Extension)
+        );
+        assert_eq!(catalog.origin(Slot::Shortcut, "ctrl+k"), None);
+        assert_eq!(catalog.len(), 2);
     }
 }

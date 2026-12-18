@@ -4032,6 +4032,7 @@ impl ExtensionManager {
                     for hook in &registration.event_hooks {
                         guard.hook_bitmap.insert(hook.clone());
                     }
+                    super::mount_register_payload(&mut guard.plugins, registration);
                 }
                 guard.extensions.extend(registrations);
                 guard.extension_ids.extend(registration_ids);
@@ -4283,6 +4284,10 @@ impl ExtensionManager {
             });
             guard.extension_ids.push("__dynamic__".to_string());
         }
+        let route = super::js_command_route_name(name);
+        if !route.is_empty() {
+            super::mount_extension_command(&mut guard.plugins, route);
+        }
         self.refresh_snapshot_with_guard_release(guard);
     }
 
@@ -4347,6 +4352,7 @@ impl ExtensionManager {
                 .is_none_or(|existing| js_command_route_name(&existing) != normalized_name)
         });
         target.slash_commands.push(entry);
+        super::mount_extension_command(&mut guard.plugins, normalized_name);
         let snapshot = Self::build_snapshot_from_inner(&mut guard);
         drop(guard);
         self.publish_snapshot(snapshot);
@@ -4359,6 +4365,18 @@ impl ExtensionManager {
             .inner
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(provider_id) = payload
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|provider_id| !provider_id.is_empty())
+        {
+            super::mount_extension(
+                &mut guard.plugins,
+                crate::plugins::Slot::Provider,
+                provider_id,
+            );
+        }
         guard.providers.push(payload);
         guard.provider_revision = guard.provider_revision.wrapping_add(1);
         self.refresh_snapshot_with_guard_release(guard);
@@ -4419,6 +4437,13 @@ impl ExtensionManager {
         crate::models::ModelRegistry::default().merge_extension_registry(&bindings, entries)?;
         guard.providers = providers;
         guard.provider_revision = guard.provider_revision.wrapping_add(1);
+        if !provider_id.is_empty() {
+            super::mount_extension(
+                &mut guard.plugins,
+                crate::plugins::Slot::Provider,
+                &provider_id,
+            );
+        }
         let snapshot = Self::build_snapshot_from_inner(&mut guard);
         drop(guard);
         self.publish_snapshot(snapshot);

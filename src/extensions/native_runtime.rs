@@ -82,6 +82,7 @@ struct NativeRustRuntimeState {
     shortcut_extension_index: HashMap<String, usize>,
     provider_stream_extension_index: HashMap<String, usize>,
     event_hook_extension_indexes: HashMap<String, Vec<usize>>,
+    catalog: crate::plugins::Catalog,
     registered_tools: Vec<ExtensionToolDef>,
     streams: streams::StreamRegistry,
     flags: HashMap<(String, String), Value>,
@@ -111,6 +112,7 @@ impl NativeRustRuntimeState {
         self.provider_stream_extension_index.clear();
         self.event_hook_extension_indexes.clear();
         self.registered_tools.clear();
+        let mut catalog = crate::plugins::Catalog::default();
 
         for (extension_index, extension) in self.extensions.iter().enumerate() {
             // Advertise and route the same validated row. A malformed earlier
@@ -120,7 +122,7 @@ impl NativeRustRuntimeState {
                 if let std::collections::hash_map::Entry::Vacant(entry) =
                     self.tool_extension_index.entry(definition.name.clone())
                 {
-                    super::mount_extension(crate::plugins::Slot::Tool, entry.key());
+                    super::mount_extension(&mut catalog, crate::plugins::Slot::Tool, entry.key());
                     entry.insert((extension_index, self.registered_tools.len()));
                     self.registered_tools.push(definition);
                 }
@@ -131,7 +133,7 @@ impl NativeRustRuntimeState {
                     && let std::collections::hash_map::Entry::Vacant(entry) =
                         self.command_extension_index.entry(name)
                 {
-                    super::mount_extension_command(entry.key());
+                    super::mount_extension_command(&mut catalog, entry.key());
                     entry.insert(extension_index);
                 }
             }
@@ -141,7 +143,11 @@ impl NativeRustRuntimeState {
                     && let std::collections::hash_map::Entry::Vacant(entry) =
                         self.shortcut_extension_index.entry(key_id.to_string())
                 {
-                    super::mount_extension(crate::plugins::Slot::Shortcut, entry.key());
+                    super::mount_extension(
+                        &mut catalog,
+                        crate::plugins::Slot::Shortcut,
+                        entry.key(),
+                    );
                     entry.insert(extension_index);
                 }
             }
@@ -150,14 +156,18 @@ impl NativeRustRuntimeState {
                 if let std::collections::hash_map::Entry::Vacant(entry) =
                     self.provider_stream_extension_index.entry(provider_id.clone())
                 {
-                    super::mount_extension(crate::plugins::Slot::Provider, entry.key());
+                    super::mount_extension(
+                        &mut catalog,
+                        crate::plugins::Slot::Provider,
+                        entry.key(),
+                    );
                     entry.insert(extension_index);
                 }
             }
 
             for hook in &extension.snapshot.event_hooks {
                 if !hook.trim().is_empty() {
-                    super::mount_extension(crate::plugins::Slot::EventHook, hook);
+                    super::mount_extension(&mut catalog, crate::plugins::Slot::EventHook, hook);
                 }
                 self.event_hook_extension_indexes
                     .entry(hook.clone())
@@ -172,17 +182,22 @@ impl NativeRustRuntimeState {
                     .map(str::trim)
                     .filter(|name| !name.is_empty())
                 {
-                    super::mount_extension(crate::plugins::Slot::McpServer, name);
+                    super::mount_extension(&mut catalog, crate::plugins::Slot::McpServer, name);
                 }
             }
-            super::mount_extension_flags(&extension.snapshot.flags);
+            super::mount_extension_flags(&mut catalog, &extension.snapshot.flags);
             for custom_type in &extension.snapshot.message_renderers {
                 let custom_type = custom_type.trim();
                 if !custom_type.is_empty() {
-                    super::mount_extension(crate::plugins::Slot::Renderer, custom_type);
+                    super::mount_extension(
+                        &mut catalog,
+                        crate::plugins::Slot::Renderer,
+                        custom_type,
+                    );
                 }
             }
         }
+        super::publish_extension_catalog(&mut self.catalog, catalog);
     }
 
     fn find_tool_extension(&self, tool_name: &str) -> Option<&NativeRustLoadedExtension> {

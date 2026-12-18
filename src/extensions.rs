@@ -12016,6 +12016,8 @@ struct JsRuntimeShardSet {
     provider_owner: HashMap<String, usize>,
     mcp_server_owner: HashMap<String, usize>,
     event_owners: HashMap<String, Vec<usize>>,
+    /// Extension plugins mounted by the current route index.
+    catalog: crate::plugins::Catalog,
     provider_stream_routes: HashMap<String, JsProviderStreamRoute>,
     next_provider_stream_id: u64,
     pump_cursor: usize,
@@ -12034,6 +12036,7 @@ struct JsRuntimeShardIndexes {
     provider_owner: HashMap<String, usize>,
     mcp_server_owner: HashMap<String, usize>,
     event_owners: HashMap<String, Vec<usize>>,
+    catalog: crate::plugins::Catalog,
 }
 
 impl JsRuntimeShardIndexes {
@@ -12081,7 +12084,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerTool: tool name collision",
             )?;
-            mount_extension(crate::plugins::Slot::Tool, name);
+            mount_extension(&mut self.catalog, crate::plugins::Slot::Tool, name);
         }
         Ok(())
     }
@@ -12101,7 +12104,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerCommand: command name collision",
             )?;
-            mount_extension_command(name);
+            mount_extension_command(&mut self.catalog, name);
         }
         Ok(())
     }
@@ -12121,7 +12124,7 @@ impl JsRuntimeShardIndexes {
             // registrations, so preserve deterministic last-loaded-wins.
             let key_id = key_id.to_ascii_lowercase();
             self.shortcut_owner.insert(key_id.clone(), shard_index);
-            mount_extension(crate::plugins::Slot::Shortcut, &key_id);
+            mount_extension(&mut self.catalog, crate::plugins::Slot::Shortcut, &key_id);
         }
     }
 
@@ -12132,11 +12135,10 @@ impl JsRuntimeShardIndexes {
                 continue;
             }
             // Upstream resolves the first renderer in extension load order.
-            if let std::collections::hash_map::Entry::Vacant(entry) =
-                self.message_renderer_owner.entry(custom_type.to_string())
-            {
-                mount_extension(crate::plugins::Slot::Renderer, entry.key());
-                entry.insert(shard_index);
+            if !self.message_renderer_owner.contains_key(custom_type) {
+                mount_extension(&mut self.catalog, crate::plugins::Slot::Renderer, custom_type);
+                self.message_renderer_owner
+                    .insert(custom_type.to_string(), shard_index);
             }
         }
     }
@@ -12157,7 +12159,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerProvider: provider id collision",
             )?;
-            mount_extension(crate::plugins::Slot::Provider, provider_id);
+            mount_extension(&mut self.catalog, crate::plugins::Slot::Provider, provider_id);
         }
         Ok(())
     }
@@ -12178,7 +12180,7 @@ impl JsRuntimeShardIndexes {
                 shard_index,
                 "registerMcpServer: server name collision",
             )?;
-            mount_extension(crate::plugins::Slot::McpServer, name);
+            mount_extension(&mut self.catalog, crate::plugins::Slot::McpServer, name);
         }
         Ok(())
     }
@@ -12190,7 +12192,7 @@ impl JsRuntimeShardIndexes {
             if event_name.is_empty() || !seen_hooks.insert(event_name) {
                 continue;
             }
-            mount_extension(crate::plugins::Slot::EventHook, event_name);
+            mount_extension(&mut self.catalog, crate::plugins::Slot::EventHook, event_name);
             self.event_owners
                 .entry(event_name.to_string())
                 .or_default()
@@ -12207,7 +12209,7 @@ impl JsRuntimeShardIndexes {
         self.index_providers(shard_index, shard)?;
         self.index_mcp_servers(shard_index, shard)?;
         self.index_events(shard_index, shard);
-        mount_extension_flags(&shard.snapshot.flags);
+        mount_extension_flags(&mut self.catalog, &shard.snapshot.flags);
         Ok(())
     }
 }
@@ -12317,6 +12319,7 @@ impl JsRuntimeShardSet {
         self.provider_owner = indexes.provider_owner;
         self.mcp_server_owner = indexes.mcp_server_owner;
         self.event_owners = indexes.event_owners;
+        publish_extension_catalog(&mut self.catalog, indexes.catalog);
 
         Ok(())
     }
@@ -12962,6 +12965,10 @@ impl JsExtensionRuntimeHandle {
                                         shard.provider_actor = Arc::downgrade(&actor_lifecycle);
                                         shard.provider_generation = Some(provider_generation);
                                     }
+                                    log_unmounted_extension_plugins(
+                                        &shard_set.catalog,
+                                        &candidate.catalog,
+                                    );
                                     shard_set = candidate;
                                     failed_module_resolutions =
                                         ModuleResolutionSnapshot::default();
@@ -16396,6 +16403,7 @@ async fn scrub_and_drop_runtime_shards(
     // equivalent to a fresh realm.
     retire_runtime_registrations(shards);
     let next_provider_stream_id = shards.next_provider_stream_id;
+    log_unmounted_extension_plugins(&shards.catalog, &crate::plugins::Catalog::default());
     *shards = JsRuntimeShardSet {
         next_provider_stream_id,
         ..JsRuntimeShardSet::default()
@@ -26043,6 +26051,8 @@ struct ExtensionManagerInner {
     rollout_tracker: RolloutTracker,
     /// Budget for extension operations (structured concurrency).
     extension_budget: Budget,
+    /// Plugins recorded outside a runtime reindex: dynamic hostcalls and WASM.
+    plugins: crate::plugins::Catalog,
     /// Pre-computed set of event names that have at least one registered hook.
     /// Updated on `register()` to enable O(1) hook-presence checks instead of
     /// iterating all extensions on every event dispatch.
@@ -26705,8 +26715,9 @@ fn build_compat_registration_hints(
     out
 }
 
-fn mount_extension(slot: crate::plugins::Slot, name: &str) {
+fn mount_extension(catalog: &mut crate::plugins::Catalog, slot: crate::plugins::Slot, name: &str) {
     let plugin = crate::plugins::MountedPlugin::extension(slot, name);
+    catalog.mount(plugin.clone());
     if slot == crate::plugins::Slot::Command {
         tracing::debug!(
             event = "ua.command.plugin",
@@ -26723,11 +26734,92 @@ fn mount_extension(slot: crate::plugins::Slot, name: &str) {
     );
 }
 
-fn mount_extension_command(name: &str) {
-    mount_extension(crate::plugins::Slot::Command, name);
+fn mount_extension_command(catalog: &mut crate::plugins::Catalog, name: &str) {
+    mount_extension(catalog, crate::plugins::Slot::Command, name);
 }
 
-fn mount_extension_flags(flags: &[Value]) {
+fn publish_extension_catalog(current: &mut crate::plugins::Catalog, next: crate::plugins::Catalog) {
+    log_unmounted_extension_plugins(current, &next);
+    *current = next;
+}
+
+fn log_unmounted_extension_plugins(
+    previous: &crate::plugins::Catalog,
+    next: &crate::plugins::Catalog,
+) {
+    for plugin in previous.iter() {
+        if plugin.origin != crate::plugins::Origin::Extension {
+            continue;
+        }
+        if next.origin(plugin.slot, &plugin.id) == Some(crate::plugins::Origin::Extension) {
+            continue;
+        }
+        tracing::debug!(
+            event = "ua.plugin.unmount",
+            slot = ?plugin.slot,
+            origin = ?plugin.origin,
+            id = %plugin.id,
+        );
+    }
+    tracing::debug!(event = "ua.plugin.catalog", mounted = next.len());
+}
+
+#[cfg(feature = "wasm-host")]
+fn mount_register_payload(catalog: &mut crate::plugins::Catalog, payload: &RegisterPayload) {
+    for tool in &payload.tools {
+        if is_non_callable_compat_inferred(tool) {
+            continue;
+        }
+        let Some(name) = tool
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        mount_extension(catalog, crate::plugins::Slot::Tool, name);
+    }
+    for command in &payload.slash_commands {
+        if is_non_callable_compat_inferred(command) {
+            continue;
+        }
+        let Some(name) = extract_slash_command_name(command) else {
+            continue;
+        };
+        let name = js_command_route_name(&name);
+        if name.is_empty() {
+            continue;
+        }
+        mount_extension_command(catalog, name);
+    }
+    for shortcut in &payload.shortcuts {
+        let Some(key_id) = shortcut
+            .get("key_id")
+            .or_else(|| shortcut.get("shortcut"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|key_id| !key_id.is_empty())
+        else {
+            continue;
+        };
+        mount_extension(
+            catalog,
+            crate::plugins::Slot::Shortcut,
+            &key_id.to_ascii_lowercase(),
+        );
+    }
+    mount_extension_flags(catalog, &payload.flags);
+    for hook in &payload.event_hooks {
+        let hook = hook.trim();
+        if hook.is_empty() {
+            continue;
+        }
+        mount_extension(catalog, crate::plugins::Slot::EventHook, hook);
+    }
+}
+
+fn mount_extension_flags(catalog: &mut crate::plugins::Catalog, flags: &[Value]) {
     for flag in flags {
         let Some(name) = flag
             .get("name")
@@ -26737,7 +26829,7 @@ fn mount_extension_flags(flags: &[Value]) {
         else {
             continue;
         };
-        mount_extension(crate::plugins::Slot::Flag, name);
+        mount_extension(catalog, crate::plugins::Slot::Flag, name);
     }
 }
 

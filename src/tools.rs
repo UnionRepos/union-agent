@@ -6846,6 +6846,13 @@ impl ToolRegistry {
                     // wrapper too; a refresh cannot resurrect it over the host.
                     if !initial && foreign_names.contains(tool.name()) {
                         replacements.remove(tool.name());
+                        let plugin = tool.plugin();
+                        tracing::debug!(
+                            event = "ua.plugin.unmount",
+                            slot = ?plugin.slot,
+                            origin = ?plugin.origin,
+                            id = %plugin.id,
+                        );
                         continue;
                     }
                     if let Some(next) = replacements.remove(tool.name()) {
@@ -6855,6 +6862,14 @@ impl ToolRegistry {
                         } else {
                             self.inactive.push(next);
                         }
+                    } else {
+                        let plugin = tool.plugin();
+                        tracing::debug!(
+                            event = "ua.plugin.unmount",
+                            slot = ?plugin.slot,
+                            origin = ?plugin.origin,
+                            id = %plugin.id,
+                        );
                     }
                 } else if was_active {
                     self.tools.push(tool);
@@ -6903,6 +6918,13 @@ impl ToolRegistry {
                 .iter()
                 .position(|next| next.name() == tool.name())
             else {
+                let plugin = tool.plugin();
+                tracing::debug!(
+                    event = "ua.plugin.unmount",
+                    slot = ?plugin.slot,
+                    origin = ?plugin.origin,
+                    id = %plugin.id,
+                );
                 changed += 1;
                 return false;
             };
